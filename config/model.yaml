@@ -1,0 +1,18 @@
+# ASTROTRANSIT model configuration.
+# Status: proposed architecture (TECHNICAL_SPEC.md 7.3). Not an optimum.
+
+name: astrotransit
+input_channels: 1
+
+conv_blocks:
+  - {filters: 16, kernel: 5, pool: 2}
+  - {filters: 32, kernel: 5, pool: 2}
+  - {filters: 64, kernel: 3, pool: null}   # null pool = GlobalAveragePooling
+
+head:
+  units: 32
+  dropout: 0.3
+
+output:
+  units: 1
+  activation: sigmoid

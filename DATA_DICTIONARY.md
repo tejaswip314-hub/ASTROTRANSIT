@@ -34,7 +34,7 @@ marked as such.
 
 | Source | Product | Access | Used for | Status |
 |---|---|---|---|---|
-| NASA MAST | Kepler long-cadence light-curve FITS | `lightkurve` / MAST API | Flux time series | Expected |
+| NASA MAST | Kepler long-cadence light-curve FITS | MAST Download API | Flux time series | Verified (live) |
 | NASA Exoplanet Archive | KOI cumulative table (`cumulative`) | TAP / CSV download | Labels + ephemeris | Verified (live) for column existence |
 
 ---
@@ -63,8 +63,8 @@ All 13 requested columns were returned. Observed row: `K00752.01`, `kepid=107974
 |---|---|---|---|---|
 | `kepid` | integer | — | Kepler Input Catalog identifier of the target star | Verified (live) |
 | `kepoi_name` | string | — | KOI identifier, e.g. `K00752.01` | Verified (live) |
-| `koi_disposition` | string | — | Final/expert disposition of the KOI | Verified (live); value domain to confirm from snapshot |
-| `koi_pdisposition` | string | — | Automated pipeline disposition | Verified (live); value domain to confirm from snapshot |
+| `koi_disposition` | string | — | Final/expert disposition of the KOI | Verified (live); domain verified 2026-11-27 |
+| `koi_pdisposition` | string | — | Automated pipeline disposition | Verified (live); domain verified 2026-11-27 |
 | `koi_score` | float | — | Catalogue-provided score associated with the disposition | Verified (live); semantics/range to confirm |
 | `koi_period` | float | days (expected) | Orbital period of the candidate | Verified (live); unit to confirm |
 | `koi_duration` | float | hours (expected) | Transit duration | Verified (live); unit to confirm |
@@ -75,69 +75,124 @@ All 13 requested columns were returned. Observed row: `K00752.01`, `kepid=107974
 | `koi_fpflag_co` | integer (0/1) | — | False-positive flag: centroid offset | Verified (live); meaning to confirm |
 | `koi_fpflag_ec` | integer (0/1) | — | False-positive flag: ephemeris match / contamination | Verified (live); meaning to confirm |
 
-**Label value domain:** the exact set of `koi_disposition` values in the downloaded snapshot MUST
-be enumerated (e.g. with a `GROUP BY`) and written here before label mapping is implemented.
-`CANDIDATE`, `CONFIRMED` and `FALSE POSITIVE` are expected; any other value is treated as
-"not in scope" and counted, not guessed.
+**Label value domain (verified 2026-11-27 from the stored snapshot, 9564 rows):**
+
+| Field | Observed values (count) |
+|---|---|
+| `koi_disposition` | `CANDIDATE` 1977; `CONFIRMED` 2748; `FALSE POSITIVE` 4839 |
+| `koi_pdisposition` | `CANDIDATE` 4717; `FALSE POSITIVE` 4847 |
+
+No missing values in either disposition field. **2749 of 9564 rows have different values in the
+two fields**, which confirms they are distinct measurements, not aliases.
+
+Missing-value counts across the 13 required fields: `koi_score` 1510, `koi_depth` 363; all other
+fields 0. Full per-field counts and checksums are in
+`data/manifests/koi_cumulative_20261127T121456Z.manifest.json`.
 
 ---
 
 ## 4. FITS light-curve fields
 
-Status applies to field existence, not to values.
+**Verified 2026-11-27** against a real MAST product:
+`kplr010797460-2009259160929_llc.fits` (KIC 10797460, quarter 2, DR25, long cadence,
+4354 rows, SHA-256 `2227adc194c18877c6d8ecdeaad94751095f48d43bd92fbe06c59983eeae7d2e`).
 
-| Field | Type | Unit | Description | Status |
+| Field | Type (observed) | Unit (observed) | Description | Status |
 |---|---|---|---|---|
-| `TIME` | float64 array | days | Observation timestamps | Expected — confirm on first real file |
-| `PDCSAP_FLUX` | float64 array | e-/s (expected) | Systematics-corrected flux; primary channel | Expected |
-| `PDCSAP_FLUX_ERR` | float64 array | e-/s (expected) | Uncertainty on `PDCSAP_FLUX` | Expected |
-| `SAP_FLUX` | float64 array | e-/s (expected) | Uncorrected aperture flux; diagnostics only | Expected |
-| `SAP_FLUX_ERR` | float64 array | e-/s (expected) | Uncertainty on `SAP_FLUX` | Expected |
-| `QUALITY` | int32 array | bitmask | Quality flags per cadence | Expected |
-| `TIMEDEL` | float | days | Cadence interval | Expected — confirm header key |
-| `KEPLERID` | int | — | Target identifier in the FITS header | Expected — confirm header key |
-| `QUARTER` | int | — | Observing quarter | Expected — may only exist in filename/header |
-| `BJDREFI` / `BJDREFF` | int / float | — | Time reference epoch components | Expected — required to interpret `TIME` |
-| `TIMEREF` | string | — | Time reference frame | Expected |
+| `TIME` | float64 array | `BJD - 2454833` (BKJD days) | Mid-cadence barycentric time | Verified (live) |
+| `PDCSAP_FLUX` | float32 array | `e-/s` | Systematics-corrected flux; primary channel | Verified (live) |
+| `PDCSAP_FLUX_ERR` | float32 array | `e-/s` | Uncertainty on `PDCSAP_FLUX` | Verified (live) |
+| `SAP_FLUX` | float32 array | `e-/s` | Uncorrected aperture flux; diagnostics only | Verified (live) |
+| `SAP_FLUX_ERR` | float32 array | `e-/s` | Uncertainty on `SAP_FLUX` | Verified (live) |
+| `QUALITY` | — | — | **Not present** in this DR25 LLC product | Verified absence (one product) |
+| `SAP_QUALITY` | int32 array | bitmask | Quality flags per cadence (this product) | Verified (live) |
+| `TIMEDEL` | float header | days | Cadence interval; 0.02043359821692 here | Verified (live) |
+| `KEPLERID` | int header | — | Target identifier; 10797460 here | Verified (live) |
+| `QUARTER` | int header | — | Observing quarter; 2 here | Verified (live) |
+| `BJDREFI` | int header | days | 2454833 here | Verified (live) |
+| `BJDREFF` | float header | days | 0.0 here | Verified (live) |
+| `TIMEREF` | string header | — | `SOLARSYSTEM` here | Verified (live) |
+| `TASSIGN` | string header | — | `SPACECRAFT` here | Verified (live) |
+
+**Product-dependent quality column:** the inspected file exposes `SAP_QUALITY` and has no
+`QUALITY` column. The Kepler Archive Manual states that light-curve files contain a column
+called `QUALITY` **or** `SAP_QUALITY` (KDMC-10008-006, p.18). Code must accept either name and
+must not silently assume `QUALITY` exists.
 
 **Header policy:** only whitelisted header keys are persisted (see
 `TECHNICAL_SPEC.md` §6.2). Unknown keys are not copied into manifests.
 
-**Time system:** `TIME` MUST be interpreted using the file's own reference keywords. Do not
-assume that catalogue epochs (`koi_time0bk`) and FITS `TIME` share a reference epoch until this
-is confirmed and documented here.
+**Time system (verified):** `TIME` is Kepler Barycentric Julian Day (BKJD), defined as
+Julian Day − 2454833.0, in the TDB time system, corrected to the solar-system barycenter
+(Kepler Archive Manual KDMC-10008-006, p.17 and p.13). The inspected header is consistent:
+`BJDREFI=2454833`, `BJDREFF=0.0`, `TIMEREF=SOLARSYSTEM`, `TASSIGN=SPACECRAFT`.
+Catalogue `koi_time0bk` is expected to use BKJD; its unit was not independently verified from
+archive documentation in this task.
 
 ---
 
-## 5. `QUALITY` bitmask table
+## 5. Quality bitmask table (`QUALITY` / `SAP_QUALITY`)
 
-**Status: NOT YET TRANSCRIBED.** Do not use any bit meaning in code until this table is filled
-from the Kepler Archive Manual and reviewed.
+**Authoritative sources (both consulted 2026-11-27):**
 
-| Bit | Value | Name | Meaning | Status |
-|---|---|---|---|---|
-| 0 | 1 | — | — | Unverified |
-| 1 | 2 | — | — | Unverified |
-| 2 | 4 | — | — | Unverified |
-| 3 | 8 | — | — | Unverified |
-| 4 | 16 | — | — | Unverified |
-| 5 | 32 | — | — | Unverified |
-| 6 | 64 | — | — | Unverified |
-| 7 | 128 | — | — | Unverified |
-| 8 | 256 | — | — | Unverified |
-| 9 | 512 | — | — | Unverified |
-| 10 | 1024 | — | — | Unverified |
-| 11 | 2048 | — | — | Unverified |
-| 12 | 4096 | — | — | Unverified |
-| 13 | 8192 | — | — | Unverified |
-| 14 | 16384 | — | — | Unverified |
-| 15 | 32768 | — | — | Unverified |
+- *Kepler Archive Manual* (KDMC-10008-006, 2016-05-02), Table 2-3, p.19.
+  <https://archive.stsci.edu/kepler/manuals/archive_manual.pdf>
+  PDF SHA-256: `EEC13CF6E8A326A0AF5A2C0BA77BEEA0B6AD25332FF8C7234B921AEE0E9D2BA5`
+- *Kepler Data Characteristics Handbook* (KSCI-19116-002, Rev. 2, 2019-02-01), Appendix A, “Revised Kepler Archive Manual (KAM) Table 2-3”, p.37.
+  <https://archive.stsci.edu/files/live/sites/mast/files/home/missions-and-data/kepler/_documents/KSCI-19116-002.pdf>
+  PDF SHA-256: `1d3d8cc20b8ee4106a6c86b0d569a9a005ef25542bccdba18f0fa3f939feb3d2`
 
-**Default policy until transcription:** keep `QUALITY == 0` only. This is conservative and does
-not require knowing individual bit meanings.
+The revised Appendix A table (KSCI-19116-002) is the canonical working reference below. It
+corrects bit 20 from `545288` (as printed in KDMC-10008-006) to `524288` (2^19) and clarifies that
+bits 20 and 21 are K2-only flags.
+
+| Bit | Value | Meaning (as published in KSCI-19116-002 Appendix A) | Gapped by pipeline |
+|---|---|---|---|
+| 1 | 1 | Attitude Tweak | Yes |
+| 2 | 2 | Safe Mode | Yes |
+| 3 | 4 | Spacecraft is in coarse point. It is set manually to pad not-in-fine point data. | Yes |
+| 4 | 8 | Spacecraft is in Earth point. The first real cadence after Earth point is marked. | Yes |
+| 5 | 16 | Reaction wheel zero crossing | No |
+| 6 | 32 | Reaction wheel desaturation event | Yes |
+| 7 | 64 | Argabrightening detected across multiple channels on this cadence | Yes |
+| 8 | 128 | Cosmic Ray was found and corrected in optimal aperture pixel | No |
+| 9 | 256 | Manual Exclude. The cadence was excluded because of an anomaly. | Yes |
+| 10 | 512 | This bit is unused by Kepler. | No |
+| 11 | 1024 | SPSD detected. This bit is flagged on the last non-gapped cadence before the maximum positive change due to the detected SPSD. | No |
+| 12 | 2048 | Impulsive outlier removed before cotrending | No |
+| 13 | 4096 | Argabrightening event on specified CCD mod/out detected | Yes |
+| 14 | 8192 | Cosmic Ray detected on collateral pixel row or column in optimal aperture. | No |
+| 15 | 16384 | Detector anomaly flag was raised. | Yes |
+| 16 | 32768 | Spacecraft is not in fine point. | Yes |
+| 17 | 65536 | No data collected. | Yes |
+| 18 | 131072 | Rolling Band detected in optimal aperture. | No |
+| 19 | 262144 | Rolling Band detected in full mask. | No |
+| 20 | 524288 | Possible thruster firing. Only set in K2 data. | No |
+| 21 | 1048576 | Thruster firing. Only set in K2 data. | No |
+
+**Pipeline-gapped footnote (both manuals):** bits marked "Yes" are gapped by the pipeline (in
+CAL, PA or PDC); original pixel-level data are usually available.
+
+**Historical discrepancy (preserved, not hidden):** KDMC-10008-006 Table 2-3 (2016-05-02, p.19)
+printed bit 20 as `545288`, which is not a power of two (2^19 = 524288). The revised KSCI-19116-002
+Appendix A (p.37) corrects this to `524288`. The original printed value is recorded here for
+provenance; the corrected value is used in this table.
+
+**K2-specific flags:** Bits 20 and 21 are documented as "Only set in K2 data" in KSCI-19116-002.
+They are not expected in ordinary Kepler prime-mission data. Any processing of Kepler data should
+not rely on these bits being set; any K2 processing must handle them explicitly.
+
+**Terminology:** The quality column name is product-dependent. The inspected DR25 long-cadence
+product uses `SAP_QUALITY`; other products may use `QUALITY`. Code and documentation must accept
+either name and must not silently assume `QUALITY` exists.
+
+**Default policy (candidate, not approved):** keeping cadences whose quality value is exactly `0`
+is a **candidate conservative policy requiring evaluation**. It is not an already approved
+universal rule. The effect of this policy on signal retention, false positives, and scientific
+conclusions must be measured and reported before adoption. Any future bitmask policy must be
+recorded in the dataset manifest. All original quality values are preserved in the raw data.
 
 ---
-
 ## 6. Label mapping (project-defined)
 
 Approved baseline policy (`TECHNICAL_SPEC.md` §5.3). The field name shown is the proposed
@@ -205,7 +260,7 @@ fields persisted alongside them.
 | `nonfinite_time` | Timestamp was NaN or infinite |
 | `nonfinite_flux` | Flux value was NaN or infinite |
 | `nonpositive_flux` | Flux ≤ 0 |
-| `quality` | Rejected by the `QUALITY` policy |
+| `quality` | Rejected by the `QUALITY` / `SAP_QUALITY` policy |
 | `coverage` | Window coverage below `coverage_min` |
 | `samples` | Fewer than `min_samples` retained |
 | `gap` | Internal gap exceeded `gap_max_fraction` |
@@ -236,11 +291,19 @@ Every dataset snapshot and model artefact records:
 | Date | Check | Method | Result |
 |---|---|---|---|
 | 2026-11-27 | KOI columns exist | TAP `select top 1` on `cumulative` | 13/13 fields returned |
-| 2026-11-27 | Disposition fields differ | Observed `K00752.01` | `koi_disposition=CONFIRMED`, `koi_pdisposition=CANDIDATE` |
-| — | FITS columns | Pending first real download | Not yet performed |
-| — | `QUALITY` bits | Pending manual transcription | Not yet performed |
-| — | Disposition value domain | Pending snapshot `GROUP BY` | Not yet performed |
-| — | Time system consistency | Pending comparison of FITS `TIME` and `koi_time0bk` | Not yet performed |
+| 2026-11-27 | KOI snapshot captured | TAP `select … from cumulative`, CSV | 9564 rows; 925,231 bytes; SHA-256 `45fb460e21f9fdb5932e293d2d6ce6cc69582ce1b14588aed37410893ed4653c` |
+| 2026-11-27 | Disposition value domain | `value_counts` on the snapshot | `koi_disposition`: CANDIDATE 1977 / CONFIRMED 2748 / FALSE POSITIVE 4839; `koi_pdisposition`: CANDIDATE 4717 / FALSE POSITIVE 4847 |
+| 2026-11-27 | Fields are separate | Row-wise comparison | 2749 / 9564 rows differ; both columns present and distinct |
+| 2026-11-27 | Missing values | `isna().sum()` per field | `koi_score` 1510, `koi_depth` 363; all other required fields 0 |
+| 2026-11-27 | FITS opens | Astropy read-only open | 3 HDUs (PRIMARY, LIGHTCURVE, APERTURE); 4354 light-curve rows |
+| 2026-11-27 | FITS checksum | SHA-256 vs MAST manifest | Match: `2227adc194c18877c6d8ecdeaad94751095f48d43bd92fbe06c59983eeae7d2e` |
+| 2026-11-27 | FITS columns and units | Column metadata inspection | `TIME` (`BJD - 2454833`), `PDCSAP_FLUX` (`e-/s`), `PDCSAP_FLUX_ERR` (`e-/s`), `SAP_FLUX` (`e-/s`), `SAP_FLUX_ERR` (`e-/s`), `SAP_QUALITY` (int32) |
+| 2026-11-27 | Quality column name | Column inventory | No `QUALITY` column; product uses `SAP_QUALITY` |
+| 2026-11-27 | Time system | Header + Kepler Archive Manual p.13, p.17 | BKJD = JD − 2454833.0, TDB, barycentric; `BJDREFI=2454833`, `BJDREFF=0.0`, `TIMEREF=SOLARSYSTEM`, `TASSIGN=SPACECRAFT` |
+| 2026-11-27 | Quality bit definitions | Kepler Archive Manual Table 2-3 (KDMC-10008-006, 2016-05-02, p.19) and revised Appendix A Table A.1 (KSCI-19116-002); bit 20 corrected 545288->524288; bits 20-21 K2-specific | Transcribed; discrepancy preserved in §5 |
+| — | `koi_time0bk` unit | Archive column documentation | Not independently verified; expected BKJD |
+| — | `koi_score` semantics | Archive column documentation | Not independently verified |
+| 2026-11-27 | Bit-20 value resolved | KSCI-19116-002 Appendix A, p.37 | Corrected to 524288 (2^19); original 545288 in KDMC-10008-006 preserved as historical discrepancy; bits 20-21 K2-only |
 
 ---
 
@@ -260,3 +323,5 @@ kepid,kepoi_name,kepler_name,ra,ra_err,ra_str,dec,dec_err,dec_str,koi_gmag,koi_g
 | Date | Change |
 |---|---|
 | 2026-11-27 | Template created; KOI columns verified live; FITS and quality tables pending |
+| 2026-11-27 | Day 1: KOI snapshot verified (9564 rows); FITS product inspected; quality table transcribed from the Kepler Archive Manual; `SAP_QUALITY` finding recorded |
+| 2026-11-27 | Day 1 final validation: D1-06 light curve plotted; quality bit audit corrected via KSCI-19116-002 Appendix A (bit 20 = 524288, bits 20-21 K2-only); quality==0 documented as candidate policy requiring evaluation |

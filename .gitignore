@@ -1,54 +1,80 @@
-﻿# Python
+﻿# --- Python -----------------------------------------------------------------
 __pycache__/
 *.py[cod]
-*.pyd
+*$py.class
+*.so
 .Python
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# --- virtual environments ---------------------------------------------------
 .venv/
 venv/
+ENV/
 env/
 
-# Secrets
+# --- Jupyter ----------------------------------------------------------------
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+profile_default/
+
+# --- testing / tooling ------------------------------------------------------
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# --- secrets and environment ------------------------------------------------
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+credentials.json
+secrets.yaml
 
-# Jupyter
-.ipynb_checkpoints/
-
-# Raw astronomical datasets
+# --- astronomical data (never commit raw or processed observations) ---------
 data/raw/*
-!data/raw/.gitkeep
-
-# Generated processed data
 data/processed/*
+data/samples/*
+!data/raw/.gitkeep
 !data/processed/.gitkeep
+!data/samples/.gitkeep
 
-# Model artifacts
-models/*.keras
-models/*.h5
-models/*.weights.h5
-models/*.pkl
-models/*.joblib
+# Manifests are small, auditable provenance records and ARE tracked.
+!data/manifests/
 
-# Training outputs
-checkpoints/
-runs/
-logs/
-wandb/
+# --- model artefacts --------------------------------------------------------
+models/*
+!models/.gitkeep
 
-# Frontend
-node_modules/
-dist/
-build/
-coverage/
-
-# IDE and operating system
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Temporary files
-*.tmp
+# --- logs -------------------------------------------------------------------
 *.log
+logs/
+
+# --- operating system -------------------------------------------------------
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# --- editors ----------------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+*~
+
+# --- frontend ---------------------------------------------------------------
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+
+# --- notebooks / report scratch --------------------------------------------
+reports/figures/*.tmp

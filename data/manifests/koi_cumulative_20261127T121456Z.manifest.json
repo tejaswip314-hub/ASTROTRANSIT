@@ -1,0 +1,124 @@
+{
+  "manifest_version": "1.0",
+  "dataset_id": "koi_cumulative_20261127T121456Z_45fb460e",
+  "created_utc": "2026-11-27T12:15:00Z",
+  "source": {
+    "archive": "NASA Exoplanet Archive",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync",
+    "interface": "TAP/sync",
+    "table": "cumulative",
+    "format": "csv",
+    "query": "select kepid, kepoi_name, koi_disposition, koi_pdisposition, koi_score, koi_period, koi_duration, koi_depth, koi_time0bk, koi_fpflag_nt, koi_fpflag_ss, koi_fpflag_co, koi_fpflag_ec from cumulative",
+    "request_url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+kepid%2C+kepoi_name%2C+koi_disposition%2C+koi_pdisposition%2C+koi_score%2C+koi_period%2C+koi_duration%2C+koi_depth%2C+koi_time0bk%2C+koi_fpflag_nt%2C+koi_fpflag_ss%2C+koi_fpflag_co%2C+koi_fpflag_ec+from+cumulative&format=csv"
+  },
+  "retrieved_utc": "2026-11-27T12:14:56Z",
+  "snapshot": {
+    "path": "data/raw/koi/koi_cumulative_20261127T121456Z.csv",
+    "filename": "koi_cumulative_20261127T121456Z.csv",
+    "format": "csv",
+    "size_bytes": 925231,
+    "sha256": "45fb460e21f9fdb5932e293d2d6ce6cc69582ce1b14588aed37410893ed4653c",
+    "sha256_verified_after_write": true,
+    "row_count": 9564
+  },
+  "fields": [
+    {
+      "name": "kepid",
+      "inferred_type": "int64",
+      "missing_count": 0
+    },
+    {
+      "name": "kepoi_name",
+      "inferred_type": "object",
+      "missing_count": 0
+    },
+    {
+      "name": "koi_disposition",
+      "inferred_type": "object",
+      "missing_count": 0
+    },
+    {
+      "name": "koi_pdisposition",
+      "inferred_type": "object",
+      "missing_count": 0
+    },
+    {
+      "name": "koi_score",
+      "inferred_type": "float64",
+      "missing_count": 1510
+    },
+    {
+      "name": "koi_period",
+      "inferred_type": "float64",
+      "missing_count": 0
+    },
+    {
+      "name": "koi_duration",
+      "inferred_type": "float64",
+      "missing_count": 0
+    },
+    {
+      "name": "koi_depth",
+      "inferred_type": "float64",
+      "missing_count": 363
+    },
+    {
+      "name": "koi_time0bk",
+      "inferred_type": "float64",
+      "missing_count": 0
+    },
+    {
+      "name": "koi_fpflag_nt",
+      "inferred_type": "int64",
+      "missing_count": 0
+    },
+    {
+      "name": "koi_fpflag_ss",
+      "inferred_type": "int64",
+      "missing_count": 0
+    },
+    {
+      "name": "koi_fpflag_co",
+      "inferred_type": "int64",
+      "missing_count": 0
+    },
+    {
+      "name": "koi_fpflag_ec",
+      "inferred_type": "int64",
+      "missing_count": 0
+    }
+  ],
+  "type_source": "inferred from the CSV response (TAP schema types not exposed)",
+  "dispositions": {
+    "koi_disposition": {
+      "CANDIDATE": 1977,
+      "CONFIRMED": 2748,
+      "FALSE POSITIVE": 4839
+    },
+    "koi_pdisposition": {
+      "CANDIDATE": 4717,
+      "FALSE POSITIVE": 4847
+    }
+  },
+  "checks": {
+    "required_fields_present": true,
+    "disposition_fields_are_separate_columns": true,
+    "rows_with_both_dispositions": 9564,
+    "rows_where_dispositions_differ": 2749
+  },
+  "label_policy": {
+    "status": "OPEN",
+    "decision": "D-001",
+    "note": "No label policy was selected by this snapshot."
+  },
+  "software": {
+    "python": "3.11.9",
+    "pandas": "2.3.3",
+    "requests": "2.34.2"
+  },
+  "notes": [
+    "Raw response bytes were stored without modification.",
+    "Field types are inferred from the CSV response.",
+    "koi_disposition and koi_pdisposition are recorded separately."
+  ]
+}

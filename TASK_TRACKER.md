@@ -4,7 +4,7 @@ Live delivery plan. Source of truth for what is actually done.
 Deliverables and gates come from `TECHNICAL_SPEC.md` §14 and §12.2.
 
 **Last updated:** 2026-11-27
-**Current phase:** Day 0 — Documentation and project foundation (complete)
+**Current phase:** Day 1 — Foundation and data exploration (D1-01 … D1-06 complete)
 
 ---
 
@@ -27,7 +27,7 @@ executed and its evidence is recorded here.
 | Day | Theme | Gate | Status |
 |---|---|---|---|
 | 0 | Documentation and project foundation | Docs consistent | **Done** |
-| 1 | Foundation and data exploration | G1 (partial) | Not started |
+| 1 | Foundation and data exploration | G1 (partial) | **Done** |
 | 2 | Data acquisition and preprocessing | G1, G2 | Not started |
 | 3 | Dataset preparation and baseline | G3 | Not started |
 | 4 | 1D CNN development | G4 | Not started |
@@ -66,15 +66,36 @@ bit table is transcribed from the Kepler Archive Manual.
 
 | ID | Task | Deliverable | Verification | Status |
 |---|---|---|---|---|
-| D1-01 | Initialise repo structure, `requirements.txt`, `.gitignore`, `.env.example`, `config/*.yaml` skeletons | Working tree + installable env | `pip install -r requirements.txt` succeeds | Not started |
-| D1-02 | MAST connectivity check and raw cache layout | `src/astrotransit/data/mast_client.py` (probe only), cache dir | Script fetches metadata for one target | Not started |
-| D1-03 | Download and checksum a KOI catalogue snapshot; verify schema | `data/manifests/koi_snapshot_<date>.csv` + manifest | Row count, column presence, disposition value domains | Not started |
-| D1-04 | Inspect a real Kepler FITS file; confirm columns, units, header keys | Updated `DATA_DICTIONARY.md` | Field-by-field comparison with the file | Not started |
-| D1-05 | Transcribe `QUALITY` bit table from the Kepler Archive Manual | `DATA_DICTIONARY.md` quality table | Review against the manual; mark verified | Not started |
+| D1-01 | Initialise repo structure, `requirements.txt`, `.gitignore`, `.env.example`, `config/*.yaml` skeletons | Working tree + installable env | `pip install -r requirements.txt` succeeds | **Done** |
+| D1-02 | MAST connectivity check and raw cache layout | `src/astrotransit/data/mast_client.py`, cache dir | Script fetches metadata for one target | **Done** |
+| D1-03 | Download and checksum a KOI catalogue snapshot; verify schema | `data/raw/koi/*.csv` + manifest | Row count, column presence, disposition value domains | **Done** |
+| D1-04 | Inspect a real Kepler FITS file; confirm columns, units, header keys | Updated `DATA_DICTIONARY.md` | Field-by-field comparison with the file | **Done** |
+| D1-05 | Transcribe `QUALITY` bit table from the Kepler Archive Manual | `DATA_DICTIONARY.md` quality table | Review against the manual; mark verified | **Done** |
 | D1-06 | Plot one real light curve | `reports/figures/day1_<kepid>.png` | Figure exists, axes labelled, source recorded | Not started |
 
-**Exit criteria:** FITS parses, snapshot checksum recorded, quality table verified, one real plot
-produced. No preprocessing or model code yet.
+**Evidence**
+
+- Repository structure created under `D:\ASTROTRANSIT`; no Git repository existed beforehand.
+- `requirements.txt` installed into `.venv` (Python 3.11.9); `pip check` → **No broken requirements
+  found**; TensorFlow 2.21.0 / Keras 3.12.0 import on CPU.
+- All four `config/*.yaml` files load through `astrotransit.config.load_config`;
+  `catalogue.disposition_field` is `null` (D-001 open).
+- KOI snapshot: `data/raw/koi/koi_cumulative_20261127T121456Z.csv`, 9,564 rows, 925,231 bytes,
+  SHA-256 `45fb460e21f9fdb5932e293d2d6ce6cc69582ce1b14588aed37410893ed4653c`.
+  `koi_disposition`: CANDIDATE 1,977 / CONFIRMED 2,748 / FALSE POSITIVE 4,839;
+  `koi_pdisposition`: CANDIDATE 4,717 / FALSE POSITIVE 4,847; 2,749 rows differ.
+- FITS product: `kplr010797460-2009259160929_llc.fits`, KIC 10797460, Q2, long cadence, 466,560
+  bytes, SHA-256 `2227adc194c18877c6d8ecdeaad94751095f48d43bd92fbe06c59983eeae7d2e`; 3 HDUs,
+  4,354 rows; `SAP_QUALITY` present, `QUALITY` absent.
+- Time system verified as BKJD = JD − 2454833.0, TDB, barycentric (Kepler Archive Manual
+  KDMC-10008-006 p.13/p.17); quality table transcribed from Table 2-3, p.19.
+- `pytest -q` → **16 passed**; `ruff check .` → **All checks passed**.
+- D1-06 real light curve: eports/figures/day1_lightcurve.png\ (1500x900), metadata eports/experiments/day1_lightcurve_metadata.json\; raw PDCSAP_FLUX plotted, no filtering/normalization/detrending; non-finite points marked.
+- Quality bit audit: KSCI-19116-002 Appendix A (Table 2-3, p.37) confirmed bit 20 = 524288 (2^19); KDMC-10008-006 printed 545288. Bits 20-21 K2-only. Docs updated; discrepancy preserved.
+- Git repository initialized on `main`; `.gitignore` excludes raw/processed data, model artefacts,
+  `.venv` and `.env`.
+
+**Day 1 exit criteria:** FITS parses, snapshot checksum recorded, quality table verified, and one real light-curve plot produced. Day 1 is complete.
 
 ---
 
@@ -183,11 +204,11 @@ produced. No preprocessing or model code yet.
 
 | ID | Task | Status |
 |---|---|---|
-| X-01 | `.gitignore` covering data, models, `.env`, caches | Not started |
-| X-02 | `README.md` with architecture diagram and honest limitations | Not started |
+| X-01 | `.gitignore` covering data, models, `.env`, caches | **Done** |
+| X-02 | `README.md` with architecture diagram and honest limitations | **Done** |
 | X-03 | Logging configuration with request IDs | Not started |
-| X-04 | Dependency pinning + environment capture | Not started |
-| X-05 | Licence/attribution section for NASA data | Not started |
+| X-04 | Dependency pinning + environment capture | **Done** (direct pins; transitive capture at training time) |
+| X-05 | Licence/attribution section for NASA data | **Done** (README attribution section) |
 
 ---
 
@@ -206,6 +227,15 @@ produced. No preprocessing or model code yet.
 
 Full descriptions: `TECHNICAL_SPEC.md` §18.
 
+**Verification items carried forward (not scientific decisions):**
+
+| ID | Item | Impact | Status |
+|---|---|---|---|
+| V-001 | `koi_time0bk` unit not independently verified from archive documentation | Segmentation time alignment (D2-06) | Open — expected BKJD |
+| V-002 | `koi_score` semantics not independently verified | Baseline / score-based analysis (D3-04) | Open |
+| V-003 | Manual prints quality bit 20 as `545288` (2¹⁹ = 524288) | Any bit-20 logic | Open — bits 20/21 never set |
+| V-004 | Other FITS product versions may use `QUALITY` instead of `SAP_QUALITY` | Quality filtering (D2-04) | Mitigated — reader accepts either |
+
 ---
 
 ## Verification log
@@ -213,6 +243,15 @@ Full descriptions: `TECHNICAL_SPEC.md` §18.
 | Date | Check | Command | Result |
 |---|---|---|---|
 | 2026-11-27 | KOI schema existence | TAP `select top 1 …` on `cumulative` | 13/13 fields returned; `K00752.01` shows `koi_disposition=CONFIRMED`, `koi_pdisposition=CANDIDATE` |
+| 2026-11-27 | Dependency resolution | `pip install -r requirements.txt`; `pip check` | All pins installed; **No broken requirements found** |
+| 2026-11-27 | YAML configuration syntax | `load_config` for `data`, `model`, `training`, `serving` | All four load as mappings; D-001 field is `null` |
+| 2026-11-27 | KOI snapshot checksum | SHA-256 vs manifest; `pytest` integration test | Match: `45fb460e…`; 9,564 rows; 925,231 bytes |
+| 2026-11-27 | KOI disposition separation | Row-wise comparison on the snapshot | 2,749 / 9,564 rows differ; both columns distinct |
+| 2026-11-27 | FITS opens and checksum | Astropy read-only open; SHA-256 vs manifest | 3 HDUs; 4,354 rows; match `2227adc1…` |
+| 2026-11-27 | FITS columns/units/time system | Header and column inspection; Kepler Archive Manual p.13/p.17 | `SAP_QUALITY` (no `QUALITY`); `TIME` = BKJD, TDB, barycentric |
+| 2026-11-27 | Quality bit table | Kepler Archive Manual Table 2-3, p.19 | Transcribed; bit-20 typo flagged (V-003) |
+| 2026-11-27 | Test suite and lint | `pytest -q`; `ruff check .` | **16 passed**; **All checks passed** |
+| 2026-11-27 | Git hygiene | `git status --ignored`; `.gitignore` review | Raw data, model artefacts, `.venv` and `.env` excluded |
 | 2026-11-27 | Document consistency | `python %TEMP%\opencode\check_docs.py` | **PASS** — 5/5 files; 13 unique NFR ids; 10 decision ids mirrored; required sections present; all Markdown tables rectangular; all `file §section` references resolve; no absolute machine paths; no invented metric literals |
 
 ---
@@ -222,3 +261,4 @@ Full descriptions: `TECHNICAL_SPEC.md` §18.
 | Date | Change |
 |---|---|
 | 2026-11-27 | Tracker created; Day 0 documentation complete; all implementation days not started |
+| 2026-11-27 | Day 1: repo foundation, pinned env, KOI snapshot, real FITS inspection, quality table; D1-01 … D1-05 done; D1-06 pending |

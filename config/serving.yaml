@@ -1,0 +1,8 @@
+# ASTROTRANSIT serving configuration.
+# Status: proposed defaults. No secrets belong in this file.
+
+model_dir: models/astrotransit_v1
+max_upload_mb: 10
+max_preview_points: 2000
+cors_origins: []
+log_level: INFO

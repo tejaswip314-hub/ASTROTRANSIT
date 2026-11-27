@@ -1,0 +1,43 @@
+# ASTROTRANSIT — pinned dependencies
+#
+# Interpreter: CPython 3.11 (verified on 3.11.9, Windows x64)
+# Policy: direct dependencies are pinned. Transitive versions are captured with
+#         `pip freeze` into each model's env.json at training time.
+#
+# Compatibility checks performed 2026-11-27 against PyPI metadata:
+#   * numpy 2.4.6 is the newest release supporting CPython 3.11
+#     (2.5.x requires Python >= 3.12).
+#   * scipy 1.17.1 (cp311) requires numpy>=1.26.4,<2.7.
+#   * astropy 8.0.3 requires numpy>=2.0 and Python>=3.11.
+#   * pandas is held at 2.3.3 because lightkurve 2.6.0 requires pandas<3.0.
+#   * tensorflow 2.21.0 requires numpy>=1.26, keras>=3.12.0 and h5py<3.15.
+#   * lightkurve 2.6.0 is the current release (pure-Python sdist).
+#
+# TensorFlow note: on native Windows the `tensorflow` wheel is CPU-only.
+# GPU training is performed on Google Colab with the same pin.
+
+# --- scientific stack -------------------------------------------------------
+numpy==2.4.6
+pandas==2.3.3
+scipy==1.17.1
+matplotlib==3.11.2
+astropy==8.0.3
+astroquery==0.4.11
+lightkurve==2.6.0
+scikit-learn==1.9.1
+
+# --- deep learning ----------------------------------------------------------
+tensorflow==2.21.0
+keras==3.12.0
+
+# --- backend ----------------------------------------------------------------
+fastapi==0.165.0
+uvicorn==0.54.0
+pydantic==2.14.4
+python-multipart==0.0.34
+
+# --- utilities / tooling ----------------------------------------------------
+PyYAML==6.0.3
+requests==2.34.2
+pytest==9.2.0
+ruff==0.17.6

@@ -96,7 +96,8 @@ Order matters and is fixed. Changing it requires a new config hash and a new dat
 
 ### 3.2 Quality filtering
 
-- Default policy: keep `QUALITY == 0` only.
+- Candidate default policy (requires evaluation, not an approved universal rule): keep cadences whose quality value is exactly `0`, applied to `QUALITY` or
+  `SAP_QUALITY` (verified product-dependent, `DATA_DICTIONARY.md` §4).
 - Bit-level policies require the verified bit table in `DATA_DICTIONARY.md` §5.
 - Rejections are counted per reason; a target with zero surviving cadences is recorded as
   unavailable, not as an empty array.
@@ -127,8 +128,11 @@ Window placement needs `(P, t0, duration)`.
 | Request fields | Uploads without catalogue match | `ephemeris_source=request` |
 | None | Reject | `UNSUPPORTED_EPHEMERIS` |
 
-The time system of `t0` must match the FITS `TIME` system; this is an open verification item
-(`DATA_DICTIONARY.md` §9).
+The FITS `TIME` system is now verified as BKJD (JD − 2454833.0, TDB, barycentric;
+`DATA_DICTIONARY.md` §4). Catalogue `koi_time0bk` is expected to use BKJD, but that unit has
+not been independently verified from archive documentation. Before segmentation, the pipeline
+must compare the catalogue epoch with the file's time range and fail loudly on an implausible
+mismatch rather than assume agreement.
 
 ### 3.5 Window extraction (Strategy A — baseline)
 

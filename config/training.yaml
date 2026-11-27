@@ -1,0 +1,24 @@
+# ASTROTRANSIT training configuration.
+# Status: proposed defaults (TECHNICAL_SPEC.md 7.4). Selection requires experiments.
+
+seed: 42
+
+optimizer: adam
+learning_rate: 0.001
+loss: binary_crossentropy
+
+batch_size: 64
+epochs: 50
+
+early_stopping:
+  monitor: val_loss
+  patience: 8
+  restore_best_weights: true
+
+reduce_lr:
+  factor: 0.5
+  patience: 4
+  monitor: val_loss
+
+class_weight: balanced
+threshold: 0.5

@@ -1,0 +1,13 @@
+{
+  "input_file": "data\\raw\\kepler\\kplr010797460-2009259160929_llc.fits",
+  "column": "PDCSAP_FLUX",
+  "unit": "electrons/second",
+  "x_column": "TIME",
+  "x_unit": "BKJD (days)",
+  "row_count": 4354,
+  "finite_count": 4070,
+  "nonfinite_count": 284,
+  "sha256": "2227adc194c18877c6d8ecdeaad94751095f48d43bd92fbe06c59983eeae7d2e",
+  "plotting_method": "raw scatter \u2014 no filtering, normalisation, or detrending; all observations plotted as-is; finite in blue, non-finite in red",
+  "produced_utc": "2026-11-27T13:19:49.741494+00:00"
+}

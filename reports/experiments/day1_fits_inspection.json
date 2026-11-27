@@ -1,0 +1,193 @@
+{
+  "path": "data\\raw\\kepler\\kplr010797460-2009259160929_llc.fits",
+  "size_bytes": 466560,
+  "sha256": "2227adc194c18877c6d8ecdeaad94751095f48d43bd92fbe06c59983eeae7d2e",
+  "hdus": [
+    {
+      "index": 0,
+      "name": "PRIMARY",
+      "version": 1,
+      "class": "PrimaryHDU",
+      "header": {
+        "ORIGIN": "NASA/Ames",
+        "CREATOR": "823069 FluxExporter2PipelineModule",
+        "DATE": "2015-09-06",
+        "PROCVER": "svn+ssh://murzim/repo/soc/tags/release/9.3.22 r60269",
+        "DATA_REL": 25,
+        "OBJECT": "KIC 10797460",
+        "KEPLERID": 10797460,
+        "QUARTER": 2,
+        "MISSION": "Kepler",
+        "OBSMODE": "long cadence",
+        "MODULE": 19,
+        "OUTPUT": 2,
+        "CHANNEL": 66,
+        "SEASON": 0,
+        "RA_OBJ": 291.93423,
+        "DEC_OBJ": 48.14165,
+        "EQUINOX": 2000.0,
+        "RADESYS": "ICRS"
+      }
+    },
+    {
+      "index": 1,
+      "name": "LIGHTCURVE",
+      "version": 1,
+      "class": "BinTableHDU",
+      "header": {
+        "OBJECT": "KIC 10797460",
+        "KEPLERID": 10797460,
+        "TIMEDEL": 0.02043359821692,
+        "TIMEREF": "SOLARSYSTEM",
+        "TASSIGN": "SPACECRAFT",
+        "BJDREFI": 2454833,
+        "BJDREFF": 0.0,
+        "EXPOSURE": 81.90713977,
+        "LIVETIME": 81.90713977,
+        "READTIME": 0.518948526144,
+        "DEADC": 0.92063492,
+        "RA_OBJ": 291.93423,
+        "DEC_OBJ": 48.14165,
+        "EQUINOX": 2000.0,
+        "RADESYS": "ICRS"
+      },
+      "columns": [
+        {
+          "name": "TIME",
+          "format": "D",
+          "unit": "BJD - 2454833",
+          "dim": null
+        },
+        {
+          "name": "TIMECORR",
+          "format": "E",
+          "unit": "d",
+          "dim": null
+        },
+        {
+          "name": "CADENCENO",
+          "format": "J",
+          "unit": null,
+          "dim": null
+        },
+        {
+          "name": "SAP_FLUX",
+          "format": "E",
+          "unit": "e-/s",
+          "dim": null
+        },
+        {
+          "name": "SAP_FLUX_ERR",
+          "format": "E",
+          "unit": "e-/s",
+          "dim": null
+        },
+        {
+          "name": "SAP_BKG",
+          "format": "E",
+          "unit": "e-/s",
+          "dim": null
+        },
+        {
+          "name": "SAP_BKG_ERR",
+          "format": "E",
+          "unit": "e-/s",
+          "dim": null
+        },
+        {
+          "name": "PDCSAP_FLUX",
+          "format": "E",
+          "unit": "e-/s",
+          "dim": null
+        },
+        {
+          "name": "PDCSAP_FLUX_ERR",
+          "format": "E",
+          "unit": "e-/s",
+          "dim": null
+        },
+        {
+          "name": "SAP_QUALITY",
+          "format": "J",
+          "unit": null,
+          "dim": null
+        },
+        {
+          "name": "PSF_CENTR1",
+          "format": "D",
+          "unit": "pixel",
+          "dim": null
+        },
+        {
+          "name": "PSF_CENTR1_ERR",
+          "format": "E",
+          "unit": "pixel",
+          "dim": null
+        },
+        {
+          "name": "PSF_CENTR2",
+          "format": "D",
+          "unit": "pixel",
+          "dim": null
+        },
+        {
+          "name": "PSF_CENTR2_ERR",
+          "format": "E",
+          "unit": "pixel",
+          "dim": null
+        },
+        {
+          "name": "MOM_CENTR1",
+          "format": "D",
+          "unit": "pixel",
+          "dim": null
+        },
+        {
+          "name": "MOM_CENTR1_ERR",
+          "format": "E",
+          "unit": "pixel",
+          "dim": null
+        },
+        {
+          "name": "MOM_CENTR2",
+          "format": "D",
+          "unit": "pixel",
+          "dim": null
+        },
+        {
+          "name": "MOM_CENTR2_ERR",
+          "format": "E",
+          "unit": "pixel",
+          "dim": null
+        },
+        {
+          "name": "POS_CORR1",
+          "format": "E",
+          "unit": "pixels",
+          "dim": null
+        },
+        {
+          "name": "POS_CORR2",
+          "format": "E",
+          "unit": "pixels",
+          "dim": null
+        }
+      ],
+      "n_rows": 4354
+    },
+    {
+      "index": 2,
+      "name": "APERTURE",
+      "version": 1,
+      "class": "ImageHDU",
+      "header": {
+        "OBJECT": "KIC 10797460",
+        "KEPLERID": 10797460,
+        "RA_OBJ": 291.93423,
+        "DEC_OBJ": 48.14165,
+        "EQUINOX": 2000.0,
+        "RADESYS": "ICRS"
+      }
+    }
+  ]
+}

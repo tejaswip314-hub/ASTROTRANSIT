@@ -1,0 +1,81 @@
+{
+  "rows": 4354,
+  "time_min_bkjd": 169.51973902442842,
+  "time_max_bkjd": 258.46740552192205,
+  "time_span_days": 88.94766649749363,
+  "median_cadence_days": 0.02043364807832404,
+  "min_cadence_days": 0.020433041783689987,
+  "max_cadence_days": 0.020434226193174254,
+  "timedel_header_days": 0.02043359821692,
+  "gaps_over_1_day": 0,
+  "flux_finite": 4070,
+  "flux_nan": 284,
+  "flux_nonpositive": 0,
+  "quality_zero": 2871,
+  "quality_nonzero": 1483,
+  "quality_unique_count": 40,
+  "quality_top_values": [
+    [
+      0,
+      2871
+    ],
+    [
+      262144,
+      786
+    ],
+    [
+      393216,
+      158
+    ],
+    [
+      98314,
+      106
+    ],
+    [
+      16,
+      64
+    ],
+    [
+      8192,
+      62
+    ],
+    [
+      32772,
+      55
+    ],
+    [
+      98312,
+      52
+    ],
+    [
+      128,
+      45
+    ],
+    [
+      262160,
+      30
+    ]
+  ],
+  "columns": [
+    "TIME",
+    "TIMECORR",
+    "CADENCENO",
+    "SAP_FLUX",
+    "SAP_FLUX_ERR",
+    "SAP_BKG",
+    "SAP_BKG_ERR",
+    "PDCSAP_FLUX",
+    "PDCSAP_FLUX_ERR",
+    "SAP_QUALITY",
+    "PSF_CENTR1",
+    "PSF_CENTR1_ERR",
+    "PSF_CENTR2",
+    "PSF_CENTR2_ERR",
+    "MOM_CENTR1",
+    "MOM_CENTR1_ERR",
+    "MOM_CENTR2",
+    "MOM_CENTR2_ERR",
+    "POS_CORR1",
+    "POS_CORR2"
+  ]
+}

@@ -1,0 +1,37 @@
+# ASTROTRANSIT data configuration.
+# Status: proposed defaults from TECHNICAL_SPEC.md Appendix A.
+# Nothing here is an experimentally validated choice.
+
+catalogue:
+  table: cumulative
+  # D-001 is OPEN. Do not set a disposition field until the user approves it.
+  disposition_field: null
+  retrieval_date: null
+
+mast:
+  mission: Kepler
+  cadence: long
+  max_targets: null
+  request_pause_s: 1.0
+
+quality:
+  # Conservative default: keep only cadences flagged QUALITY == 0.
+  policy: "QUALITY==0"
+  ignore_bits: []
+
+normalisation:
+  method: median_divide_minus_one
+
+segmentation:
+  strategy: transit_centred_v1
+  sequence_length: 256
+  window_duration_multiplier: 3.0
+  min_samples: 32
+  coverage_min: 0.80
+  gap_max_fraction: 0.25
+
+split:
+  seed: 42
+  train: 0.70
+  val: 0.15
+  test: 0.15

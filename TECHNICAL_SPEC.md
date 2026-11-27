@@ -338,7 +338,9 @@ PostgreSQL is optional and not required for the MVP.
 - Primary archive: <https://mast.stsci.edu/>
 - Preferred product: Kepler long-cadence light-curve FITS files.
 - Relevant FITS fields: `TIME`, `PDCSAP_FLUX`, `PDCSAP_FLUX_ERR`, `SAP_FLUX`,
-  `SAP_FLUX_ERR`, `QUALITY`.
+  `SAP_FLUX_ERR`, and the product's quality column. **Verified 2026-11-27:** the inspected DR25
+  long-cadence product exposes `SAP_QUALITY`, not `QUALITY`; code must accept either name
+  (`DATA_DICTIONARY.md` §4).
 - `PDCSAP_FLUX` is the primary channel (systematics-corrected).
 - `SAP_FLUX` is retained for diagnostics only.
 - Original time and quality information MUST be preserved.
@@ -393,6 +395,12 @@ Rules:
 - Rows with conflicting or duplicate `(kepid, kepoi_name)` keys MUST be detected and reported,
   not silently deduplicated.
 
+**Verified 2026-11-27** from the stored snapshot (9564 rows): `koi_disposition` contains only
+`CANDIDATE` (1977), `CONFIRMED` (2748) and `FALSE POSITIVE` (4839); `koi_pdisposition` contains
+`CANDIDATE` (4717) and `FALSE POSITIVE` (4847). 2749 rows differ between the two fields, so they
+are not interchangeable. This verifies the value domain, **not** the label policy: D-001 remains
+open.
+
 ### 5.4 Data acquisition rules
 
 - Download observations through supported MAST interfaces.
@@ -436,7 +444,7 @@ Extract per file:
 - `TIME` (array, days; confirm time system and reference epoch from header)
 - `PDCSAP_FLUX`, `PDCSAP_FLUX_ERR`
 - `SAP_FLUX`, `SAP_FLUX_ERR`
-- `QUALITY`
+- The quality column actually present (`QUALITY` or `SAP_QUALITY`; verified product-dependent)
 - Target identifier (`KEPLERID` or equivalent header key; verify)
 - Quarter/module/output metadata (verify available header keys)
 - Cadence (`TIMEDEL`, verify)
@@ -467,14 +475,15 @@ The pipeline MUST, in this order:
 1. Remove non-finite timestamps.
 2. Remove non-finite flux values.
 3. Remove invalid or non-positive flux values.
-4. Apply a documented Kepler `QUALITY` policy.
+4. Apply a documented Kepler quality policy (`QUALITY` or `SAP_QUALITY`).
 5. Preserve a record of rejected measurements (counts by reason).
 6. Handle observation gaps without inventing data.
 7. Validate minimum sequence length.
 
-`QUALITY` policy (default, configurable):
+`QUALITY` / `SAP_QUALITY` policy (default, configurable):
 
-- Default: keep only `QUALITY == 0`.
+- Candidate default (requires evaluation, not an approved universal rule): keep only cadences whose quality value is `0`, applied to whichever quality column
+  the product provides.
 - Configurable ignore-bitmask may be introduced **only** after the bit table is transcribed from
   the Kepler Archive Manual into `DATA_DICTIONARY.md` and reviewed.
 - The chosen policy and the exact bit definitions MUST be stored in the dataset manifest.
