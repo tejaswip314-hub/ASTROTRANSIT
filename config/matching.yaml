@@ -1,0 +1,32 @@
+# ASTROTRANSIT post-discovery KOI matching configuration (D-011, proposed/implemented cautiously).
+# Matching runs ONLY after independent BLS discovery. It must not guide discovery,
+# must not be a CNN feature, and must not be interpreted as planet confirmation.
+#
+# Tolerances are CONFIGURABLE and NOT scientifically validated by default.
+# Do not claim these defaults are optimal/validated; review and set explicitly per experiment.
+
+matching:
+  enabled: true
+
+  # Epoch gate: koi_time0bk is documented by NASA Exoplanet Archive as
+  # "Transit Epoch (BJD - 2,454,833.0)". Kepler TIME is BKJD (BJD-2454833, TDB, barycentric).
+  # Set to true only when this convention has been verified for the specific data/products used.
+  epoch_unit_verified: true
+  epoch_reference: "BKJD = BJD - 2454833.0; NASA KOI koi_time0bk; Kepler TIME BKJD"
+  require_epoch_verification: true
+
+  # Tolerances are initial unvalidated placeholders for controlled experiments.
+  tolerances_validated: false
+  period_tolerance_frac: 0.01        # |P_bls-P_koi|/P_koi
+  alias_period_tolerance_frac: 0.01  # for P, 2P, P/2 checks
+  epoch_tolerance_days: 0.5          # phase-wrapped absolute offset in days
+  duration_tolerance_frac: 0.25      # |dur_bls-dur_koi|/dur_koi
+
+  # Matching behavior
+  allow_aliases: [1.0, 2.0, 0.5]
+  ambiguous_margin: 0.10             # score margin for ambiguous top matches; unvalidated
+  min_match_score: 0.0              # do not silently discard; score reported
+
+  # Provenance
+  catalogue_snapshot_sha256: "45fb460e21f9fdb5932e293d2d6ce6cc69582ce1b14588aed37410893ed4653c"
+  catalogue_snapshot_path: "data/raw/koi/koi_cumulative_20261127T121456Z.csv"

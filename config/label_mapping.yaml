@@ -1,0 +1,54 @@
+# ASTROTRANSIT label mapping policy
+# Decision: D-001 (approved 2026-11-27)
+# Evidence: reports/experiments/day2_koi_audit.json, reports/experiments/D001_DECISION_RECORD.md
+#
+# This file is machine-readable and version-controlled. Do not silently change
+# label semantics. Any change requires a new approved decision record.
+
+decision_id: D-001
+status: approved
+approved_utc: "2026-11-27"
+
+source_field: koi_pdisposition
+
+# Original catalogue values are preserved; mapping is applied only for supervised labels.
+classes:
+  positive:
+    name: candidate_like
+    label: 1
+    source_values:
+      - CANDIDATE
+  negative:
+    name: false_positive_like
+    label: 0
+    source_values:
+      - FALSE POSITIVE
+
+excluded_values:
+  - NOT DISPOSITIONED
+
+# Fail closed: unknown or missing disposition values are not mapped.
+unknown_handling: error
+missing_handling: error
+
+# koi_disposition must NOT independently determine training labels.
+# In particular, CONFIRMED in koi_disposition must not override koi_pdisposition.
+independent_label_fields_forbidden:
+  - koi_disposition
+
+# Leakage / identifier / target-column prevention.
+# Final model features must be explicitly selected from validated light-curve-derived data;
+# remaining KOI catalogue columns are NOT automatically valid CNN inputs.
+model_input_exclude_columns:
+  - koi_score
+  - koi_pdisposition
+  - koi_disposition
+  - kepid
+  - kepoi_name
+  - label
+  - label_class
+  - label_status
+  - label_reason
+
+# Splitting constraint (also enforced elsewhere)
+split_group_field: kepid

@@ -1,0 +1,1239 @@
+{
+  "type": "scientific_validation_experiment",
+  "not_unit_test": true,
+  "not_scientifically_optimal_claim": true,
+  "config": {
+    "detrend_window_cadences": 121,
+    "segment_gap_days": 0.75,
+    "quality_policy": "zero"
+  },
+  "summary": {
+    "n_cases": 42,
+    "n_measurements_ok": 120,
+    "preservation_fraction_min": 0.5459282382946351,
+    "preservation_fraction_median": 1.0174053774443692,
+    "preservation_fraction_max": 1.9774205441270842,
+    "cases_with_preservation_ge_0_5": 120,
+    "cases_with_preservation_lt_0_5": 0
+  },
+  "cases": [
+    {
+      "depth": 0.001,
+      "duration_days": 0.1,
+      "noise_std": 0.1,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.0010013187772547893,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.0013187772547893
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.001025371519610685,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.025371519610685
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.0010663216646318308,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.0663216646318308
+        }
+      ]
+    },
+    {
+      "depth": 0.001,
+      "duration_days": 0.1,
+      "noise_std": 0.5,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.001204178426088387,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.204178426088387
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.00110543026307941,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.10543026307941
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.00139679295270434,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.39679295270434
+        }
+      ]
+    },
+    {
+      "depth": 0.001,
+      "duration_days": 0.1,
+      "noise_std": 1.0,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.0013535471672114774,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.3535471672114774
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.001144643109162069,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.144643109162069
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.0018342766583332448,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.8342766583332448
+        }
+      ]
+    },
+    {
+      "depth": 0.001,
+      "duration_days": 0.2,
+      "noise_std": 0.1,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.0010721582932030627,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.0721582932030627
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.001038416637145656,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.038416637145656
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.0009286362336295984,
+          "injected_depth": 0.001,
+          "preservation_fraction": 0.9286362336295984
+        }
+      ]
+    },
+    {
+      "depth": 0.001,
+      "duration_days": 0.2,
+      "noise_std": 0.5,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.001541332858533806,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.541332858533806
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.0012025725004717325,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.2025725004717325
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.0007867832039128442,
+          "injected_depth": 0.001,
+          "preservation_fraction": 0.7867832039128442
+        }
+      ]
+    },
+    {
+      "depth": 0.001,
+      "duration_days": 0.2,
+      "noise_std": 1.0,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.0019774205441270842,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.9774205441270842
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.0013338191983353065,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.3338191983353065
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.0005459282382946351,
+          "injected_depth": 0.001,
+          "preservation_fraction": 0.5459282382946351
+        }
+      ]
+    },
+    {
+      "depth": 0.001,
+      "duration_days": 0.3,
+      "noise_std": 0.1,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.000973383184596055,
+          "injected_depth": 0.001,
+          "preservation_fraction": 0.973383184596055
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.0010166437482201918,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.0166437482201918
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.0009242819797955493,
+          "injected_depth": 0.001,
+          "preservation_fraction": 0.9242819797955493
+        }
+      ]
+    },
+    {
+      "depth": 0.001,
+      "duration_days": 0.3,
+      "noise_std": 0.5,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.0011693537624310468,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.1693537624310468
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.0010751173031819938,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.0751173031819938
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.0008176096102874841,
+          "injected_depth": 0.001,
+          "preservation_fraction": 0.8176096102874841
+        }
+      ]
+    },
+    {
+      "depth": 0.001,
+      "duration_days": 0.3,
+      "noise_std": 1.0,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.0012529949092353054,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.2529949092353054
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.0012047329276241303,
+          "injected_depth": 0.001,
+          "preservation_fraction": 1.2047329276241303
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.000558083253715036,
+          "injected_depth": 0.001,
+          "preservation_fraction": 0.558083253715036
+        }
+      ]
+    },
+    {
+      "depth": 0.003,
+      "duration_days": 0.1,
+      "noise_std": 0.1,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.0029979525111638594,
+          "injected_depth": 0.003,
+          "preservation_fraction": 0.9993175037212865
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.003028174123382521,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.0093913744608403
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.0030613933658796277,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.0204644552932092
+        }
+      ]
+    },
+    {
+      "depth": 0.003,
+      "duration_days": 0.1,
+      "noise_std": 0.5,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.003200672083661038,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.0668906945536794
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.003108251943313267,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.0360839811044225
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.003391410561834507,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.130470187278169
+        }
+      ]
+    },
+    {
+      "depth": 0.003,
+      "duration_days": 0.1,
+      "noise_std": 1.0,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.0033358470614169855,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.1119490204723286
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.0031832870127738166,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.0610956709246055
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.0038284111010655764,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.2761370336885254
+        }
+      ]
+    },
+    {
+      "depth": 0.003,
+      "duration_days": 0.2,
+      "noise_std": 0.1,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.00306868892526152,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.0228963084205067
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.0030412199631768,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.0137399877256
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.002923958931991766,
+          "injected_depth": 0.003,
+          "preservation_fraction": 0.9746529773305885
+        }
+      ]
+    },
+    {
+      "depth": 0.003,
+      "duration_days": 0.2,
+      "noise_std": 0.5,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.003537162623881318,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.1790542079604394
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.0032052649570891156,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.0684216523630385
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.002782600246507949,
+          "injected_depth": 0.003,
+          "preservation_fraction": 0.9275334155026497
+        }
+      ]
+    },
+    {
+      "depth": 0.003,
+      "duration_days": 0.2,
+      "noise_std": 1.0,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.003976591534669116,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.325530511556372
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.003393129114177218,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.1310430380590726
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.0025251720683144296,
+          "injected_depth": 0.003,
+          "preservation_fraction": 0.8417240227714765
+        }
+      ]
+    },
+    {
+      "depth": 0.003,
+      "duration_days": 0.3,
+      "noise_std": 0.1,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.0029700796262483453,
+          "injected_depth": 0.003,
+          "preservation_fraction": 0.9900265420827817
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.0030195017510513678,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.0065005836837893
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.0029196266601875243,
+          "injected_depth": 0.003,
+          "preservation_fraction": 0.9732088867291747
+        }
+      ]
+    },
+    {
+      "depth": 0.003,
+      "duration_days": 0.3,
+      "noise_std": 0.5,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.003165991260909884,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.0553304203032947
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.0030692057015421215,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.0230685671807072
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.002787791963717423,
+          "injected_depth": 0.003,
+          "preservation_fraction": 0.9292639879058077
+        }
+      ]
+    },
+    {
+      "depth": 0.003,
+      "duration_days": 0.3,
+      "noise_std": 1.0,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.0032408649781212606,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.0802883260404201
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.0031710773030648176,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.0570257676882726
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.0025867878957857027,
+          "injected_depth": 0.003,
+          "preservation_fraction": 0.8622626319285676
+        }
+      ]
+    },
+    {
+      "depth": 0.005,
+      "duration_days": 0.1,
+      "noise_std": 0.1,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.004994582478995202,
+          "injected_depth": 0.005,
+          "preservation_fraction": 0.9989164957990404
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.005030972870611328,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.0061945741222655
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.005056461056566097,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.0112922113132194
+        }
+      ]
+    },
+    {
+      "depth": 0.005,
+      "duration_days": 0.1,
+      "noise_std": 0.5,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.005197162402272193,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.0394324804544386
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.00511107055839588,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.022214111679176
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.0053860242979189565,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.0772048595837913
+        }
+      ]
+    },
+    {
+      "depth": 0.005,
+      "duration_days": 0.1,
+      "noise_std": 1.0,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.00533224427421819,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.066448854843638
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.005186212216514718,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.0372424433029437
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.005822538694548629,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.1645077389097258
+        }
+      ]
+    },
+    {
+      "depth": 0.005,
+      "duration_days": 0.2,
+      "noise_std": 0.1,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.00506520400492072,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.013040800984144
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.005044008226254615,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.008801645250923
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.004919268159841561,
+          "injected_depth": 0.005,
+          "preservation_fraction": 0.9838536319683122
+        }
+      ]
+    },
+    {
+      "depth": 0.005,
+      "duration_days": 0.2,
+      "noise_std": 0.5,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.005532982586007762,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.1065965172015524
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.005207949765077102,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.0415899530154205
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.004778412284986322,
+          "injected_depth": 0.005,
+          "preservation_fraction": 0.9556824569972644
+        }
+      ]
+    },
+    {
+      "depth": 0.005,
+      "duration_days": 0.2,
+      "noise_std": 1.0,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.005971701155248477,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.1943402310496953
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.0053957846161094,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.07915692322188
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.004521712081851703,
+          "injected_depth": 0.005,
+          "preservation_fraction": 0.9043424163703406
+        }
+      ]
+    },
+    {
+      "depth": 0.005,
+      "duration_days": 0.3,
+      "noise_std": 0.1,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.004966754598427492,
+          "injected_depth": 0.005,
+          "preservation_fraction": 0.9933509196854984
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.005022337330230664,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.0044674660461328
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.004914950954109487,
+          "injected_depth": 0.005,
+          "preservation_fraction": 0.9829901908218974
+        }
+      ]
+    },
+    {
+      "depth": 0.005,
+      "duration_days": 0.3,
+      "noise_std": 0.5,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.005162612464205518,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.0325224928411036
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.005072081620685787,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.0144163241371573
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.004783620303881964,
+          "injected_depth": 0.005,
+          "preservation_fraction": 0.9567240607763927
+        }
+      ]
+    },
+    {
+      "depth": 0.005,
+      "duration_days": 0.3,
+      "noise_std": 1.0,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.0052374805514460165,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.0474961102892033
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.0051741150925731505,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.03482301851463
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.004583354604611567,
+          "injected_depth": 0.005,
+          "preservation_fraction": 0.9166709209223134
+        }
+      ]
+    },
+    {
+      "depth": 0.01,
+      "duration_days": 0.1,
+      "noise_std": 0.1,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.009986157398573337,
+          "injected_depth": 0.01,
+          "preservation_fraction": 0.9986157398573337
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.010037969738683594,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.0037969738683594
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.010044130283282104,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.0044130283282104
+        }
+      ]
+    },
+    {
+      "depth": 0.01,
+      "duration_days": 0.1,
+      "noise_std": 0.5,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.01018838819880008,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.018838819880008
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.010118117096102386,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.0118117096102386
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.010372558638130192,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.0372558638130192
+        }
+      ]
+    },
+    {
+      "depth": 0.01,
+      "duration_days": 0.1,
+      "noise_std": 1.0,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.010323237306221311,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.0323237306221311
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.01019352522586725,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.019352522586725
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.010807857678256094,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.0807857678256094
+        }
+      ]
+    },
+    {
+      "depth": 0.01,
+      "duration_days": 0.2,
+      "noise_std": 0.1,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.010056491704068748,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.0056491704068748
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.010050978883949235,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.0050978883949235
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.009907541229466299,
+          "injected_depth": 0.01,
+          "preservation_fraction": 0.9907541229466299
+        }
+      ]
+    },
+    {
+      "depth": 0.01,
+      "duration_days": 0.2,
+      "noise_std": 0.5,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.010522532491323844,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.0522532491323844
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.010214661785047208,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.0214661785047208
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.009767942381182337,
+          "injected_depth": 0.01,
+          "preservation_fraction": 0.9767942381182337
+        }
+      ]
+    },
+    {
+      "depth": 0.01,
+      "duration_days": 0.2,
+      "noise_std": 1.0,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.010959471076147309,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.095947107614731
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.010402419846443023,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.0402419846443023
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.00951305949275777,
+          "injected_depth": 0.01,
+          "preservation_fraction": 0.9513059492757769
+        }
+      ]
+    },
+    {
+      "depth": 0.01,
+      "duration_days": 0.3,
+      "noise_std": 0.1,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.009958442028875358,
+          "injected_depth": 0.01,
+          "preservation_fraction": 0.9958442028875358
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.010029426278178988,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.0029426278178988
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.009903261688914644,
+          "injected_depth": 0.01,
+          "preservation_fraction": 0.9903261688914644
+        }
+      ]
+    },
+    {
+      "depth": 0.01,
+      "duration_days": 0.3,
+      "noise_std": 0.5,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.010154165472444687,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.0154165472444687
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.010079271418545144,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.0079271418545144
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.009773191154293537,
+          "injected_depth": 0.01,
+          "preservation_fraction": 0.9773191154293537
+        }
+      ]
+    },
+    {
+      "depth": 0.01,
+      "duration_days": 0.3,
+      "noise_std": 1.0,
+      "near_boundary": false,
+      "n_segments": 1,
+      "measurements": [
+        {
+          "center": 15.0,
+          "status": "ok",
+          "measured_dip": 0.010228979115808112,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.0228979115808112
+        },
+        {
+          "center": 30.0,
+          "status": "ok",
+          "measured_dip": 0.010181670066685466,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.0181670066685466
+        },
+        {
+          "center": 45.0,
+          "status": "ok",
+          "measured_dip": 0.009574739155059464,
+          "injected_depth": 0.01,
+          "preservation_fraction": 0.9574739155059464
+        }
+      ]
+    },
+    {
+      "depth": 0.003,
+      "duration_days": 0.2,
+      "noise_std": 0.1,
+      "near_boundary": true,
+      "n_segments": 2,
+      "measurements": [
+        {
+          "center": 19.6,
+          "status": "ok",
+          "measured_dip": 0.0029539753935141078,
+          "injected_depth": 0.003,
+          "preservation_fraction": 0.9846584645047025
+        },
+        {
+          "center": 35.0,
+          "status": "ok",
+          "measured_dip": 0.0029948022184578815,
+          "injected_depth": 0.003,
+          "preservation_fraction": 0.9982674061526271
+        }
+      ]
+    },
+    {
+      "depth": 0.003,
+      "duration_days": 0.2,
+      "noise_std": 0.5,
+      "near_boundary": true,
+      "n_segments": 2,
+      "measurements": [
+        {
+          "center": 19.6,
+          "status": "ok",
+          "measured_dip": 0.003064019511114402,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.021339837038134
+        },
+        {
+          "center": 35.0,
+          "status": "ok",
+          "measured_dip": 0.003057392351258348,
+          "injected_depth": 0.003,
+          "preservation_fraction": 1.0191307837527825
+        }
+      ]
+    },
+    {
+      "depth": 0.005,
+      "duration_days": 0.2,
+      "noise_std": 0.1,
+      "near_boundary": true,
+      "n_segments": 2,
+      "measurements": [
+        {
+          "center": 19.6,
+          "status": "ok",
+          "measured_dip": 0.004948756868579374,
+          "injected_depth": 0.005,
+          "preservation_fraction": 0.9897513737158747
+        },
+        {
+          "center": 35.0,
+          "status": "ok",
+          "measured_dip": 0.004996165291748289,
+          "injected_depth": 0.005,
+          "preservation_fraction": 0.9992330583496578
+        }
+      ]
+    },
+    {
+      "depth": 0.005,
+      "duration_days": 0.2,
+      "noise_std": 0.5,
+      "near_boundary": true,
+      "n_segments": 2,
+      "measurements": [
+        {
+          "center": 19.6,
+          "status": "ok",
+          "measured_dip": 0.005058700111743641,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.0117400223487283
+        },
+        {
+          "center": 35.0,
+          "status": "ok",
+          "measured_dip": 0.005058638387185288,
+          "injected_depth": 0.005,
+          "preservation_fraction": 1.0117276774370576
+        }
+      ]
+    },
+    {
+      "depth": 0.01,
+      "duration_days": 0.2,
+      "noise_std": 0.1,
+      "near_boundary": true,
+      "n_segments": 2,
+      "measurements": [
+        {
+          "center": 19.6,
+          "status": "ok",
+          "measured_dip": 0.009935710556242594,
+          "injected_depth": 0.01,
+          "preservation_fraction": 0.9935710556242594
+        },
+        {
+          "center": 35.0,
+          "status": "ok",
+          "measured_dip": 0.009999572974974558,
+          "injected_depth": 0.01,
+          "preservation_fraction": 0.9999572974974558
+        }
+      ]
+    },
+    {
+      "depth": 0.01,
+      "duration_days": 0.2,
+      "noise_std": 0.5,
+      "near_boundary": true,
+      "n_segments": 2,
+      "measurements": [
+        {
+          "center": 19.6,
+          "status": "ok",
+          "measured_dip": 0.010045401613317073,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.0045401613317073
+        },
+        {
+          "center": 35.0,
+          "status": "ok",
+          "measured_dip": 0.010061753477002833,
+          "injected_depth": 0.01,
+          "preservation_fraction": 1.0061753477002833
+        }
+      ]
+    }
+  ]
+}

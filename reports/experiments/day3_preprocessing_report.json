@@ -1,0 +1,287 @@
+{
+  "task": "Day 3 preprocessing implementation",
+  "date_utc": "2026-11-28",
+  "input_file": "D:\\ASTROTRANSIT\\data\\raw\\kepler\\kplr010797460-2009259160929_llc.fits",
+  "input_sha256": "2227adc194c18877c6d8ecdeaad94751095f48d43bd92fbe06c59983eeae7d2e",
+  "config": {
+    "flux_column": "PDCSAP_FLUX",
+    "flux_err_column": "PDCSAP_FLUX_ERR",
+    "quality_column_preference": [
+      "SAP_QUALITY",
+      "QUALITY"
+    ],
+    "quality_policy": "zero",
+    "quality_ignore_bits": [],
+    "segment_gap_days": 0.75,
+    "min_segment_samples": 32,
+    "normalization_method": "median_divide_minus_one",
+    "detrend_method": "rolling_median",
+    "detrend_window_cadences": 121,
+    "detrend_min_window_cadences": 31,
+    "detrend_edge_mode": "reflect",
+    "max_interpolation_gap_days": 0.0,
+    "random_seed": 42
+  },
+  "summary": {
+    "n_input": 4354,
+    "n_retained": 2871,
+    "n_rejected": 1483,
+    "rejection_reasons": {
+      "non_finite_flux": 124,
+      "non_finite_time": 160,
+      "quality_flag": 1199
+    },
+    "quality_report": {
+      "policy": "zero",
+      "ignore_bits": [],
+      "ignore_mask": 0,
+      "n_input": 4354,
+      "n_keep": 2871,
+      "n_reject": 1483,
+      "unique_quality_values": 40,
+      "top_quality_values": [
+        [
+          0,
+          2871
+        ],
+        [
+          262144,
+          786
+        ],
+        [
+          393216,
+          158
+        ],
+        [
+          98314,
+          106
+        ],
+        [
+          16,
+          64
+        ],
+        [
+          8192,
+          62
+        ],
+        [
+          32772,
+          55
+        ],
+        [
+          98312,
+          52
+        ],
+        [
+          128,
+          45
+        ],
+        [
+          262160,
+          30
+        ],
+        [
+          270336,
+          22
+        ],
+        [
+          32800,
+          21
+        ],
+        [
+          262272,
+          11
+        ],
+        [
+          16384,
+          10
+        ],
+        [
+          393472,
+          10
+        ],
+        [
+          294916,
+          9
+        ],
+        [
+          401408,
+          6
+        ],
+        [
+          32816,
+          4
+        ],
+        [
+          2176,
+          3
+        ],
+        [
+          262288,
+          3
+        ]
+      ],
+      "rejected_quality_counts": {
+        "16": 64,
+        "64": 1,
+        "128": 45,
+        "144": 1,
+        "192": 1,
+        "2176": 3,
+        "8192": 62,
+        "8193": 1,
+        "8208": 2,
+        "8320": 2,
+        "12352": 1,
+        "16384": 10,
+        "32772": 55,
+        "32778": 1,
+        "32800": 21,
+        "32816": 4,
+        "98305": 2,
+        "98312": 52,
+        "98314": 106,
+        "262144": 786,
+        "262160": 30,
+        "262208": 1,
+        "262272": 11,
+        "262288": 3,
+        "264320": 1,
+        "270336": 22,
+        "274496": 1,
+        "278528": 1,
+        "294916": 9,
+        "294944": 2,
+        "294948": 1,
+        "393216": 158,
+        "393232": 2,
+        "393344": 1,
+        "393472": 10,
+        "393600": 1,
+        "401408": 6,
+        "409600": 1,
+        "426016": 2
+      }
+    },
+    "segment_medians": {
+      "0": 11481.97265625,
+      "1": 11481.40234375,
+      "2": 11481.9560546875
+    },
+    "detrend_reports": {
+      "0": {
+        "window_cadences": 121.0,
+        "min_periods": 31.0,
+        "edge_mode_requested": "reflect",
+        "edge_mode_effective": "nearest",
+        "n_trend_estimated": 293.0,
+        "n_segment_valid": 293.0
+      },
+      "1": {
+        "window_cadences": 121.0,
+        "min_periods": 31.0,
+        "edge_mode_requested": "reflect",
+        "edge_mode_effective": "nearest",
+        "n_trend_estimated": 1612.0,
+        "n_segment_valid": 1612.0
+      },
+      "2": {
+        "window_cadences": 121.0,
+        "min_periods": 31.0,
+        "edge_mode_requested": "reflect",
+        "edge_mode_effective": "nearest",
+        "n_trend_estimated": 966.0,
+        "n_segment_valid": 966.0
+      }
+    },
+    "combined_span_days": 86.88382082340104,
+    "config_not_scientifically_optimal": true
+  },
+  "segments": [
+    {
+      "segment_id": 0,
+      "quarter": 2,
+      "start_index": 0,
+      "end_index": 588,
+      "n_input": 587,
+      "n_retained": 293,
+      "n_rejected": 294,
+      "time_start_bkjd": 169.51973902442842,
+      "time_end_bkjd": 181.5145392674167,
+      "rejection_reasons": {
+        "non_finite_flux": 17,
+        "quality_flag": 277
+      }
+    },
+    {
+      "segment_id": 1,
+      "quarter": 2,
+      "start_index": 688,
+      "end_index": 2975,
+      "n_input": 2280,
+      "n_retained": 1612,
+      "n_rejected": 668,
+      "time_start_bkjd": 183.57837363349972,
+      "time_end_bkjd": 230.28989349588664,
+      "rejection_reasons": {
+        "non_finite_flux": 43,
+        "quality_flag": 625
+      }
+    },
+    {
+      "segment_id": 2,
+      "quarter": 2,
+      "start_index": 3027,
+      "end_index": 4354,
+      "n_input": 1327,
+      "n_retained": 966,
+      "n_rejected": 361,
+      "time_start_bkjd": 231.37286663994746,
+      "time_end_bkjd": 258.46740552192205,
+      "rejection_reasons": {
+        "non_finite_flux": 64,
+        "quality_flag": 297
+      }
+    }
+  ],
+  "artifacts": {
+    "processed_npz": "D:\\ASTROTRANSIT\\data\\processed\\preprocessing\\kplr010797460-2009259160929_llc_preprocessed.npz",
+    "processed_metadata": "D:\\ASTROTRANSIT\\data\\processed\\preprocessing\\kplr010797460-2009259160929_llc_preprocessing.json",
+    "real_plot": "D:\\ASTROTRANSIT\\reports\\figures\\day3_preprocessing_real_raw_vs_processed.png",
+    "synthetic_transit_preservation_plot": "D:\\ASTROTRANSIT\\reports\\figures\\day3_preprocessing_synthetic_transit_preservation.png"
+  },
+  "synthetic_injection_assessment": {
+    "injected_depth": 0.005,
+    "duration_days": 0.2,
+    "centers": [
+      10.0,
+      20.0,
+      30.0
+    ],
+    "measured": [
+      {
+        "center_bkjd": 10.0,
+        "measured_dip": 0.004878823576923597,
+        "injected_depth": 0.005,
+        "preservation_fraction": 0.9757647153847193
+      },
+      {
+        "center_bkjd": 20.0,
+        "measured_dip": 0.005005698838582651,
+        "injected_depth": 0.005,
+        "preservation_fraction": 1.0011397677165301
+      },
+      {
+        "center_bkjd": 30.0,
+        "measured_dip": 0.005007700181824559,
+        "injected_depth": 0.005,
+        "preservation_fraction": 1.0015400363649118
+      }
+    ]
+  },
+  "notes": [
+    "No KOI catalogue ephemerides used in preprocessing.",
+    "Configuration not claimed scientifically optimal.",
+    "Synthetic injection assessment is a diagnostic check, not a full validation study."
+  ]
+}

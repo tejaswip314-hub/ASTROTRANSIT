@@ -1,0 +1,32 @@
+# ASTROTRANSIT preprocessing configuration.
+# D-007: conservative, transit-preserving detrending (not scientifically optimal without assessment).
+# D-008: independently process observing segments, then combine valid timestamped observations.
+# No KOI catalogue ephemerides are used in preprocessing.
+
+preprocessing:
+  flux_column: PDCSAP_FLUX
+  flux_err_column: PDCSAP_FLUX_ERR
+  quality_column_preference: [SAP_QUALITY, QUALITY]
+
+  # Quality filtering: "zero" keeps only quality==0; "ignore_bits" keeps (quality & ~mask)==0.
+  quality_policy: zero
+  quality_ignore_bits: []
+
+  # D-008 segmentation: split on large time gaps; process segments independently.
+  segment_gap_days: 0.75
+  min_segment_samples: 32
+
+  # Segment-wise normalization.
+  normalization_method: median_divide_minus_one
+
+  # D-007 detrending: robust rolling-median baseline, per segment, no transit masking.
+  # Window is in cadences (Kepler LC ~30 min). 121 cadences ~2.47 days; preserves short dips.
+  detrend_method: rolling_median
+  detrend_window_cadences: 121
+  detrend_min_window_cadences: 31
+  detrend_edge_mode: nearest  # edge handling within segment only: nearest valid baseline (bfill/ffill)
+
+  # Safety: no interpolation across long gaps.
+  max_interpolation_gap_days: 0.0
+
+  random_seed: 42

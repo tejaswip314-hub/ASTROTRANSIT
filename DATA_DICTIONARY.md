@@ -1,4 +1,6 @@
-# DATA_DICTIONARY.md — ASTROTRANSIT
+# DATA_DICTIONARY.md
+
+> **Architecture reset (2026-11-27):** Independent discovery direction adopted. Catalogue ephemeris fields (`koi_period`, `koi_time0bk`, `koi_duration`) remain in the KOI catalogue but are **prohibited as discovery/search inputs** under D-002 revised (proposed). They may be used only in controlled post-hoc matching/evaluation under D-003 revised (proposed). Estimated ephemeris/BLS candidate fields will be added when implementation is approved. — ASTROTRANSIT
 
 Field-level data contracts for every dataset the project touches.
 
@@ -195,25 +197,30 @@ recorded in the dataset manifest. All original quality values are preserved in t
 ---
 ## 6. Label mapping (project-defined)
 
-Approved baseline policy (`TECHNICAL_SPEC.md` §5.3). The field name shown is the proposed
-default (D-001); if the field changes, this mapping still applies.
+**Approved D-001 (2026-11-27).** Primary label source: `koi_pdisposition`. `koi_disposition`
+must not independently determine training labels. Machine-readable policy:
+`config/label_mapping.yaml`. Decision record: `reports/experiments/D001_DECISION_RECORD.md`.
 
-| Catalogue value (`koi_disposition`) | Label | Treatment |
-|---|---|---|
-| `CANDIDATE` | `1` | Positive class: planetary-candidate-like |
-| `FALSE POSITIVE` | `0` | Negative class |
-| `CONFIRMED` | — | Excluded from v1 training; retained for secondary analysis |
-| `NOT DISPOSITIONED` | — | Excluded |
-| Anything else / missing | — | Excluded and counted |
+| `koi_pdisposition` value | Label | Class | Treatment |
+|---|---:|---|---|
+| `CANDIDATE` | `1` | `candidate_like` | Positive class (planetary-candidate-like) |
+| `FALSE POSITIVE` | `0` | `false_positive_like` | Negative class |
+| `NOT DISPOSITIONED` | — | — | Excluded from supervised training, counted/reported |
+| Any other / missing | — | — | Fail closed: error/excluded and reported; never silently mapped |
 
 Rules:
 
-- One disposition field per run; recorded in the dataset manifest.
+- `koi_disposition` must not override `koi_pdisposition` (including when `koi_disposition=CONFIRMED`).
+- `koi_score` is excluded from model input features (Robovetter disposition leakage risk).
+- Final model features must be explicitly selected from validated light-curve-derived data.
+  Arbitrary remaining KOI catalogue columns are not automatically valid CNN inputs.
+- Original catalogue values are preserved; mapping is a derived supervised label only.
+- One disposition field per run (`koi_pdisposition`, per D-001); recorded in the dataset manifest.
 - Class meanings are recorded in `label_map.json`.
 - No KOI is relabelled by hand. Corrections require a documented, versioned mapping policy.
+- Splitting remains grouped by `KEPID`.
 
 ---
-
 ## 7. Project-defined derived fields
 
 These are created by ASTROTRANSIT, not by the archives.
@@ -249,7 +256,7 @@ fields persisted alongside them.
 | `coverage` | float | Fraction of the window containing valid samples |
 | `n_samples` | int | Samples before resampling |
 | `sequence_length` | int | Length after resampling |
-| `ephemeris_source` | string | `catalogue` \| `request` \| `none` |
+| `ephemeris_source` | string | `bls_estimated` \| `catalogue_evaluation_only` \| `none` (legacy `catalogue`/`request` retained for historical compatibility only; D-002 revised proposed) |
 | `label` | int \| null | 0/1 for training data; null at inference |
 | `split` | string \| null | `train` \| `val` \| `test`; null at inference |
 
@@ -264,7 +271,7 @@ fields persisted alongside them.
 | `coverage` | Window coverage below `coverage_min` |
 | `samples` | Fewer than `min_samples` retained |
 | `gap` | Internal gap exceeded `gap_max_fraction` |
-| `no_ephemeris` | No period/epoch/duration available |
+| `no_ephemeris` | Legacy D-002 original rejection. Under D-002 revised proposal, use `NO_CANDIDATE` / `SEARCH_FAILED` / `INSUFFICIENT_COVERAGE` as applicable. |
 | `short_sequence` | Target light curve shorter than the minimum |
 | `unavailable` | File missing or unreadable at source |
 

@@ -11,9 +11,11 @@ import argparse
 import hashlib
 import json
 from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from astropy.io import fits
 from astropy.io.fits.verify import VerifyError
 
@@ -64,6 +66,25 @@ HEADER_KEYS = (
 
 class FitsReadError(RuntimeError):
     """Raised when a file cannot be opened as FITS."""
+
+
+@dataclass(frozen=True)
+class LightCurveData:
+    """Raw light-curve arrays loaded from a Kepler FITS file (read-only)."""
+
+    path: Path
+    kepid: int | None
+    quarter: int | None
+    time_bkjd: np.ndarray
+    pdcsap_flux: np.ndarray
+    pdcsap_flux_err: np.ndarray
+    sap_flux: np.ndarray
+    sap_flux_err: np.ndarray
+    quality: np.ndarray
+    quality_column: str
+    cadenceno: np.ndarray | None
+    header: dict[str, Any]
+    n_rows: int
 
 
 def sha256_file(path: str | Path) -> str:
@@ -145,6 +166,66 @@ def find_table_with_columns(
         if needed.issubset(names):
             return hdu
     return None
+
+
+def read_lightcurve(path: str | Path) -> LightCurveData:
+    """Load a Kepler light curve as arrays without modifying the source file.
+
+    Reads the first table HDU containing required light-curve columns. Supports
+    both ``QUALITY`` and ``SAP_QUALITY`` (DR25 long cadence uses ``SAP_QUALITY``).
+    """
+    resolved = Path(path)
+    if not resolved.is_file():
+        raise FileNotFoundError(resolved)
+
+    try:
+        with fits.open(resolved, mode="readonly", memmap=False) as hdul:
+            table_hdu = None
+            for hdu in hdul:
+                columns = getattr(hdu, "columns", None)
+                if columns is None:
+                    continue
+                names = {c.name for c in columns}
+                if set(LIGHTCURVE_COLUMNS).issubset(names) and names.intersection(QUALITY_COLUMNS):
+                    table_hdu = hdu
+                    break
+            if table_hdu is None:
+                raise FitsReadError(f"no light-curve table with required columns in {resolved}")
+
+            names = {c.name for c in table_hdu.columns}
+            quality_col = "SAP_QUALITY" if "SAP_QUALITY" in names else "QUALITY"
+            data = table_hdu.data
+            header = {
+                key: _json_safe(table_hdu.header[key])
+                for key in HEADER_KEYS
+                if key in table_hdu.header
+            }
+            # also capture primary header KEPLERID/QUARTER if missing in table header
+            primary = hdul[0].header
+            for key in ("KEPLERID", "QUARTER", "OBJECT", "MISSION"):
+                if key not in header and key in primary:
+                    header[key] = _json_safe(primary[key])
+
+            cadenceno = np.asarray(data["CADENCENO"]) if "CADENCENO" in names else None
+            return LightCurveData(
+                path=resolved,
+                kepid=int(header["KEPLERID"]) if header.get("KEPLERID") is not None else None,
+                quarter=int(header["QUARTER"]) if header.get("QUARTER") is not None else None,
+                time_bkjd=np.asarray(data["TIME"], dtype=np.float64),
+                pdcsap_flux=np.asarray(data["PDCSAP_FLUX"], dtype=np.float64),
+                pdcsap_flux_err=np.asarray(data["PDCSAP_FLUX_ERR"], dtype=np.float64),
+                sap_flux=np.asarray(data["SAP_FLUX"], dtype=np.float64),
+                sap_flux_err=np.asarray(data["SAP_FLUX_ERR"], dtype=np.float64),
+                quality=np.asarray(data[quality_col], dtype=np.int64),
+                quality_column=quality_col,
+                cadenceno=cadenceno,
+                header=header,
+                n_rows=int(table_hdu.header.get("NAXIS2", 0)),
+            )
+    except FitsReadError:
+        raise
+    except (OSError, ValueError, VerifyError, KeyError) as exc:
+        raise FitsReadError(f"cannot read light curve from {resolved}: {exc}") from exc
 
 
 def main(argv: Sequence[str] | None = None) -> int:

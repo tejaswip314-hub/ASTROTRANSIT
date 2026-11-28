@@ -1,0 +1,689 @@
+{
+  "type": "post_discovery_matching_validation",
+  "not_planet_confirmation": true,
+  "not_cnn_feature": true,
+  "discovery_ran_first": true,
+  "koi_time0bk_verification": {
+    "verified_as_bkjd": true,
+    "evidence": "NASA Exoplanet Archive KOI column docs: koi_time0bk is 'Transit Epoch (BJD - 2,454,833.0)'; Kepler TIME is BKJD (BJD-2454833.0, TDB, barycentric) per Kepler Archive Manual/DATA_DICTIONARY.",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/docs/API_kepcandidate_columns.html"
+  },
+  "inputs": {
+    "fits_path": "D:\\ASTROTRANSIT\\data\\raw\\kepler\\kplr010797460-2009259160929_llc.fits",
+    "fits_sha256": "2227adc194c18877c6d8ecdeaad94751095f48d43bd92fbe06c59983eeae7d2e",
+    "koi_path": "D:\\ASTROTRANSIT\\data\\raw\\koi\\koi_cumulative_20261127T121456Z.csv",
+    "koi_sha256": "45fb460e21f9fdb5932e293d2d6ce6cc69582ce1b14588aed37410893ed4653c",
+    "search_config": {
+      "period_min_days": 0.5,
+      "period_max_days": 30.0,
+      "duration_min_hours": 1.0,
+      "duration_max_hours": 10.0,
+      "n_durations": 7,
+      "min_n_transits": 2,
+      "frequency_factor": 4.0,
+      "max_periods": 10000,
+      "top_n_peaks": 5,
+      "peak_min_separation_factor": 0.75,
+      "power_threshold": null,
+      "snr_threshold": null,
+      "objective": "likelihood",
+      "min_observations": 100,
+      "min_baseline_fraction": 2.0
+    },
+    "n_bls_candidates": 5
+  },
+  "summary": {
+    "n_candidates": 5,
+    "matched": 2,
+    "ambiguous": 0,
+    "unmatched": 3
+  },
+  "configuration_and_provenance": {
+    "matching_config": {
+      "enabled": true,
+      "epoch_unit_verified": true,
+      "epoch_reference": "BKJD = BJD - 2454833.0; NASA KOI koi_time0bk; Kepler TIME BKJD",
+      "require_epoch_verification": true,
+      "tolerances_validated": false,
+      "period_tolerance_frac": 0.01,
+      "alias_period_tolerance_frac": 0.01,
+      "epoch_tolerance_days": 0.5,
+      "duration_tolerance_frac": 0.25,
+      "allow_aliases": [
+        1.0,
+        2.0,
+        0.5
+      ],
+      "ambiguous_margin": 0.1,
+      "min_match_score": 0.0,
+      "catalogue_snapshot_sha256": "45fb460e21f9fdb5932e293d2d6ce6cc69582ce1b14588aed37410893ed4653c",
+      "catalogue_snapshot_path": "data/raw/koi/koi_cumulative_20261127T121456Z.csv"
+    },
+    "catalogue_provenance": {
+      "catalogue_path": "D:\\ASTROTRANSIT\\data\\raw\\koi\\koi_cumulative_20261127T121456Z.csv",
+      "catalogue_sha256": "45fb460e21f9fdb5932e293d2d6ce6cc69582ce1b14588aed37410893ed4653c",
+      "catalogue_rows": 9564,
+      "epoch_reference": "BKJD = BJD - 2454833.0; NASA KOI koi_time0bk; Kepler TIME BKJD",
+      "epoch_unit_verified": true
+    },
+    "search_source_sha256": "2227adc194c18877c6d8ecdeaad94751095f48d43bd92fbe06c59983eeae7d2e"
+  },
+  "matching_evidence": [
+    {
+      "candidate_id": "10797460-bls-01",
+      "target_id": 10797460,
+      "outcome": "matched",
+      "best_match": {
+        "kepid": 10797460,
+        "kepoi_name": "K00752.01",
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE",
+        "candidate_period_days": 9.487687242177827,
+        "koi_period_days": 9.48803557,
+        "period_relation": "P",
+        "period_abs_frac_diff": 3.671232254580047e-05,
+        "period_match": true,
+        "candidate_epoch_bkjd": 180.03150136518767,
+        "koi_time0bk": 170.53875,
+        "epoch_offset_days": 9.492751365187672,
+        "epoch_phase_offset_days": 0.004715795187673066,
+        "epoch_match": true,
+        "epoch_comparison_performed": true,
+        "epoch_gate_reason": null,
+        "candidate_duration_hours": 2.5,
+        "koi_duration_hours": 2.9575,
+        "duration_abs_frac_diff": 0.15469146238377007,
+        "duration_match": true,
+        "score": 1.0,
+        "score_components": {
+          "period": 1.0,
+          "epoch": 1.0,
+          "duration": 1.0
+        },
+        "score_complete": true,
+        "score_available_components": {
+          "period": true,
+          "epoch": true,
+          "duration": true
+        },
+        "notes": []
+      },
+      "all_evidence": [
+        {
+          "kepid": 10797460,
+          "kepoi_name": "K00752.01",
+          "koi_disposition": "CONFIRMED",
+          "koi_pdisposition": "CANDIDATE",
+          "candidate_period_days": 9.487687242177827,
+          "koi_period_days": 9.48803557,
+          "period_relation": "P",
+          "period_abs_frac_diff": 3.671232254580047e-05,
+          "period_match": true,
+          "candidate_epoch_bkjd": 180.03150136518767,
+          "koi_time0bk": 170.53875,
+          "epoch_offset_days": 9.492751365187672,
+          "epoch_phase_offset_days": 0.004715795187673066,
+          "epoch_match": true,
+          "epoch_comparison_performed": true,
+          "epoch_gate_reason": null,
+          "candidate_duration_hours": 2.5,
+          "koi_duration_hours": 2.9575,
+          "duration_abs_frac_diff": 0.15469146238377007,
+          "duration_match": true,
+          "score": 1.0,
+          "score_components": {
+            "period": 1.0,
+            "epoch": 1.0,
+            "duration": 1.0
+          },
+          "score_complete": true,
+          "score_available_components": {
+            "period": true,
+            "epoch": true,
+            "duration": true
+          },
+          "notes": []
+        },
+        {
+          "kepid": 10797460,
+          "kepoi_name": "K00752.02",
+          "koi_disposition": "CONFIRMED",
+          "koi_pdisposition": "CANDIDATE",
+          "candidate_period_days": 9.487687242177827,
+          "koi_period_days": 54.4183827,
+          "period_relation": "P/2",
+          "period_abs_frac_diff": 0.6513057988333848,
+          "period_match": false,
+          "candidate_epoch_bkjd": 180.03150136518767,
+          "koi_time0bk": 162.51384,
+          "epoch_offset_days": 17.517661365187678,
+          "epoch_phase_offset_days": 17.517661365187678,
+          "epoch_match": false,
+          "epoch_comparison_performed": true,
+          "epoch_gate_reason": null,
+          "candidate_duration_hours": 2.5,
+          "koi_duration_hours": 4.507,
+          "duration_abs_frac_diff": 0.4453072997559352,
+          "duration_match": false,
+          "score": 0.0,
+          "score_components": {
+            "period": 0.0,
+            "epoch": 0.0,
+            "duration": 0.0
+          },
+          "score_complete": true,
+          "score_available_components": {
+            "period": true,
+            "epoch": true,
+            "duration": true
+          },
+          "notes": [
+            "epoch_compared_on_koi_period_for_relation_P/2"
+          ]
+        }
+      ],
+      "reasons": [
+        "period_match_with_consistent_evidence"
+      ]
+    },
+    {
+      "candidate_id": "10797460-bls-02",
+      "target_id": 10797460,
+      "outcome": "matched",
+      "best_match": {
+        "kepid": 10797460,
+        "kepoi_name": "K00752.01",
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE",
+        "candidate_period_days": 18.971084089308338,
+        "koi_period_days": 9.48803557,
+        "period_relation": "2P",
+        "period_abs_frac_diff": 0.00026280733534710495,
+        "period_match": true,
+        "candidate_epoch_bkjd": 189.53566803185433,
+        "koi_time0bk": 170.53875,
+        "epoch_offset_days": 18.996918031854335,
+        "epoch_phase_offset_days": 0.020846891854336747,
+        "epoch_match": true,
+        "epoch_comparison_performed": true,
+        "epoch_gate_reason": null,
+        "candidate_duration_hours": 2.5,
+        "koi_duration_hours": 2.9575,
+        "duration_abs_frac_diff": 0.15469146238377007,
+        "duration_match": true,
+        "score": 0.9,
+        "score_components": {
+          "period": 1.0,
+          "epoch": 1.0,
+          "duration": 1.0
+        },
+        "score_complete": true,
+        "score_available_components": {
+          "period": true,
+          "epoch": true,
+          "duration": true
+        },
+        "notes": [
+          "epoch_compared_on_koi_period_for_relation_2P",
+          "alias_penalty_applied_heuristic"
+        ]
+      },
+      "all_evidence": [
+        {
+          "kepid": 10797460,
+          "kepoi_name": "K00752.01",
+          "koi_disposition": "CONFIRMED",
+          "koi_pdisposition": "CANDIDATE",
+          "candidate_period_days": 18.971084089308338,
+          "koi_period_days": 9.48803557,
+          "period_relation": "2P",
+          "period_abs_frac_diff": 0.00026280733534710495,
+          "period_match": true,
+          "candidate_epoch_bkjd": 189.53566803185433,
+          "koi_time0bk": 170.53875,
+          "epoch_offset_days": 18.996918031854335,
+          "epoch_phase_offset_days": 0.020846891854336747,
+          "epoch_match": true,
+          "epoch_comparison_performed": true,
+          "epoch_gate_reason": null,
+          "candidate_duration_hours": 2.5,
+          "koi_duration_hours": 2.9575,
+          "duration_abs_frac_diff": 0.15469146238377007,
+          "duration_match": true,
+          "score": 0.9,
+          "score_components": {
+            "period": 1.0,
+            "epoch": 1.0,
+            "duration": 1.0
+          },
+          "score_complete": true,
+          "score_available_components": {
+            "period": true,
+            "epoch": true,
+            "duration": true
+          },
+          "notes": [
+            "epoch_compared_on_koi_period_for_relation_2P",
+            "alias_penalty_applied_heuristic"
+          ]
+        },
+        {
+          "kepid": 10797460,
+          "kepoi_name": "K00752.02",
+          "koi_disposition": "CONFIRMED",
+          "koi_pdisposition": "CANDIDATE",
+          "candidate_period_days": 18.971084089308338,
+          "koi_period_days": 54.4183827,
+          "period_relation": "P/2",
+          "period_abs_frac_diff": 0.30276927949538873,
+          "period_match": false,
+          "candidate_epoch_bkjd": 189.53566803185433,
+          "koi_time0bk": 162.51384,
+          "epoch_offset_days": 27.02182803185434,
+          "epoch_phase_offset_days": 27.02182803185434,
+          "epoch_match": false,
+          "epoch_comparison_performed": true,
+          "epoch_gate_reason": null,
+          "candidate_duration_hours": 2.5,
+          "koi_duration_hours": 4.507,
+          "duration_abs_frac_diff": 0.4453072997559352,
+          "duration_match": false,
+          "score": 0.0,
+          "score_components": {
+            "period": 0.0,
+            "epoch": 0.0,
+            "duration": 0.0
+          },
+          "score_complete": true,
+          "score_available_components": {
+            "period": true,
+            "epoch": true,
+            "duration": true
+          },
+          "notes": [
+            "epoch_compared_on_koi_period_for_relation_P/2"
+          ]
+        }
+      ],
+      "reasons": [
+        "period_match_with_consistent_evidence",
+        "alias_relation_2P"
+      ]
+    },
+    {
+      "candidate_id": "10797460-bls-03",
+      "target_id": 10797460,
+      "outcome": "unmatched",
+      "best_match": {
+        "kepid": 10797460,
+        "kepoi_name": "K00752.01",
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE",
+        "candidate_period_days": 0.5649143530295181,
+        "koi_period_days": 9.48803557,
+        "period_relation": "P/2",
+        "period_abs_frac_diff": 0.880920692410617,
+        "period_match": false,
+        "candidate_epoch_bkjd": 171.95025136518768,
+        "koi_time0bk": 170.53875,
+        "epoch_offset_days": 1.4115013651876893,
+        "epoch_phase_offset_days": 1.4115013651876893,
+        "epoch_match": false,
+        "epoch_comparison_performed": true,
+        "epoch_gate_reason": null,
+        "candidate_duration_hours": 10.0,
+        "koi_duration_hours": 2.9575,
+        "duration_abs_frac_diff": 2.3812341504649197,
+        "duration_match": false,
+        "score": 0.0,
+        "score_components": {
+          "period": 0.0,
+          "epoch": 0.0,
+          "duration": 0.0
+        },
+        "score_complete": true,
+        "score_available_components": {
+          "period": true,
+          "epoch": true,
+          "duration": true
+        },
+        "notes": [
+          "epoch_compared_on_koi_period_for_relation_P/2"
+        ]
+      },
+      "all_evidence": [
+        {
+          "kepid": 10797460,
+          "kepoi_name": "K00752.01",
+          "koi_disposition": "CONFIRMED",
+          "koi_pdisposition": "CANDIDATE",
+          "candidate_period_days": 0.5649143530295181,
+          "koi_period_days": 9.48803557,
+          "period_relation": "P/2",
+          "period_abs_frac_diff": 0.880920692410617,
+          "period_match": false,
+          "candidate_epoch_bkjd": 171.95025136518768,
+          "koi_time0bk": 170.53875,
+          "epoch_offset_days": 1.4115013651876893,
+          "epoch_phase_offset_days": 1.4115013651876893,
+          "epoch_match": false,
+          "epoch_comparison_performed": true,
+          "epoch_gate_reason": null,
+          "candidate_duration_hours": 10.0,
+          "koi_duration_hours": 2.9575,
+          "duration_abs_frac_diff": 2.3812341504649197,
+          "duration_match": false,
+          "score": 0.0,
+          "score_components": {
+            "period": 0.0,
+            "epoch": 0.0,
+            "duration": 0.0
+          },
+          "score_complete": true,
+          "score_available_components": {
+            "period": true,
+            "epoch": true,
+            "duration": true
+          },
+          "notes": [
+            "epoch_compared_on_koi_period_for_relation_P/2"
+          ]
+        },
+        {
+          "kepid": 10797460,
+          "kepoi_name": "K00752.02",
+          "koi_disposition": "CONFIRMED",
+          "koi_pdisposition": "CANDIDATE",
+          "candidate_period_days": 0.5649143530295181,
+          "koi_period_days": 54.4183827,
+          "period_relation": "P/2",
+          "period_abs_frac_diff": 0.9792381057649654,
+          "period_match": false,
+          "candidate_epoch_bkjd": 171.95025136518768,
+          "koi_time0bk": 162.51384,
+          "epoch_offset_days": 9.436411365187695,
+          "epoch_phase_offset_days": 9.436411365187695,
+          "epoch_match": false,
+          "epoch_comparison_performed": true,
+          "epoch_gate_reason": null,
+          "candidate_duration_hours": 10.0,
+          "koi_duration_hours": 4.507,
+          "duration_abs_frac_diff": 1.2187708009762592,
+          "duration_match": false,
+          "score": 0.0,
+          "score_components": {
+            "period": 0.0,
+            "epoch": 0.0,
+            "duration": 0.0
+          },
+          "score_complete": true,
+          "score_available_components": {
+            "period": true,
+            "epoch": true,
+            "duration": true
+          },
+          "notes": [
+            "epoch_compared_on_koi_period_for_relation_P/2"
+          ]
+        }
+      ],
+      "reasons": [
+        "no_period_match_within_tolerance"
+      ]
+    },
+    {
+      "candidate_id": "10797460-bls-04",
+      "target_id": 10797460,
+      "outcome": "unmatched",
+      "best_match": {
+        "kepid": 10797460,
+        "kepoi_name": "K00752.02",
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE",
+        "candidate_period_days": 1.0576733055717693,
+        "koi_period_days": 54.4183827,
+        "period_relation": "P/2",
+        "period_abs_frac_diff": 0.9611280874919582,
+        "period_match": false,
+        "candidate_epoch_bkjd": 172.5377513651877,
+        "koi_time0bk": 162.51384,
+        "epoch_offset_days": 10.0239113651877,
+        "epoch_phase_offset_days": 10.0239113651877,
+        "epoch_match": false,
+        "epoch_comparison_performed": true,
+        "epoch_gate_reason": null,
+        "candidate_duration_hours": 4.0,
+        "koi_duration_hours": 4.507,
+        "duration_abs_frac_diff": 0.11249167960949627,
+        "duration_match": true,
+        "score": 0.15,
+        "score_components": {
+          "period": 0.0,
+          "epoch": 0.0,
+          "duration": 1.0
+        },
+        "score_complete": true,
+        "score_available_components": {
+          "period": true,
+          "epoch": true,
+          "duration": true
+        },
+        "notes": [
+          "epoch_compared_on_koi_period_for_relation_P/2"
+        ]
+      },
+      "all_evidence": [
+        {
+          "kepid": 10797460,
+          "kepoi_name": "K00752.02",
+          "koi_disposition": "CONFIRMED",
+          "koi_pdisposition": "CANDIDATE",
+          "candidate_period_days": 1.0576733055717693,
+          "koi_period_days": 54.4183827,
+          "period_relation": "P/2",
+          "period_abs_frac_diff": 0.9611280874919582,
+          "period_match": false,
+          "candidate_epoch_bkjd": 172.5377513651877,
+          "koi_time0bk": 162.51384,
+          "epoch_offset_days": 10.0239113651877,
+          "epoch_phase_offset_days": 10.0239113651877,
+          "epoch_match": false,
+          "epoch_comparison_performed": true,
+          "epoch_gate_reason": null,
+          "candidate_duration_hours": 4.0,
+          "koi_duration_hours": 4.507,
+          "duration_abs_frac_diff": 0.11249167960949627,
+          "duration_match": true,
+          "score": 0.15,
+          "score_components": {
+            "period": 0.0,
+            "epoch": 0.0,
+            "duration": 1.0
+          },
+          "score_complete": true,
+          "score_available_components": {
+            "period": true,
+            "epoch": true,
+            "duration": true
+          },
+          "notes": [
+            "epoch_compared_on_koi_period_for_relation_P/2"
+          ]
+        },
+        {
+          "kepid": 10797460,
+          "kepoi_name": "K00752.01",
+          "koi_disposition": "CONFIRMED",
+          "koi_pdisposition": "CANDIDATE",
+          "candidate_period_days": 1.0576733055717693,
+          "koi_period_days": 9.48803557,
+          "period_relation": "P/2",
+          "period_abs_frac_diff": 0.7770511508375871,
+          "period_match": false,
+          "candidate_epoch_bkjd": 172.5377513651877,
+          "koi_time0bk": 170.53875,
+          "epoch_offset_days": 1.999001365187695,
+          "epoch_phase_offset_days": 1.999001365187695,
+          "epoch_match": false,
+          "epoch_comparison_performed": true,
+          "epoch_gate_reason": null,
+          "candidate_duration_hours": 4.0,
+          "koi_duration_hours": 2.9575,
+          "duration_abs_frac_diff": 0.3524936601859679,
+          "duration_match": false,
+          "score": 0.0,
+          "score_components": {
+            "period": 0.0,
+            "epoch": 0.0,
+            "duration": 0.0
+          },
+          "score_complete": true,
+          "score_available_components": {
+            "period": true,
+            "epoch": true,
+            "duration": true
+          },
+          "notes": [
+            "epoch_compared_on_koi_period_for_relation_P/2"
+          ]
+        }
+      ],
+      "reasons": [
+        "no_period_match_within_tolerance"
+      ]
+    },
+    {
+      "candidate_id": "10797460-bls-05",
+      "target_id": 10797460,
+      "outcome": "unmatched",
+      "best_match": {
+        "kepid": 10797460,
+        "kepoi_name": "K00752.02",
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE",
+        "candidate_period_days": 2.370713628214295,
+        "koi_period_days": 54.4183827,
+        "period_relation": "P/2",
+        "period_abs_frac_diff": 0.9128708531716694,
+        "period_match": false,
+        "candidate_epoch_bkjd": 172.94608469852102,
+        "koi_time0bk": 162.51384,
+        "epoch_offset_days": 10.432244698521032,
+        "epoch_phase_offset_days": 10.432244698521032,
+        "epoch_match": false,
+        "epoch_comparison_performed": true,
+        "epoch_gate_reason": null,
+        "candidate_duration_hours": 4.0,
+        "koi_duration_hours": 4.507,
+        "duration_abs_frac_diff": 0.11249167960949627,
+        "duration_match": true,
+        "score": 0.15,
+        "score_components": {
+          "period": 0.0,
+          "epoch": 0.0,
+          "duration": 1.0
+        },
+        "score_complete": true,
+        "score_available_components": {
+          "period": true,
+          "epoch": true,
+          "duration": true
+        },
+        "notes": [
+          "epoch_compared_on_koi_period_for_relation_P/2"
+        ]
+      },
+      "all_evidence": [
+        {
+          "kepid": 10797460,
+          "kepoi_name": "K00752.02",
+          "koi_disposition": "CONFIRMED",
+          "koi_pdisposition": "CANDIDATE",
+          "candidate_period_days": 2.370713628214295,
+          "koi_period_days": 54.4183827,
+          "period_relation": "P/2",
+          "period_abs_frac_diff": 0.9128708531716694,
+          "period_match": false,
+          "candidate_epoch_bkjd": 172.94608469852102,
+          "koi_time0bk": 162.51384,
+          "epoch_offset_days": 10.432244698521032,
+          "epoch_phase_offset_days": 10.432244698521032,
+          "epoch_match": false,
+          "epoch_comparison_performed": true,
+          "epoch_gate_reason": null,
+          "candidate_duration_hours": 4.0,
+          "koi_duration_hours": 4.507,
+          "duration_abs_frac_diff": 0.11249167960949627,
+          "duration_match": true,
+          "score": 0.15,
+          "score_components": {
+            "period": 0.0,
+            "epoch": 0.0,
+            "duration": 1.0
+          },
+          "score_complete": true,
+          "score_available_components": {
+            "period": true,
+            "epoch": true,
+            "duration": true
+          },
+          "notes": [
+            "epoch_compared_on_koi_period_for_relation_P/2"
+          ]
+        },
+        {
+          "kepid": 10797460,
+          "kepoi_name": "K00752.01",
+          "koi_disposition": "CONFIRMED",
+          "koi_pdisposition": "CANDIDATE",
+          "candidate_period_days": 2.370713628214295,
+          "koi_period_days": 9.48803557,
+          "period_relation": "P/2",
+          "period_abs_frac_diff": 0.5002730310771178,
+          "period_match": false,
+          "candidate_epoch_bkjd": 172.94608469852102,
+          "koi_time0bk": 170.53875,
+          "epoch_offset_days": 2.4073346985210264,
+          "epoch_phase_offset_days": 2.4073346985210264,
+          "epoch_match": false,
+          "epoch_comparison_performed": true,
+          "epoch_gate_reason": null,
+          "candidate_duration_hours": 4.0,
+          "koi_duration_hours": 2.9575,
+          "duration_abs_frac_diff": 0.3524936601859679,
+          "duration_match": false,
+          "score": 0.0,
+          "score_components": {
+            "period": 0.0,
+            "epoch": 0.0,
+            "duration": 0.0
+          },
+          "score_complete": true,
+          "score_available_components": {
+            "period": true,
+            "epoch": true,
+            "duration": true
+          },
+          "notes": [
+            "epoch_compared_on_koi_period_for_relation_P/2"
+          ]
+        }
+      ],
+      "reasons": [
+        "no_period_match_within_tolerance"
+      ]
+    }
+  ],
+  "limitations": [
+    "Post-discovery matching only; not used for BLS discovery and not a CNN feature.",
+    "Matching is not planet confirmation; KOI disposition is not independent confirmation.",
+    "Unmatched candidates are not automatically false positives.",
+    "Matching tolerances/score are heuristic unless explicitly validated.",
+    "Configured tolerances are marked as unvalidated.",
+    "This report is a controlled post-discovery comparison, not a detection claim.",
+    "Tolerances are configurable and marked unvalidated unless explicitly reviewed."
+  ],
+  "warnings": [
+    "tolerances_unvalidated: matching tolerances are not scientifically validated"
+  ]
+}

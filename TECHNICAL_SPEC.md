@@ -366,40 +366,48 @@ therefore **not interchangeable**:
 - `koi_disposition` — the final/expert disposition of the KOI.
 - `koi_pdisposition` — the automated pipeline disposition.
 
-The selected field is a scientific decision recorded as **D-001**; it MUST be identical for
-every record in a training run and recorded in the dataset manifest.
+The selected field is a scientific decision recorded as **D-001 (approved 2026-11-27)**. The
+primary label source is `koi_pdisposition`. It MUST be identical for every record in a training
+run and recorded in the dataset manifest. The machine-readable policy is
+`config/label_mapping.yaml`; the decision record is `reports/experiments/D001_DECISION_RECORD.md`.
 
 The exact table schema MUST still be re-verified against the downloaded snapshot before the
 ingestion pipeline is implemented, because the archive can add columns or revise values.
 
 ### 5.3 Label policy
 
-Initial supervised classification (approved baseline):
+Supervised classification (approved D-001, 2026-11-27):
 
-| Catalogue disposition | Treatment in v1 |
-|---|---|
-| `CANDIDATE` | Positive class (label 1) |
-| `FALSE POSITIVE` | Negative class (label 0) |
-| `CONFIRMED` | **Excluded from training.** Retained in a separate provenance category for secondary analysis (§7.7.4) |
-| `NOT DISPOSITIONED` or any other/missing value | Excluded, counted and reported |
+| `koi_pdisposition` value | Treatment | Label |
+|---|---|---|
+| `CANDIDATE` | Positive class (candidate-like) | 1 |
+| `FALSE POSITIVE` | Negative class (false-positive-like) | 0 |
+| `NOT DISPOSITIONED` | Excluded from supervised training, counted and reported | — |
+| Any other or missing value | Fail closed: error/excluded and reported; never silently mapped | — |
 
 Rules:
 
 - The system MUST NOT treat all KOIs as confirmed planets.
 - The positive class means "planetary-candidate-like", not "planet".
-- `CONFIRMED` records may enter a positive training class only after an explicit, documented
-  mapping policy is implemented and approved.
+- **`koi_disposition` must not independently determine training labels.** In particular, a
+  `CONFIRMED` value in `koi_disposition` must not override `koi_pdisposition`.
+- `koi_score` must be excluded from model input features (Robovetter disposition leakage risk).
+- Final model features must be explicitly selected from validated light-curve-derived data.
+  Arbitrary remaining KOI catalogue columns are not automatically valid CNN inputs and must not be
+  silently passed through as features.
+- All train/validation/test splitting must remain grouped by `KEPID`.
 - The selected disposition field and catalogue release MUST stay consistent throughout a run.
 - Dispositions change over time; every dataset release MUST record source, retrieval timestamp
   and label version.
 - Rows with conflicting or duplicate `(kepid, kepoi_name)` keys MUST be detected and reported,
   not silently deduplicated.
+- Original catalogue values are preserved; mapping is a derived supervised label only.
 
 **Verified 2026-11-27** from the stored snapshot (9564 rows): `koi_disposition` contains only
 `CANDIDATE` (1977), `CONFIRMED` (2748) and `FALSE POSITIVE` (4839); `koi_pdisposition` contains
 `CANDIDATE` (4717) and `FALSE POSITIVE` (4847). 2749 rows differ between the two fields, so they
-are not interchangeable. This verifies the value domain, **not** the label policy: D-001 remains
-open.
+are not interchangeable. D-001 resolves the label source as `koi_pdisposition`; it does not
+reinterpret `koi_disposition` values.
 
 ### 5.4 Data acquisition rules
 
@@ -1308,8 +1316,8 @@ schedule rather than compromise integrity.
 | R-01 | MAST/archive rate limits or downtime | Delayed ingestion | Cache raw files; retry with backoff; record unavailable targets |
 | R-02 | Catalogue disposition drift | Labels not reproducible | Pin retrieval timestamp + checksum; record label version |
 | R-03 | Small or imbalanced sample | Unstable metrics | Report CIs; target-level bootstrap; document insufficiency |
-| R-04 | Ephemeris dependency at inference | Cannot score arbitrary uploads | Require ephemeris or catalogue lookup; explicit error otherwise |
-| R-05 | Catalogue ephemeris encodes pipeline fit | Optimistic performance | Document (D-003); sensitivity analysis; BLS as future work |
+| R-04 | Independent search compute cost | BLS over full LCs may exceed schedule/compute budget | Scope to verified subset; cache intermediates; profile early; report limits |
+| R-05 | Catalogue leakage into discovery/evaluation | Optimistic or invalid results | D-002/D-003 revised: no catalogue ephemeris in search; controlled post-hoc matching only; audit |
 | R-06 | Colab session expiry | Lost training | Save to Drive each epoch; checkpointing |
 | R-07 | Overfitting / leakage | Invalid conclusions | Gate G3; frozen test set; no test tuning |
 | R-08 | TensorFlow CPU/GPU nondeterminism | Reproducibility gaps | Fixed seeds; document nondeterminism; CPU inference deterministic |
@@ -1344,40 +1352,47 @@ The initial MVP will not include:
 - Model calibration.
 - Batch target screening.
 - Experiment comparison dashboard.
-- BLS-based ephemeris-free inference.
+- Confirmed exoplanet discovery claims (the system reports transit candidates / candidate classifications only).
 
 ---
 
 ## 18. OPEN DECISIONS
 
-These decisions change scientific meaning. Proposed defaults are recorded so work can proceed
-without pretending the question is settled.
+These decisions change scientific meaning. Proposed defaults are not approvals. The 2026-11-27
+independent-discovery architecture reset superseded the original D-002 framing; see
+`reports/experiments/INDEPENDENT_DISCOVERY_ARCHITECTURE_RESET_2026-11-27.md`.
 
-| ID | Question | Proposed default | Status |
+| ID | Question | Proposed / recorded default | Status |
 |---|---|---|---|
-| D-001 | `koi_disposition` vs `koi_pdisposition` as label source | `koi_disposition` | Proposed — needs approval |
-| D-002 | Inference without ephemeris | Reject with `UNSUPPORTED_EPHEMERIS`; BLS deferred | Proposed |
-| D-003 | Catalogue ephemeris used to centre windows (potential optimistic bias) | Accept, document, add sensitivity check | Proposed |
-| D-004 | Segment strategy | A (transit-centred) baseline; B as experiment | Proposed |
-| D-005 | Sequence length `N` | 256, set by EDA | Proposed |
-| D-006 | Positive class definition | CANDIDATE vs FALSE POSITIVE (CONFIRMED held out) | Approved baseline |
-| D-007 | Detrending | None in v1 | Approved baseline |
-| D-008 | Multi-quarter handling | Per-quarter segments; no cross-quarter stitching | Proposed |
+| D-001 | Label source field and mapping | `koi_pdisposition` (CANDIDATE->1, FALSE POSITIVE->0, NOT DISPOSITIONED excluded; koi_disposition must not override; koi_score excluded from features; splits by KEPID) | **Approved 2026-11-27** - see `config/label_mapping.yaml`, `reports/experiments/D001_DECISION_RECORD.md` |
+| D-002 (original) | Inference without ephemeris | Reject with `UNSUPPORTED_EPHEMERIS`; BLS deferred | **Superseded 2026-11-27** by explicit user direction; history preserved |
+| D-002 (revised) | Independent discovery from full light curves | Full-LC preprocessing -> blind periodic transit search (BLS initial) -> candidate extraction with estimated ephemerides -> 1D CNN candidate classification. No catalogue ephemeris (`koi_period`, `koi_time0bk`, `koi_duration`) in search stage; BLS output is not proof of planet; CNN classifies candidates, does not search periods | **Proposed ? requires explicit approval** |
+| D-003 (original) | Catalogue ephemeris used to centre windows (potential optimistic bias) | Accept, document, add sensitivity check | **Superseded/reassessed 2026-11-27** ? original framing obsolete under independent discovery; leakage risk remains in matching/evaluation |
+| D-003 (revised) | Catalogue ephemeris use under independent discovery | Prohibited in discovery/search; permitted only in separately controlled post-hoc ground-truth matching/evaluation with documented tolerances and leakage controls | **Proposed ? requires explicit approval** |
+| D-004 | Segment strategy | A (transit-centred) baseline; B as experiment | Open ? re-evaluate under BLS-estimated candidate windows |
+| D-005 | Sequence length `N` | 256, set by EDA | Open ? re-evaluate after candidate extraction design |
+| D-006 | Positive class definition | CANDIDATE vs FALSE POSITIVE (via `koi_pdisposition` per D-001) | Approved baseline |
+| D-007 | Detrending | None in v1 | Open ? high priority; likely insufficient for BLS search, requires explicit review |
+| D-008 | Multi-quarter handling | Per-quarter segments; no cross-quarter stitching | Open ? high priority for independent search |
 | D-009 | Deployment target | Single container, static frontend + API | Proposed |
 | D-010 | Upload persistence | None; delete after request | Proposed |
+| D-011 | Candidate-to-KOI matching tolerances / alias handling | Define period/epoch/duration tolerances, harmonic/alias rules, unmatched-candidate handling before evaluation; tolerances/score weights remain unvalidated until experiments | **Approved (2026-11-28)** ? numerical tolerances unvalidated; requires experiment selection |
+| D-012 | BLS search configuration | Period/duration grid, detrending, top-N peaks, per-target/per-quarter strategy | **Proposed ? requires explicit approval** |
+| D-013 | 6 Dec MVP scope (targets/quarters/compute) | Verified small subset first; expand only with integrity | **Proposed ? requires explicit approval** |
 
 ---
 
 ## 19. FINAL PROJECT DEFINITION
 
-ASTROTRANSIT is a reproducible, AI-powered astronomical signal classification platform that
-uses a one-dimensional convolutional neural network to analyse NASA Kepler stellar light curves
-and distinguish labelled planetary transit candidates from false-positive observations.
+ASTROTRANSIT is a reproducible, AI-powered astronomical transit-candidate discovery and
+classification platform that analyses NASA Kepler stellar light curves, performs independent
+periodic transit search (BLS as the initial evaluated method), extracts candidate signals with
+estimated ephemerides, and uses a one-dimensional convolutional neural network to classify
+candidate signals as candidate-like or false-positive-like.
 
-The platform combines scientific data processing, deep learning, model evaluation, REST API
-services and an interactive web application. Its purpose is to demonstrate practical competence
-in machine learning engineering, time-series analysis, scientific computing and full-stack AI
-application development.
+The platform combines scientific data processing, signal search, deep learning, model evaluation,
+REST API services, and an interactive web application. It does **not** claim confirmed exoplanet
+discovery; outputs are transit candidates and candidate classifications with explicit caveats.
 
 **Official tagline:** DECODING STARLIGHT. DISCOVERING WORLDS.
 
@@ -1466,7 +1481,7 @@ log_level: INFO
 | `EMPTY_SEQUENCE` | 422 | No usable samples after filtering |
 | `NON_FINITE_VALUES` | 422 | Remaining non-finite values |
 | `INSUFFICIENT_COVERAGE` | 422 | Window coverage below threshold |
-| `UNSUPPORTED_EPHEMERIS` | 422 | No period/epoch/duration available |
+| `UNSUPPORTED_EPHEMERIS` | 422 | Legacy (D-002 original, superseded). Under D-002 revised proposal: search returns `NO_CANDIDATE`/`SEARCH_FAILED`/`INSUFFICIENT_COVERAGE` as applicable; requires explicit approval. |
 | `INVALID_SEQUENCE_SHAPE` | 422 | Tensor shape/dtype mismatch |
 | `MODEL_NOT_LOADED` | 503 | Artefact unavailable |
 | `ARTEFACT_NOT_FOUND` | 404 | Requested metrics/dataset artefact absent |

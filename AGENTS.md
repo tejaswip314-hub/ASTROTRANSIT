@@ -8,9 +8,10 @@ state.
 
 ## 1. Mission and scope
 
-ASTROTRANSIT is a **candidate-screening** platform: a 1D CNN classifies NASA Kepler
-light-curve segments as *planetary-candidate-like* or *false-positive-like*. It does not
-confirm planets.
+ASTROTRANSIT is an **independent transit-candidate discovery and classification** platform: it searches NASA Kepler
+light curves for periodic transit-like signals (BLS initial method, per D-002 revised proposal), extracts candidates with
+estimated ephemerides, and classifies candidate signals as *planetary-candidate-like* or *false-positive-like* using a 1D CNN.
+It does not confirm planets or claim confirmed exoplanet discovery.
 
 MVP scope: Kepler long-cadence data, one binary classifier, FastAPI inference, React dashboard.
 Out of scope: TESS, multi-class discovery, telescope control, generative discovery, public
@@ -59,7 +60,7 @@ spec silently.
 - Preserve raw observations; never overwrite `data/raw/`.
 - Never interpolate across observation gaps or invent cadences.
 - Rejections must be counted and reported, never silently dropped.
-- One disposition field (`koi_disposition` by default, per D-001) per training run, recorded in
+- One disposition field (`koi_pdisposition`, per approved D-001) per training run, recorded in
   the dataset manifest.
 - Do not treat `CONFIRMED` KOIs as training positives unless an approved policy exists.
 - Any unavoidable information leakage (e.g. catalogue ephemeris, D-003) must be documented in

@@ -1,0 +1,347 @@
+{
+  "snapshot": {
+    "csv_path": "data/raw/koi/koi_cumulative_20261127T121456Z.csv",
+    "sha256": "45fb460e21f9fdb5932e293d2d6ce6cc69582ce1b14588aed37410893ed4653c",
+    "row_count": 9564,
+    "column_count": 13
+  },
+  "manifest": {
+    "path": "data/manifests/koi_cumulative_20261127T121456Z.manifest.json",
+    "row_count": 9564,
+    "sha256": "45fb460e21f9fdb5932e293d2d6ce6cc69582ce1b14588aed37410893ed4653c",
+    "matches_snapshot": true
+  },
+  "schema": {
+    "expected_columns": [
+      "kepid",
+      "kepoi_name",
+      "koi_disposition",
+      "koi_pdisposition",
+      "koi_score",
+      "koi_period",
+      "koi_duration",
+      "koi_depth",
+      "koi_time0bk",
+      "koi_fpflag_nt",
+      "koi_fpflag_ss",
+      "koi_fpflag_co",
+      "koi_fpflag_ec"
+    ],
+    "actual_columns": [
+      "kepid",
+      "kepoi_name",
+      "koi_disposition",
+      "koi_pdisposition",
+      "koi_score",
+      "koi_period",
+      "koi_duration",
+      "koi_depth",
+      "koi_time0bk",
+      "koi_fpflag_nt",
+      "koi_fpflag_ss",
+      "koi_fpflag_co",
+      "koi_fpflag_ec"
+    ],
+    "columns_match_expected": true,
+    "missing_expected_columns": [],
+    "unexpected_columns": []
+  },
+  "unique_counts": {
+    "unique_kepoi_name": 9564,
+    "unique_kepid": 8214
+  },
+  "distributions": {
+    "koi_disposition": {
+      "FALSE POSITIVE": 4839,
+      "CONFIRMED": 2748,
+      "CANDIDATE": 1977
+    },
+    "koi_pdisposition": {
+      "FALSE POSITIVE": 4847,
+      "CANDIDATE": 4717
+    }
+  },
+  "missingness_all_columns": [
+    {
+      "column": "kepid",
+      "missing_count": 0,
+      "missing_percent": 0.0,
+      "present": true
+    },
+    {
+      "column": "kepoi_name",
+      "missing_count": 0,
+      "missing_percent": 0.0,
+      "present": true
+    },
+    {
+      "column": "koi_disposition",
+      "missing_count": 0,
+      "missing_percent": 0.0,
+      "present": true
+    },
+    {
+      "column": "koi_pdisposition",
+      "missing_count": 0,
+      "missing_percent": 0.0,
+      "present": true
+    },
+    {
+      "column": "koi_score",
+      "missing_count": 1510,
+      "missing_percent": 15.788373065662903,
+      "present": true
+    },
+    {
+      "column": "koi_period",
+      "missing_count": 0,
+      "missing_percent": 0.0,
+      "present": true
+    },
+    {
+      "column": "koi_duration",
+      "missing_count": 0,
+      "missing_percent": 0.0,
+      "present": true
+    },
+    {
+      "column": "koi_depth",
+      "missing_count": 363,
+      "missing_percent": 3.795483061480552,
+      "present": true
+    },
+    {
+      "column": "koi_time0bk",
+      "missing_count": 0,
+      "missing_percent": 0.0,
+      "present": true
+    },
+    {
+      "column": "koi_fpflag_nt",
+      "missing_count": 0,
+      "missing_percent": 0.0,
+      "present": true
+    },
+    {
+      "column": "koi_fpflag_ss",
+      "missing_count": 0,
+      "missing_percent": 0.0,
+      "present": true
+    },
+    {
+      "column": "koi_fpflag_co",
+      "missing_count": 0,
+      "missing_percent": 0.0,
+      "present": true
+    },
+    {
+      "column": "koi_fpflag_ec",
+      "missing_count": 0,
+      "missing_percent": 0.0,
+      "present": true
+    }
+  ],
+  "missingness_relevant_columns": [
+    {
+      "column": "kepoi_name",
+      "missing_count": 0,
+      "missing_percent": 0.0,
+      "present": true
+    },
+    {
+      "column": "kepid",
+      "missing_count": 0,
+      "missing_percent": 0.0,
+      "present": true
+    },
+    {
+      "column": "koi_disposition",
+      "missing_count": 0,
+      "missing_percent": 0.0,
+      "present": true
+    },
+    {
+      "column": "koi_pdisposition",
+      "missing_count": 0,
+      "missing_percent": 0.0,
+      "present": true
+    },
+    {
+      "column": "koi_time0bk",
+      "missing_count": 0,
+      "missing_percent": 0.0,
+      "present": true
+    },
+    {
+      "column": "koi_period",
+      "missing_count": 0,
+      "missing_percent": 0.0,
+      "present": true
+    },
+    {
+      "column": "koi_duration",
+      "missing_count": 0,
+      "missing_percent": 0.0,
+      "present": true
+    },
+    {
+      "column": "koi_depth",
+      "missing_count": 363,
+      "missing_percent": 3.795483061480552,
+      "present": true
+    },
+    {
+      "column": "koi_score",
+      "missing_count": 1510,
+      "missing_percent": 15.788373065662903,
+      "present": true
+    }
+  ],
+  "disagreement": {
+    "count": 2749,
+    "percent": 28.743203680468422,
+    "sample": [
+      {
+        "kepoi_name": "K00752.01",
+        "kepid": 10797460,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      },
+      {
+        "kepoi_name": "K00752.02",
+        "kepid": 10797460,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      },
+      {
+        "kepoi_name": "K00755.01",
+        "kepid": 10854555,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      },
+      {
+        "kepoi_name": "K00756.01",
+        "kepid": 10872983,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      },
+      {
+        "kepoi_name": "K00756.02",
+        "kepid": 10872983,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      },
+      {
+        "kepoi_name": "K00756.03",
+        "kepid": 10872983,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      },
+      {
+        "kepoi_name": "K00757.01",
+        "kepid": 10910878,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      },
+      {
+        "kepoi_name": "K00001.01",
+        "kepid": 11446443,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      },
+      {
+        "kepoi_name": "K00002.01",
+        "kepid": 10666592,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      },
+      {
+        "kepoi_name": "K00010.01",
+        "kepid": 6922244,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      },
+      {
+        "kepoi_name": "K00112.02",
+        "kepid": 10984090,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      },
+      {
+        "kepoi_name": "K00746.01",
+        "kepid": 10526549,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      },
+      {
+        "kepoi_name": "K00747.01",
+        "kepid": 10583066,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      },
+      {
+        "kepoi_name": "K00749.01",
+        "kepid": 10601284,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      },
+      {
+        "kepoi_name": "K00749.02",
+        "kepid": 10601284,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      },
+      {
+        "kepoi_name": "K00749.03",
+        "kepid": 10601284,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      },
+      {
+        "kepoi_name": "K00750.01",
+        "kepid": 10662202,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      },
+      {
+        "kepoi_name": "K00751.01",
+        "kepid": 10682541,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      },
+      {
+        "kepoi_name": "K00769.01",
+        "kepid": 11460018,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      },
+      {
+        "kepoi_name": "K00773.01",
+        "kepid": 11507101,
+        "koi_disposition": "CONFIRMED",
+        "koi_pdisposition": "CANDIDATE"
+      }
+    ]
+  },
+  "duplicates": {
+    "duplicate_kepoi_name_rows": 0,
+    "duplicate_kepoi_name_values": 0,
+    "duplicate_kepid_rows": 2288,
+    "unique_kepid_count": 8214,
+    "targets_with_multiple_kois": 938,
+    "max_kois_per_target": 7,
+    "kois_per_target_distribution": {
+      "1": 7276,
+      "2": 661,
+      "3": 179,
+      "4": 68,
+      "5": 25,
+      "6": 3,
+      "7": 2
+    }
+  },
+  "notes": [
+    "Raw source values preserved; no label normalization or mapping applied.",
+    "D-001 (label source field) remains open; this audit is evidence only."
+  ]
+}

@@ -1,13 +1,11 @@
 # ASTROTRANSIT
 
-AI-assisted detection and classification of exoplanet transit candidates in **real NASA Kepler
+AI-assisted **independent discovery and classification** of exoplanet transit candidates in **real NASA Kepler
 light curves**, with verified KOI catalogue labels and a reproducible, leakage-aware pipeline.
 
-> **Status (2026-11-27):** Day 1 foundation and data inspection are complete
-> (D1-01 through D1-05). A real KOI catalogue snapshot and a real Kepler long-cadence FITS
-> product are stored with checksums and provenance. The 1D CNN, preprocessing pipeline, backend,
-> frontend, BLS and model training are **not implemented yet**. D1-06 (plot one real light curve)
-> is the next task.
+> **Direction reset (2026-11-27):** The project now targets full-light-curve independent periodic transit search (BLS initial) -> candidate extraction with estimated ephemerides -> 1D CNN candidate classification. See `reports/experiments/INDEPENDENT_DISCOVERY_ARCHITECTURE_RESET_2026-11-27.md`. No confirmed exoplanet discovery claims.
+
+> **Status (2026-11-27):** Day 1/2 foundation and D-001 label policy are complete. Day 1 evidence (KOI snapshot, FITS, manifests, checksums) and Day 2 KOI disposition audit are preserved. The independent discovery pipeline (preprocessing, BLS search, candidate extraction, CNN, backend, frontend) is **not implemented yet**. Architecture has been reset to independent discovery; D-002/D-003 revised proposals require explicit approval before implementation.
 
 This repository is being built against the fixed deadline **6 December 2026**. The authoritative
 requirements are in [`TECHNICAL_SPEC.md`](TECHNICAL_SPEC.md); project rules are in
@@ -92,7 +90,7 @@ ASTROTRANSIT/
 flowchart LR
     A["NASA Exoplanet Archive<br/>KOI TAP"] --> B["Raw catalogue snapshot<br/>+ manifest"]
     C["MAST<br/>Kepler FITS"] --> D["Raw FITS<br/>+ manifest"]
-    B --> E["Label join<br/>(D-001 open)"]
+    B --> E["Label join<br/>(D-001 approved)"]
     D --> F["Quality filter<br/>+ normalise"]
     E --> G["Transit-centred<br/>segments"]
     F --> G
@@ -184,15 +182,17 @@ catalogue checksum, row count, disposition separation and FITS checksum against 
 
 ---
 
-## Open scientific decisions (not resolved)
+## Scientific decisions
 
 | ID | Question | Status |
 |---|---|---|
-| D-001 | Label source field (`koi_disposition` vs `koi_pdisposition`) | **Open** |
-| D-002 | Inference without ephemeris (reject proposed) | Open |
-| D-003 | Catalogue-ephemeris bias acceptance | Open |
+| D-001 | Label source field | **Resolved (2026-11-27)** — `koi_pdisposition`; CANDIDATE→candidate_like(1), FALSE POSITIVE→false_positive_like(0), NOT DISPOSITIONED excluded; `koi_disposition` must not override; `koi_score` excluded from model features. See `config/label_mapping.yaml` and `reports/experiments/D001_DECISION_RECORD.md`. |
+| D-002 (original/revised) | Inference without ephemeris / independent discovery | **Original superseded 2026-11-27**; **revised proposed** (blind full-LC BLS initial, no catalogue ephemeris in search, CNN classifies candidates). Requires explicit approval. |
+| D-003 (original/revised) | Catalogue ephemeris bias / evaluation-only use | **Original reassessed 2026-11-27**; **revised proposed** (prohibited in search; controlled post-hoc matching/evaluation only). Requires explicit approval. |
 | D-004 | Segment strategy A vs B | Open |
 | D-005 | Sequence length `N` | Open |
+| D-011 | Matching tolerances/alias handling | **Approved (2026-11-28)** ? numerical tolerances unvalidated; experiment selection required. |
+| D-012-D-013 | BLS config, MVP scope | **Proposed** ? see reset doc. |
 
 Full descriptions and the complete list are in `TECHNICAL_SPEC.md` §18 and
 `TASK_TRACKER.md` §Blockers.

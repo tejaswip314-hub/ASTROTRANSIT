@@ -2,15 +2,15 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-
-from astropy.io import fits
 import numpy as np
+from astropy.io import fits
 
 # ---------------------------------------------------------------------------
 # Parameters (edit only if you want a different file/column)
@@ -100,7 +100,7 @@ with fits.open(str(FITS_PATH), mode="readonly") as hdul:
             "raw scatter — no filtering, normalisation, or detrending; "
             "all observations plotted as-is; finite in blue, non-finite in red"
         ),
-        "produced_utc": datetime.now(timezone.utc).isoformat(),
+        "produced_utc": datetime.now(UTC).isoformat(),
     }
 
     Path("reports/experiments").mkdir(parents=True, exist_ok=True)

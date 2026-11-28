@@ -4,7 +4,7 @@ Live delivery plan. Source of truth for what is actually done.
 Deliverables and gates come from `TECHNICAL_SPEC.md` §14 and §12.2.
 
 **Last updated:** 2026-11-27
-**Current phase:** Day 1 — Foundation and data exploration (D1-01 … D1-06 complete)
+**Current phase:** Architecture reset - independent discovery direction (documentation/planning). Day 1/2 evidence preserved; D-002/D-003 revised proposals require explicit approval before implementation.
 
 ---
 
@@ -28,7 +28,7 @@ executed and its evidence is recorded here.
 |---|---|---|---|
 | 0 | Documentation and project foundation | Docs consistent | **Done** |
 | 1 | Foundation and data exploration | G1 (partial) | **Done** |
-| 2 | Data acquisition and preprocessing | G1, G2 | Not started |
+| 2 | Data acquisition and preprocessing | G1, G2 | **Replanned** (D-001 resolved; architecture reset to independent discovery) |
 | 3 | Dataset preparation and baseline | G3 | Not started |
 | 4 | 1D CNN development | G4 | Not started |
 | 5 | Evaluation and backend | G5, G6 | Not started |
@@ -105,6 +105,7 @@ bit table is transcribed from the Kepler Archive Manual.
 
 | ID | Task | Deliverable | Verification | Status |
 |---|---|---|---|---|
+| D2-A1 | KOI disposition exploratory audit (\koi_disposition\ vs \koi_pdisposition\) | \scripts/audit_koi_dispositions.py\, eports/experiments/day2_koi_audit.*\ | \pytest tests/test_data/test_koi_audit.py -q\ (7 passed); outputs generated | **Done** |
 | D2-01 | MAST downloader for multiple quarters with caching and deduplication | `data/mast_client.py` | Re-run produces identical checksums; duplicates detected | Not started |
 | D2-02 | KOI label association using the approved disposition field | `data/koi_catalogue.py` | Label mapping tests; excluded categories counted | Not started |
 | D2-03 | FITS reader implementing the extraction contract | `data/fits_reader.py` | Unit tests: valid file, missing column, corrupt file | Not started |
@@ -216,9 +217,14 @@ bit table is transcribed from the Kepler Archive Manual.
 
 | ID | Question | Blocks | Status |
 |---|---|---|---|
-| D-001 | Label source field (`koi_disposition` proposed) | D2-02, D3-01 | Open |
-| D-002 | Inference without ephemeris (reject proposed) | D5-05, D6-04 | Open |
-| D-003 | Catalogue-ephemeris bias acceptance | D5-01, final report | Open |
+| D-001 | Label source field — `koi_pdisposition` approved (2026-11-27) | D2-02, D3-01 | **Resolved** (see `reports/experiments/D001_DECISION_RECORD.md`) |
+| D-002 (original) | Inference without ephemeris (reject proposed) | - | **Superseded 2026-11-27** (history preserved) |
+| D-003 (original) | Catalogue-ephemeris bias acceptance | - | **Superseded/reassessed 2026-11-27** |
+| D-002 (revised) | Independent blind full-LC BLS search -> estimated ephemerides -> CNN candidate classification; no catalogue ephemeris in search | D2+ | **Proposed - requires approval** |
+| D-003 (revised) | Catalogue ephemeris prohibited in search; controlled post-hoc matching/evaluation only | D2+, eval | **Proposed - requires approval** |
+| D-011 | Candidate-to-KOI matching tolerances/alias handling | eval | **Approved (2026-11-28)** ? originally proposed; numerical tolerances unvalidated, experiment selection required |
+| D-012 | BLS search configuration/grid | D2+ | **Proposed - requires approval** |
+| D-013 | 6 Dec MVP scope (targets/quarters/compute) | planning | **Proposed - requires approval** |
 | D-004 | Segment strategy A vs B | D2-06 | Open |
 | D-005 | Sequence length `N` | D2-06, D4-01 | Open |
 | D-008 | Multi-quarter handling | D2-06 | Open |

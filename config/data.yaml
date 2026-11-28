@@ -4,9 +4,13 @@
 
 catalogue:
   table: cumulative
-  # D-001 is OPEN. Do not set a disposition field until the user approves it.
-  disposition_field: null
+  # D-001 approved 2026-11-27: primary label source is koi_pdisposition.
+  disposition_field: koi_pdisposition
+  label_mapping_config: config/label_mapping.yaml
   retrieval_date: null
+
+# D-007/D-008: see config/preprocessing.yaml for explicit preprocessing parameters.
+preprocessing_config: config/preprocessing.yaml
 
 mast:
   mission: Kepler

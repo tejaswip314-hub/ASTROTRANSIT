@@ -1,0 +1,22 @@
+﻿# ASTROTRANSIT BLS discovery search configuration (D-002/D-003/D-012).
+# Not scientifically optimal; thresholds must be selected through experiments.
+
+search:
+  method: bls
+  period_min_days: 0.5
+  period_max_days: 300.0
+  duration_min_hours: 1.0
+  duration_max_hours: 15.0
+  n_durations: 15
+  min_n_transits: 2
+  frequency_factor: 5.0
+  max_periods: 200000
+
+  top_n_peaks: 5
+  peak_min_separation_factor: 0.75
+  power_threshold: null  # must be selected through experiments
+  snr_threshold: null    # must be selected through experiments
+
+  objective: likelihood
+  min_observations: 100
+  min_baseline_fraction: 2.0

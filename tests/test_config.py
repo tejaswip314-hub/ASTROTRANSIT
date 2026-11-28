@@ -14,10 +14,14 @@ def test_configs_load_as_mappings(name: str) -> None:
     assert config
 
 
-def test_label_decision_remains_open() -> None:
-    """D-001 must not be resolved by a configuration default."""
+def test_label_decision_d001_approved() -> None:
+    """D-001 is approved: koi_pdisposition is the label source."""
     config = load_config("data")
-    assert config["catalogue"]["disposition_field"] is None
+    assert config["catalogue"]["disposition_field"] == "koi_pdisposition"
+    assert config["catalogue"]["label_mapping_config"] == "config/label_mapping.yaml"
+    label_policy = load_config("label_mapping")
+    assert label_policy["decision_id"] == "D-001"
+    assert label_policy["source_field"] == "koi_pdisposition"
 
 
 def test_required_data_keys_present() -> None:

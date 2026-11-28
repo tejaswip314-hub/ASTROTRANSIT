@@ -124,9 +124,9 @@ Window placement needs `(P, t0, duration)`.
 
 | Source | When | Recorded as |
 |---|---|---|
-| Catalogue (`koi_period`, `koi_time0bk`, `koi_duration`) | Training and catalogue-known uploads | `ephemeris_source=catalogue` |
-| Request fields | Uploads without catalogue match | `ephemeris_source=request` |
-| None | Reject | `UNSUPPORTED_EPHEMERIS` |
+| BLS-estimated (`period`, `t0`, `duration` from blind search) | Discovery candidate extraction/classification | `ephemeris_source=bls_estimated` (proposed) |
+| Catalogue (`koi_period`, `koi_time0bk`, `koi_duration`) | **Post-hoc matching/evaluation only** (D-003 revised, proposed) | `ephemeris_source=catalogue_evaluation_only` |
+| None / search failure | No candidate extracted; report explicitly | `NO_CANDIDATE` / `SEARCH_FAILED` (proposed) |
 
 The FITS `TIME` system is now verified as BKJD (JD − 2454833.0, TDB, barycentric;
 `DATA_DICTIONARY.md` §4). Catalogue `koi_time0bk` is expected to use BKJD, but that unit has
@@ -225,7 +225,10 @@ Purpose: a reference point, not a competitor to be defeated at any cost.
 
 ### 5.1 Features (proposed)
 
-Computed from the same window and normalisation as the CNN:
+Computed from the same window and normalisation as the CNN. **Final model features must be
+explicitly selected from validated light-curve-derived data.** Arbitrary remaining KOI catalogue
+columns are **not** automatically valid CNN inputs and must not be passed as model features without
+explicit scientific justification, leakage review, and specification update.
 
 | Feature | Definition |
 |---|---|
@@ -390,12 +393,17 @@ Determinism notes:
 
 | ID | Decision | Status | Evidence |
 |---|---|---|---|
-| D-001 | Use `koi_disposition` as the label field | Proposed | Live schema check 2026-11-27 |
-| D-002 | Reject inference requests without ephemeris | Proposed | — |
-| D-003 | Accept catalogue-ephemeris reuse with disclosure | Proposed | — |
+| D-001 | Use `koi_pdisposition` as label source; CANDIDATE/FP mapping; koi_disposition must not override; koi_score excluded from features; split by KEPID | **Approved 2026-11-27** | Day 2 audit + `reports/experiments/D001_DECISION_RECORD.md` |
+| D-002 (original) | Reject inference requests without ephemeris; BLS deferred | **Superseded 2026-11-27** | User direction reset; see `reports/experiments/INDEPENDENT_DISCOVERY_ARCHITECTURE_RESET_2026-11-27.md` |
+| D-002 (revised) | Independent full-LC blind periodic transit search (BLS initial) -> estimated ephemerides -> CNN candidate classification; no catalogue ephemeris in search | **Proposed** | Reset doc; requires explicit approval |
+| D-003 (original) | Accept catalogue-ephemeris reuse with disclosure | **Superseded/reassessed 2026-11-27** | Leakage risk moves to matching/evaluation |
+| D-003 (revised) | Catalogue ephemeris prohibited in discovery/search; only controlled post-hoc matching/evaluation | **Proposed** | Reset doc; requires explicit approval |
+| D-011 | Candidate-to-KOI matching tolerances/alias handling | **Approved (2026-11-28)** | Reset doc; originally proposed 2026-11-27; numerical tolerances unvalidated, experiment selection required |
+| D-012 | BLS search configuration/grid | **Proposed** | Reset doc; requires explicit approval |
+| D-013 | 6 Dec MVP scope (targets/quarters/compute) | **Proposed** | Reset doc; requires explicit approval |
 | D-004 | Strategy A baseline, B as experiment | Proposed | — |
 | D-005 | `N = 256` | Proposed | EDA pending |
-| D-006 | CANDIDATE vs FALSE POSITIVE | Approved baseline | Spec §5.3 |
+| D-006 | CANDIDATE vs FALSE POSITIVE (via koi_pdisposition per D-001) | Approved baseline | Spec §5.3; D-001 |
 | D-007 | No detrending in v1 | Approved baseline | Spec §5.4 |
 | D-008 | Per-quarter segments, no stitching | Proposed | — |
 | D-009 | Single-container deployment | Proposed | — |
