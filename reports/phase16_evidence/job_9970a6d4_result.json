@@ -1,0 +1,2213 @@
+{
+  "job_id": "9970a6d4-75fa-4a29-9683-86af876ba332",
+  "kepid": 12058931,
+  "status": "completed",
+  "stage": "completed",
+  "detail": {},
+  "error": null,
+  "result": {
+    "analysis_id": "40b68672-f4fd-4889-9f1a-5a38883fd91a",
+    "kepid": 12058931,
+    "status": "completed",
+    "message": "Automatic unified D-008 target analysis completed across combined multi-quarter observations (one BLS search). CNN scores are experimental raw sigmoid outputs only and are not scientifically validated.",
+    "retrieval": {
+      "kepid": 12058931,
+      "status": "ok",
+      "selected_quarters": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "files": [
+        {
+          "quarter": 1,
+          "filename": "kplr012058931-2009166043257_llc.fits",
+          "obs_id": "kplr012058931_lc_Q011111111111111111",
+          "sha256": "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+          "size_bytes": 192960,
+          "status": "downloaded",
+          "error": null
+        },
+        {
+          "quarter": 2,
+          "filename": "kplr012058931-2009259160929_llc.fits",
+          "obs_id": "kplr012058931_lc_Q011111111111111111",
+          "sha256": "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+          "size_bytes": 466560,
+          "status": "downloaded",
+          "error": null
+        },
+        {
+          "quarter": 3,
+          "filename": "kplr012058931-2009350155506_llc.fits",
+          "obs_id": "kplr012058931_lc_Q011111111111111111",
+          "sha256": "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+          "size_bytes": 466560,
+          "status": "downloaded",
+          "error": null
+        },
+        {
+          "quarter": 4,
+          "filename": "kplr012058931-2010078095331_llc.fits",
+          "obs_id": "kplr012058931_lc_Q011111111111111111",
+          "sha256": "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02",
+          "size_bytes": 469440,
+          "status": "downloaded",
+          "error": null
+        }
+      ],
+      "failures": [],
+      "notes": [],
+      "products_discovered": 17,
+      "products_selected": 4,
+      "products_downloaded": 4,
+      "products_rejected_identity": 0,
+      "products_failed": 0,
+      "quarters_represented": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "quarters_not_represented": [],
+      "coverage_status": "complete",
+      "unified_bls_status": "ok",
+      "n_combined_observations": 12853
+    },
+    "files": [
+      {
+        "quarter": 1,
+        "filename": "kplr012058931-2009166043257_llc.fits",
+        "obs_id": "kplr012058931_lc_Q011111111111111111",
+        "sha256": "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+        "size_bytes": 192960,
+        "status": "downloaded",
+        "error": null
+      },
+      {
+        "quarter": 2,
+        "filename": "kplr012058931-2009259160929_llc.fits",
+        "obs_id": "kplr012058931_lc_Q011111111111111111",
+        "sha256": "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+        "size_bytes": 466560,
+        "status": "downloaded",
+        "error": null
+      },
+      {
+        "quarter": 3,
+        "filename": "kplr012058931-2009350155506_llc.fits",
+        "obs_id": "kplr012058931_lc_Q011111111111111111",
+        "sha256": "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+        "size_bytes": 466560,
+        "status": "downloaded",
+        "error": null
+      },
+      {
+        "quarter": 4,
+        "filename": "kplr012058931-2010078095331_llc.fits",
+        "obs_id": "kplr012058931_lc_Q011111111111111111",
+        "sha256": "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02",
+        "size_bytes": 469440,
+        "status": "downloaded",
+        "error": null
+      }
+    ],
+    "analysis": {
+      "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+      "status": "completed",
+      "scientific_validation_status": "not_scientifically_validated",
+      "message": "Unified D-008 analysis completed across combined multi-quarter observations. Discovery candidates are BLS results from the combined series; CNN scores are experimental raw model outputs and are not scientifically validated.",
+      "provenance": {
+        "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+        "created_utc": "2026-12-09T09:51:53Z",
+        "input_filename": "kplr012058931-2009166043257_llc.fits;kplr012058931-2009259160929_llc.fits;kplr012058931-2009350155506_llc.fits;kplr012058931-2010078095331_llc.fits",
+        "input_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+        "kepid": 12058931,
+        "preprocessing_config": {
+          "flux_column": "PDCSAP_FLUX",
+          "flux_err_column": "PDCSAP_FLUX_ERR",
+          "quality_column_preference": [
+            "SAP_QUALITY",
+            "QUALITY"
+          ],
+          "quality_policy": "zero",
+          "quality_ignore_bits": [],
+          "segment_gap_days": 0.75,
+          "min_segment_samples": 32,
+          "normalization_method": "median_divide_minus_one",
+          "detrend_method": "rolling_median",
+          "detrend_window_cadences": 121,
+          "detrend_min_window_cadences": 31,
+          "detrend_edge_mode": "nearest",
+          "max_interpolation_gap_days": 0.0,
+          "random_seed": 42
+        },
+        "search_config": {
+          "period_min_days": 0.5,
+          "period_max_days": 300.0,
+          "duration_min_hours": 1.0,
+          "duration_max_hours": 11.0,
+          "n_durations": 15,
+          "min_n_transits": 2,
+          "frequency_factor": 5.0,
+          "max_periods": 200000,
+          "top_n_peaks": 5,
+          "peak_min_separation_factor": 0.75,
+          "power_threshold": null,
+          "snr_threshold": null,
+          "objective": "likelihood",
+          "min_observations": 100,
+          "min_baseline_fraction": 2.0
+        },
+        "adapter_config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815",
+        "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa",
+        "source_fits_sha256s": [
+          "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+          "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+          "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+          "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+        ],
+        "notes": [
+          "Unified D-008: each quarter/segment preprocessed independently, valid observations combined chronologically, one BLS search on combined observations.",
+          "No interpolation across quarter/segment boundaries (max_interpolation_gap_days=0.0); timestamps, quarters, segments and gaps preserved.",
+          "BLS discovery is independent; no KOI ephemerides/labels/dispositions/D-011/D-014/catalogue metadata are used as CNN inputs.",
+          "CNN score is experimental raw sigmoid output; not scientifically validated."
+        ],
+        "discovery_mode": "unified_d008",
+        "unified_coverage": {
+          "discovery_mode": "unified_d008",
+          "quarters_represented": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "n_combined_observations": 12853,
+          "n_segments": 10,
+          "n_gaps_over_segment_threshold": 12,
+          "discovery_input_hash": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685"
+        },
+        "preprocessing_summary": {
+          "discovery_mode": "unified_d008",
+          "kepid": 12058931,
+          "n_source_files": 4,
+          "source_fits_sha256s": [
+            "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+            "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+            "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+            "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+          ],
+          "quarters": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "n_combined_observations": 12853,
+          "discovery_input_hash": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+          "source_identity_reports": [
+            {
+              "source_sha256": "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+              "observed_kepid": 12058931,
+              "expected_kepid": 12058931,
+              "validated": true,
+              "status": "match",
+              "mode": "target_validated"
+            },
+            {
+              "source_sha256": "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+              "observed_kepid": 12058931,
+              "expected_kepid": 12058931,
+              "validated": true,
+              "status": "match",
+              "mode": "target_validated"
+            },
+            {
+              "source_sha256": "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+              "observed_kepid": 12058931,
+              "expected_kepid": 12058931,
+              "validated": true,
+              "status": "match",
+              "mode": "target_validated"
+            },
+            {
+              "source_sha256": "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02",
+              "observed_kepid": 12058931,
+              "expected_kepid": 12058931,
+              "validated": true,
+              "status": "match",
+              "mode": "target_validated"
+            }
+          ]
+        },
+        "unified_file_outcomes": [
+          {
+            "filename": "kplr012058931-2009166043257_llc.fits",
+            "sha256": "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+            "quarter": 1,
+            "status": "processed",
+            "stage": null,
+            "error": null
+          },
+          {
+            "filename": "kplr012058931-2009259160929_llc.fits",
+            "sha256": "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+            "quarter": 2,
+            "status": "processed",
+            "stage": null,
+            "error": null
+          },
+          {
+            "filename": "kplr012058931-2009350155506_llc.fits",
+            "sha256": "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+            "quarter": 3,
+            "status": "processed",
+            "stage": null,
+            "error": null
+          },
+          {
+            "filename": "kplr012058931-2010078095331_llc.fits",
+            "sha256": "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02",
+            "quarter": 4,
+            "status": "processed",
+            "stage": null,
+            "error": null
+          }
+        ]
+      },
+      "discovery_status": "ok",
+      "discovery_warning_count": 1,
+      "discovery_warnings": [
+        "period_grid_truncated: 923697 > 200000"
+      ],
+      "candidate_count": 5,
+      "candidates": [
+        {
+          "candidate_id": "kep012058931-bls-0001-823d656ef50e",
+          "kepid": 12058931,
+          "discovery": {
+            "candidate_id": "kep012058931-bls-0001-823d656ef50e",
+            "target_id": 12058931,
+            "period_days": 20.683924299746113,
+            "epoch_bkjd": 149.5079073080114,
+            "duration_hours": 6.0,
+            "power": 463.5466062619352,
+            "depth": 0.0007857836480079042,
+            "snr": 30.260785513855573,
+            "n_transits_observed": 14,
+            "n_points_in_transit": 156,
+            "quality_flags": [],
+            "ambiguity_flags": [],
+            "provenance": {
+              "method": "astropy.timeseries.BoxLeastSquares",
+              "objective": "likelihood",
+              "config": {
+                "period_min_days": 0.5,
+                "period_max_days": 300.0,
+                "duration_min_hours": 1.0,
+                "duration_max_hours": 11.0,
+                "n_durations": 15,
+                "min_n_transits": 2,
+                "frequency_factor": 5.0,
+                "max_periods": 200000,
+                "top_n_peaks": 5,
+                "peak_min_separation_factor": 0.75,
+                "power_threshold": null,
+                "snr_threshold": null,
+                "objective": "likelihood",
+                "min_observations": 100,
+                "min_baseline_fraction": 2.0
+              },
+              "source_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+              "candidate_signature_sha256": "823d656ef50ee1d77d7d489d656d697cd1e8b60c5dd7f954680656e5eb3fa13f",
+              "discovery_mode": "unified_d008",
+              "source_fits_sha256s": [
+                "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+              ],
+              "snr_field": "astropy_depth_snr"
+            }
+          },
+          "extraction": {
+            "status": "ok",
+            "exclusion_reason": null,
+            "metadata": {
+              "sample_id": "ds-kep012058931-a5bc4b52e47e78ff",
+              "candidate_id": "kep012058931-bls-0001-823d656ef50e",
+              "kepid": 12058931,
+              "bls_period_days": 20.683924299746113,
+              "bls_epoch_bkjd": 149.5079073080114,
+              "bls_duration_hours": 6.0,
+              "n_transits_observed": 14,
+              "n_points_in_transit_bls": 156,
+              "n_window_observations": 1258,
+              "n_in_transit_observations": 156,
+              "n_occupied_bins": 256,
+              "n_in_transit_bins_occupied": 30,
+              "empty_bin_fraction": 0.0,
+              "half_width_phase": 0.05,
+              "duration_phase_half": 0.006043340624754381,
+              "n_bins": 256,
+              "representation": "flux_only",
+              "empty_bin_fill_strategy": "nan_in_raw_flux_zero_in_tensor_with_coverage_mask",
+              "source_fits_path": "000_kplr012058931-2009166043257_llc.fits",
+              "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+              "source_fits_sha256s": [
+                "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+              ],
+              "preprocessing_quarter_header": null,
+              "discovery_mode": "unified_d008",
+              "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+              "workflow_stage": "phase11_orchestration"
+            }
+          },
+          "adapter": {
+            "status": "ok",
+            "error_code": null,
+            "reason": null,
+            "diagnostics": {
+              "global": {
+                "view_name": "global_view",
+                "num_bins": 2001,
+                "bin_width": 0.010336793752996558,
+                "t_min": -10.341962149873057,
+                "t_max": 10.341962149873057,
+                "n_input_points": 12853,
+                "n_empty_bins": 0,
+                "n_nonempty_bins": 2001,
+                "empty_bin_fraction": 0.0,
+                "nonempty_bin_fraction": 1.0,
+                "min_bin_count": 2,
+                "max_bin_count": 9,
+                "median_input_values": 0.0,
+                "median_view_before_center": 4.0018668708285965e-06,
+                "min_view_after_center": -0.0011442749398671848,
+                "normalization_denominator": 0.0011442749398671848
+              },
+              "local": {
+                "view_name": "local_view",
+                "num_bins": 201,
+                "bin_width": 0.04,
+                "t_min": -1.0,
+                "t_max": 1.0,
+                "n_input_points": 12853,
+                "n_empty_bins": 0,
+                "n_nonempty_bins": 201,
+                "empty_bin_fraction": 0.0,
+                "nonempty_bin_fraction": 1.0,
+                "min_bin_count": 19,
+                "max_bin_count": 28,
+                "median_input_values": 0.0,
+                "median_view_before_center": 4.2380600921293476e-05,
+                "min_view_after_center": -0.0009779420403327188,
+                "normalization_denominator": 0.0009779420403327188
+              }
+            },
+            "config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815"
+          },
+          "inference": {
+            "status": "ok",
+            "score": 0.9727897047996521,
+            "score_name": "raw_sigmoid_output",
+            "model_name": "experimental_astronet_tf2_phase5_external_checkpoint",
+            "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa",
+            "error_code": null,
+            "reason": null,
+            "diagnostics": {},
+            "experimental": true,
+            "scientifically_validated": false,
+            "validation_note": "Experimental raw model output only; not a scientifically validated planet probability and not calibrated for ASTROTRANSIT domain decisions."
+          },
+          "provenance": {
+            "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+            "kepid": 12058931,
+            "candidate_id": "kep012058931-bls-0001-823d656ef50e",
+            "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+            "source_fits_sha256s": [
+              "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+              "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+              "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+              "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+            ],
+            "preprocessing_config_hash": null,
+            "search_config": {
+              "period_min_days": 0.5,
+              "period_max_days": 300.0,
+              "duration_min_hours": 1.0,
+              "duration_max_hours": 11.0,
+              "n_durations": 15,
+              "min_n_transits": 2,
+              "frequency_factor": 5.0,
+              "max_periods": 200000,
+              "top_n_peaks": 5,
+              "peak_min_separation_factor": 0.75,
+              "power_threshold": null,
+              "snr_threshold": null,
+              "objective": "likelihood",
+              "min_observations": 100,
+              "min_baseline_fraction": 2.0
+            },
+            "adapter_config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815",
+            "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa"
+          }
+        },
+        {
+          "candidate_id": "kep012058931-bls-0002-d1b8032e27d7",
+          "kepid": 12058931,
+          "discovery": {
+            "candidate_id": "kep012058931-bls-0002-d1b8032e27d7",
+            "target_id": 12058931,
+            "period_days": 41.368071690784944,
+            "epoch_bkjd": 170.19124064134473,
+            "duration_hours": 6.0,
+            "power": 300.84810109287906,
+            "depth": 0.0008821976568699641,
+            "snr": 24.451868336088843,
+            "n_transits_observed": 7,
+            "n_points_in_transit": 79,
+            "quality_flags": [],
+            "ambiguity_flags": [
+              "possible_alias_2x_of_rank_1"
+            ],
+            "provenance": {
+              "method": "astropy.timeseries.BoxLeastSquares",
+              "objective": "likelihood",
+              "config": {
+                "period_min_days": 0.5,
+                "period_max_days": 300.0,
+                "duration_min_hours": 1.0,
+                "duration_max_hours": 11.0,
+                "n_durations": 15,
+                "min_n_transits": 2,
+                "frequency_factor": 5.0,
+                "max_periods": 200000,
+                "top_n_peaks": 5,
+                "peak_min_separation_factor": 0.75,
+                "power_threshold": null,
+                "snr_threshold": null,
+                "objective": "likelihood",
+                "min_observations": 100,
+                "min_baseline_fraction": 2.0
+              },
+              "source_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+              "candidate_signature_sha256": "d1b8032e27d72bfc3ee2e0ec237616347082467a63e7384a510db54d6a128b4b",
+              "discovery_mode": "unified_d008",
+              "source_fits_sha256s": [
+                "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+              ],
+              "snr_field": "astropy_depth_snr"
+            }
+          },
+          "extraction": {
+            "status": "ok",
+            "exclusion_reason": null,
+            "metadata": {
+              "sample_id": "ds-kep012058931-d9e6f1f4eee80b99",
+              "candidate_id": "kep012058931-bls-0002-d1b8032e27d7",
+              "kepid": 12058931,
+              "bls_period_days": 41.368071690784944,
+              "bls_epoch_bkjd": 170.19124064134473,
+              "bls_duration_hours": 6.0,
+              "n_transits_observed": 7,
+              "n_points_in_transit_bls": 79,
+              "n_window_observations": 1198,
+              "n_in_transit_observations": 79,
+              "n_occupied_bins": 256,
+              "n_in_transit_bins_occupied": 16,
+              "empty_bin_fraction": 0.0,
+              "half_width_phase": 0.05,
+              "duration_phase_half": 0.0030216540169998958,
+              "n_bins": 256,
+              "representation": "flux_only",
+              "empty_bin_fill_strategy": "nan_in_raw_flux_zero_in_tensor_with_coverage_mask",
+              "source_fits_path": "000_kplr012058931-2009166043257_llc.fits",
+              "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+              "source_fits_sha256s": [
+                "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+              ],
+              "preprocessing_quarter_header": null,
+              "discovery_mode": "unified_d008",
+              "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+              "workflow_stage": "phase11_orchestration"
+            }
+          },
+          "adapter": {
+            "status": "ok",
+            "error_code": null,
+            "reason": null,
+            "diagnostics": {
+              "global": {
+                "view_name": "global_view",
+                "num_bins": 2001,
+                "bin_width": 0.020673698995894524,
+                "t_min": -20.684035845392472,
+                "t_max": 20.684035845392472,
+                "n_input_points": 12853,
+                "n_empty_bins": 0,
+                "n_nonempty_bins": 2001,
+                "empty_bin_fraction": 0.0,
+                "nonempty_bin_fraction": 1.0,
+                "min_bin_count": 2,
+                "max_bin_count": 9,
+                "median_input_values": 0.0,
+                "median_view_before_center": 7.900698152096819e-07,
+                "min_view_after_center": -0.0012615031924868292,
+                "normalization_denominator": 0.0012615031924868292
+              },
+              "local": {
+                "view_name": "local_view",
+                "num_bins": 201,
+                "bin_width": 0.04,
+                "t_min": -1.0,
+                "t_max": 1.0,
+                "n_input_points": 12853,
+                "n_empty_bins": 0,
+                "n_nonempty_bins": 201,
+                "empty_bin_fraction": 0.0,
+                "nonempty_bin_fraction": 1.0,
+                "min_bin_count": 7,
+                "max_bin_count": 14,
+                "median_input_values": 0.0,
+                "median_view_before_center": 2.6658409786550763e-05,
+                "min_view_after_center": -0.001140154574654828,
+                "normalization_denominator": 0.001140154574654828
+              }
+            },
+            "config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815"
+          },
+          "inference": {
+            "status": "ok",
+            "score": 0.4396894872188568,
+            "score_name": "raw_sigmoid_output",
+            "model_name": "experimental_astronet_tf2_phase5_external_checkpoint",
+            "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa",
+            "error_code": null,
+            "reason": null,
+            "diagnostics": {},
+            "experimental": true,
+            "scientifically_validated": false,
+            "validation_note": "Experimental raw model output only; not a scientifically validated planet probability and not calibrated for ASTROTRANSIT domain decisions."
+          },
+          "provenance": {
+            "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+            "kepid": 12058931,
+            "candidate_id": "kep012058931-bls-0002-d1b8032e27d7",
+            "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+            "source_fits_sha256s": [
+              "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+              "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+              "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+              "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+            ],
+            "preprocessing_config_hash": null,
+            "search_config": {
+              "period_min_days": 0.5,
+              "period_max_days": 300.0,
+              "duration_min_hours": 1.0,
+              "duration_max_hours": 11.0,
+              "n_durations": 15,
+              "min_n_transits": 2,
+              "frequency_factor": 5.0,
+              "max_periods": 200000,
+              "top_n_peaks": 5,
+              "peak_min_separation_factor": 0.75,
+              "power_threshold": null,
+              "snr_threshold": null,
+              "objective": "likelihood",
+              "min_observations": 100,
+              "min_baseline_fraction": 2.0
+            },
+            "adapter_config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815",
+            "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa"
+          }
+        },
+        {
+          "candidate_id": "kep012058931-bls-0003-8ff68a77de49",
+          "kepid": 12058931,
+          "discovery": {
+            "candidate_id": "kep012058931-bls-0003-8ff68a77de49",
+            "target_id": 12058931,
+            "period_days": 82.74101250776626,
+            "epoch_bkjd": 170.19124064134473,
+            "duration_hours": 6.0,
+            "power": 154.0563666060367,
+            "depth": 0.0008585148526078529,
+            "snr": 17.523125277326095,
+            "n_transits_observed": 4,
+            "n_points_in_transit": 43,
+            "quality_flags": [],
+            "ambiguity_flags": [
+              "possible_alias_2x_of_rank_2"
+            ],
+            "provenance": {
+              "method": "astropy.timeseries.BoxLeastSquares",
+              "objective": "likelihood",
+              "config": {
+                "period_min_days": 0.5,
+                "period_max_days": 300.0,
+                "duration_min_hours": 1.0,
+                "duration_max_hours": 11.0,
+                "n_durations": 15,
+                "min_n_transits": 2,
+                "frequency_factor": 5.0,
+                "max_periods": 200000,
+                "top_n_peaks": 5,
+                "peak_min_separation_factor": 0.75,
+                "power_threshold": null,
+                "snr_threshold": null,
+                "objective": "likelihood",
+                "min_observations": 100,
+                "min_baseline_fraction": 2.0
+              },
+              "source_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+              "candidate_signature_sha256": "8ff68a77de49098ab9475c90bd8a2c38ad7b7d3bd913c29ec31505fadc688711",
+              "discovery_mode": "unified_d008",
+              "source_fits_sha256s": [
+                "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+              ],
+              "snr_field": "astropy_depth_snr"
+            }
+          },
+          "extraction": {
+            "status": "ok",
+            "exclusion_reason": null,
+            "metadata": {
+              "sample_id": "ds-kep012058931-f82cba68816bc9ef",
+              "candidate_id": "kep012058931-bls-0003-8ff68a77de49",
+              "kepid": 12058931,
+              "bls_period_days": 82.74101250776626,
+              "bls_epoch_bkjd": 170.19124064134473,
+              "bls_duration_hours": 6.0,
+              "n_transits_observed": 4,
+              "n_points_in_transit_bls": 43,
+              "n_window_observations": 1243,
+              "n_in_transit_observations": 43,
+              "n_occupied_bins": 256,
+              "n_in_transit_bins_occupied": 8,
+              "empty_bin_fraction": 0.0,
+              "half_width_phase": 0.05,
+              "duration_phase_half": 0.0015107380996608813,
+              "n_bins": 256,
+              "representation": "flux_only",
+              "empty_bin_fill_strategy": "nan_in_raw_flux_zero_in_tensor_with_coverage_mask",
+              "source_fits_path": "000_kplr012058931-2009166043257_llc.fits",
+              "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+              "source_fits_sha256s": [
+                "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+              ],
+              "preprocessing_quarter_header": null,
+              "discovery_mode": "unified_d008",
+              "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+              "workflow_stage": "phase11_orchestration"
+            }
+          },
+          "adapter": {
+            "status": "ok",
+            "error_code": null,
+            "reason": null,
+            "diagnostics": {
+              "global": {
+                "view_name": "global_view",
+                "num_bins": 2001,
+                "bin_width": 0.04134983133821402,
+                "t_min": -41.37050625388313,
+                "t_max": 41.37050625388313,
+                "n_input_points": 12853,
+                "n_empty_bins": 0,
+                "n_nonempty_bins": 2001,
+                "empty_bin_fraction": 0.0,
+                "nonempty_bin_fraction": 1.0,
+                "min_bin_count": 2,
+                "max_bin_count": 9,
+                "median_input_values": 0.0,
+                "median_view_before_center": -5.195859257844937e-07,
+                "min_view_after_center": -0.0011129765789424928,
+                "normalization_denominator": 0.0011129765789424928
+              },
+              "local": {
+                "view_name": "local_view",
+                "num_bins": 201,
+                "bin_width": 0.04,
+                "t_min": -1.0,
+                "t_max": 1.0,
+                "n_input_points": 12853,
+                "n_empty_bins": 0,
+                "n_nonempty_bins": 201,
+                "empty_bin_fraction": 0.0,
+                "nonempty_bin_fraction": 1.0,
+                "min_bin_count": 4,
+                "max_bin_count": 8,
+                "median_input_values": 0.0,
+                "median_view_before_center": 4.3106143263249574e-05,
+                "min_view_after_center": -0.0012055890247256174,
+                "normalization_denominator": 0.0012055890247256174
+              }
+            },
+            "config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815"
+          },
+          "inference": {
+            "status": "ok",
+            "score": 0.03161359950900078,
+            "score_name": "raw_sigmoid_output",
+            "model_name": "experimental_astronet_tf2_phase5_external_checkpoint",
+            "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa",
+            "error_code": null,
+            "reason": null,
+            "diagnostics": {},
+            "experimental": true,
+            "scientifically_validated": false,
+            "validation_note": "Experimental raw model output only; not a scientifically validated planet probability and not calibrated for ASTROTRANSIT domain decisions."
+          },
+          "provenance": {
+            "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+            "kepid": 12058931,
+            "candidate_id": "kep012058931-bls-0003-8ff68a77de49",
+            "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+            "source_fits_sha256s": [
+              "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+              "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+              "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+              "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+            ],
+            "preprocessing_config_hash": null,
+            "search_config": {
+              "period_min_days": 0.5,
+              "period_max_days": 300.0,
+              "duration_min_hours": 1.0,
+              "duration_max_hours": 11.0,
+              "n_durations": 15,
+              "min_n_transits": 2,
+              "frequency_factor": 5.0,
+              "max_periods": 200000,
+              "top_n_peaks": 5,
+              "peak_min_separation_factor": 0.75,
+              "power_threshold": null,
+              "snr_threshold": null,
+              "objective": "likelihood",
+              "min_observations": 100,
+              "min_baseline_fraction": 2.0
+            },
+            "adapter_config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815",
+            "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa"
+          }
+        },
+        {
+          "candidate_id": "kep012058931-bls-0004-14ec49f5e7c6",
+          "kepid": 12058931,
+          "discovery": {
+            "candidate_id": "kep012058931-bls-0004-14ec49f5e7c6",
+            "target_id": 12058931,
+            "period_days": 5.170813756466989,
+            "epoch_bkjd": 133.99540730801138,
+            "duration_hours": 6.0,
+            "power": 145.1913945481966,
+            "depth": 0.0002217142777605599,
+            "snr": 16.62412952350368,
+            "n_transits_observed": 58,
+            "n_points_in_transit": 620,
+            "quality_flags": [],
+            "ambiguity_flags": [],
+            "provenance": {
+              "method": "astropy.timeseries.BoxLeastSquares",
+              "objective": "likelihood",
+              "config": {
+                "period_min_days": 0.5,
+                "period_max_days": 300.0,
+                "duration_min_hours": 1.0,
+                "duration_max_hours": 11.0,
+                "n_durations": 15,
+                "min_n_transits": 2,
+                "frequency_factor": 5.0,
+                "max_periods": 200000,
+                "top_n_peaks": 5,
+                "peak_min_separation_factor": 0.75,
+                "power_threshold": null,
+                "snr_threshold": null,
+                "objective": "likelihood",
+                "min_observations": 100,
+                "min_baseline_fraction": 2.0
+              },
+              "source_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+              "candidate_signature_sha256": "14ec49f5e7c6c1ada01bc8927d04f1ee5aa4b5a860b29d288d1cf598d2224d65",
+              "discovery_mode": "unified_d008",
+              "source_fits_sha256s": [
+                "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+              ],
+              "snr_field": "astropy_depth_snr"
+            }
+          },
+          "extraction": {
+            "status": "ok",
+            "exclusion_reason": null,
+            "metadata": {
+              "sample_id": "ds-kep012058931-78cb415f0bb45da3",
+              "candidate_id": "kep012058931-bls-0004-14ec49f5e7c6",
+              "kepid": 12058931,
+              "bls_period_days": 5.170813756466989,
+              "bls_epoch_bkjd": 133.99540730801138,
+              "bls_duration_hours": 6.0,
+              "n_transits_observed": 58,
+              "n_points_in_transit_bls": 620,
+              "n_window_observations": 3829,
+              "n_in_transit_observations": 620,
+              "n_occupied_bins": 256,
+              "n_in_transit_bins_occupied": 42,
+              "empty_bin_fraction": 0.0,
+              "half_width_phase": 0.14504486823993543,
+              "duration_phase_half": 0.024174144706655902,
+              "n_bins": 256,
+              "representation": "flux_only",
+              "empty_bin_fill_strategy": "nan_in_raw_flux_zero_in_tensor_with_coverage_mask",
+              "source_fits_path": "000_kplr012058931-2009166043257_llc.fits",
+              "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+              "source_fits_sha256s": [
+                "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+              ],
+              "preprocessing_quarter_header": null,
+              "discovery_mode": "unified_d008",
+              "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+              "workflow_stage": "phase11_orchestration"
+            }
+          },
+          "adapter": {
+            "status": "ok",
+            "error_code": null,
+            "reason": null,
+            "diagnostics": {
+              "global": {
+                "view_name": "global_view",
+                "num_bins": 2001,
+                "bin_width": 0.002584114820823083,
+                "t_min": -2.5854068782334947,
+                "t_max": 2.5854068782334947,
+                "n_input_points": 12853,
+                "n_empty_bins": 0,
+                "n_nonempty_bins": 2001,
+                "empty_bin_fraction": 0.0,
+                "nonempty_bin_fraction": 1.0,
+                "min_bin_count": 2,
+                "max_bin_count": 11,
+                "median_input_values": 0.0,
+                "median_view_before_center": 0.0,
+                "min_view_after_center": -0.0009831682190957203,
+                "normalization_denominator": 0.0009831682190957203
+              },
+              "local": {
+                "view_name": "local_view",
+                "num_bins": 201,
+                "bin_width": 0.04,
+                "t_min": -1.0,
+                "t_max": 1.0,
+                "n_input_points": 12853,
+                "n_empty_bins": 0,
+                "n_nonempty_bins": 201,
+                "empty_bin_fraction": 0.0,
+                "nonempty_bin_fraction": 1.0,
+                "min_bin_count": 95,
+                "max_bin_count": 110,
+                "median_input_values": 0.0,
+                "median_view_before_center": -2.7200188888465426e-06,
+                "min_view_after_center": -0.00024234213543788963,
+                "normalization_denominator": 0.00024234213543788963
+              }
+            },
+            "config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815"
+          },
+          "inference": {
+            "status": "ok",
+            "score": 0.862558126449585,
+            "score_name": "raw_sigmoid_output",
+            "model_name": "experimental_astronet_tf2_phase5_external_checkpoint",
+            "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa",
+            "error_code": null,
+            "reason": null,
+            "diagnostics": {},
+            "experimental": true,
+            "scientifically_validated": false,
+            "validation_note": "Experimental raw model output only; not a scientifically validated planet probability and not calibrated for ASTROTRANSIT domain decisions."
+          },
+          "provenance": {
+            "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+            "kepid": 12058931,
+            "candidate_id": "kep012058931-bls-0004-14ec49f5e7c6",
+            "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+            "source_fits_sha256s": [
+              "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+              "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+              "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+              "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+            ],
+            "preprocessing_config_hash": null,
+            "search_config": {
+              "period_min_days": 0.5,
+              "period_max_days": 300.0,
+              "duration_min_hours": 1.0,
+              "duration_max_hours": 11.0,
+              "n_durations": 15,
+              "min_n_transits": 2,
+              "frequency_factor": 5.0,
+              "max_periods": 200000,
+              "top_n_peaks": 5,
+              "peak_min_separation_factor": 0.75,
+              "power_threshold": null,
+              "snr_threshold": null,
+              "objective": "likelihood",
+              "min_observations": 100,
+              "min_baseline_fraction": 2.0
+            },
+            "adapter_config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815",
+            "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa"
+          }
+        },
+        {
+          "candidate_id": "kep012058931-bls-0005-e474e4945e21",
+          "kepid": 12058931,
+          "discovery": {
+            "candidate_id": "kep012058931-bls-0005-e474e4945e21",
+            "target_id": 12058931,
+            "period_days": 144.81668485540098,
+            "epoch_bkjd": 273.59749064134473,
+            "duration_hours": 5.3,
+            "power": 94.57120902544274,
+            "depth": 0.0009521079613368791,
+            "snr": 13.741173206291569,
+            "n_transits_observed": 2,
+            "n_points_in_transit": 21,
+            "quality_flags": [],
+            "ambiguity_flags": [],
+            "provenance": {
+              "method": "astropy.timeseries.BoxLeastSquares",
+              "objective": "likelihood",
+              "config": {
+                "period_min_days": 0.5,
+                "period_max_days": 300.0,
+                "duration_min_hours": 1.0,
+                "duration_max_hours": 11.0,
+                "n_durations": 15,
+                "min_n_transits": 2,
+                "frequency_factor": 5.0,
+                "max_periods": 200000,
+                "top_n_peaks": 5,
+                "peak_min_separation_factor": 0.75,
+                "power_threshold": null,
+                "snr_threshold": null,
+                "objective": "likelihood",
+                "min_observations": 100,
+                "min_baseline_fraction": 2.0
+              },
+              "source_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+              "candidate_signature_sha256": "e474e4945e213b58b308698f541bcb100a966c28957b60ec02cdcb05398f9c4e",
+              "discovery_mode": "unified_d008",
+              "source_fits_sha256s": [
+                "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+              ],
+              "snr_field": "astropy_depth_snr"
+            }
+          },
+          "extraction": {
+            "status": "ok",
+            "exclusion_reason": null,
+            "metadata": {
+              "sample_id": "ds-kep012058931-6578dbb66df12131",
+              "candidate_id": "kep012058931-bls-0005-e474e4945e21",
+              "kepid": 12058931,
+              "bls_period_days": 144.81668485540098,
+              "bls_epoch_bkjd": 273.59749064134473,
+              "bls_duration_hours": 5.3,
+              "n_transits_observed": 2,
+              "n_points_in_transit_bls": 21,
+              "n_window_observations": 1487,
+              "n_in_transit_observations": 21,
+              "n_occupied_bins": 256,
+              "n_in_transit_bins_occupied": 4,
+              "empty_bin_fraction": 0.0,
+              "half_width_phase": 0.05,
+              "duration_phase_half": 0.0007624581848211577,
+              "n_bins": 256,
+              "representation": "flux_only",
+              "empty_bin_fill_strategy": "nan_in_raw_flux_zero_in_tensor_with_coverage_mask",
+              "source_fits_path": "000_kplr012058931-2009166043257_llc.fits",
+              "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+              "source_fits_sha256s": [
+                "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+              ],
+              "preprocessing_quarter_header": null,
+              "discovery_mode": "unified_d008",
+              "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+              "workflow_stage": "phase11_orchestration"
+            }
+          },
+          "adapter": {
+            "status": "ok",
+            "error_code": null,
+            "reason": null,
+            "diagnostics": {
+              "global": {
+                "view_name": "global_view",
+                "num_bins": 2001,
+                "bin_width": 0.07237215634952572,
+                "t_min": -72.40834242770049,
+                "t_max": 72.40834242770049,
+                "n_input_points": 12853,
+                "n_empty_bins": 14,
+                "n_nonempty_bins": 1987,
+                "empty_bin_fraction": 0.0069965017491254375,
+                "nonempty_bin_fraction": 0.9930034982508745,
+                "min_bin_count": 0,
+                "max_bin_count": 12,
+                "median_input_values": 0.0,
+                "median_view_before_center": 0.0,
+                "min_view_after_center": -0.0011662019959026715,
+                "normalization_denominator": 0.0011662019959026715
+              },
+              "local": {
+                "view_name": "local_view",
+                "num_bins": 201,
+                "bin_width": 0.035333333333333335,
+                "t_min": -0.8833333333333333,
+                "t_max": 0.8833333333333333,
+                "n_input_points": 12853,
+                "n_empty_bins": 0,
+                "n_nonempty_bins": 201,
+                "empty_bin_fraction": 0.0,
+                "nonempty_bin_fraction": 1.0,
+                "min_bin_count": 1,
+                "max_bin_count": 4,
+                "median_input_values": 0.0,
+                "median_view_before_center": 7.496485581098833e-06,
+                "min_view_after_center": -0.0015100772291662123,
+                "normalization_denominator": 0.0015100772291662123
+              }
+            },
+            "config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815"
+          },
+          "inference": {
+            "status": "ok",
+            "score": 0.026822859421372414,
+            "score_name": "raw_sigmoid_output",
+            "model_name": "experimental_astronet_tf2_phase5_external_checkpoint",
+            "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa",
+            "error_code": null,
+            "reason": null,
+            "diagnostics": {},
+            "experimental": true,
+            "scientifically_validated": false,
+            "validation_note": "Experimental raw model output only; not a scientifically validated planet probability and not calibrated for ASTROTRANSIT domain decisions."
+          },
+          "provenance": {
+            "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+            "kepid": 12058931,
+            "candidate_id": "kep012058931-bls-0005-e474e4945e21",
+            "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+            "source_fits_sha256s": [
+              "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+              "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+              "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+              "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+            ],
+            "preprocessing_config_hash": null,
+            "search_config": {
+              "period_min_days": 0.5,
+              "period_max_days": 300.0,
+              "duration_min_hours": 1.0,
+              "duration_max_hours": 11.0,
+              "n_durations": 15,
+              "min_n_transits": 2,
+              "frequency_factor": 5.0,
+              "max_periods": 200000,
+              "top_n_peaks": 5,
+              "peak_min_separation_factor": 0.75,
+              "power_threshold": null,
+              "snr_threshold": null,
+              "objective": "likelihood",
+              "min_observations": 100,
+              "min_baseline_fraction": 2.0
+            },
+            "adapter_config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815",
+            "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa"
+          }
+        }
+      ],
+      "errors": []
+    },
+    "analyses": [
+      {
+        "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+        "status": "completed",
+        "scientific_validation_status": "not_scientifically_validated",
+        "message": "Unified D-008 analysis completed across combined multi-quarter observations. Discovery candidates are BLS results from the combined series; CNN scores are experimental raw model outputs and are not scientifically validated.",
+        "provenance": {
+          "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+          "created_utc": "2026-12-09T09:51:53Z",
+          "input_filename": "kplr012058931-2009166043257_llc.fits;kplr012058931-2009259160929_llc.fits;kplr012058931-2009350155506_llc.fits;kplr012058931-2010078095331_llc.fits",
+          "input_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+          "kepid": 12058931,
+          "preprocessing_config": {
+            "flux_column": "PDCSAP_FLUX",
+            "flux_err_column": "PDCSAP_FLUX_ERR",
+            "quality_column_preference": [
+              "SAP_QUALITY",
+              "QUALITY"
+            ],
+            "quality_policy": "zero",
+            "quality_ignore_bits": [],
+            "segment_gap_days": 0.75,
+            "min_segment_samples": 32,
+            "normalization_method": "median_divide_minus_one",
+            "detrend_method": "rolling_median",
+            "detrend_window_cadences": 121,
+            "detrend_min_window_cadences": 31,
+            "detrend_edge_mode": "nearest",
+            "max_interpolation_gap_days": 0.0,
+            "random_seed": 42
+          },
+          "search_config": {
+            "period_min_days": 0.5,
+            "period_max_days": 300.0,
+            "duration_min_hours": 1.0,
+            "duration_max_hours": 11.0,
+            "n_durations": 15,
+            "min_n_transits": 2,
+            "frequency_factor": 5.0,
+            "max_periods": 200000,
+            "top_n_peaks": 5,
+            "peak_min_separation_factor": 0.75,
+            "power_threshold": null,
+            "snr_threshold": null,
+            "objective": "likelihood",
+            "min_observations": 100,
+            "min_baseline_fraction": 2.0
+          },
+          "adapter_config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815",
+          "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa",
+          "source_fits_sha256s": [
+            "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+            "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+            "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+            "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+          ],
+          "notes": [
+            "Unified D-008: each quarter/segment preprocessed independently, valid observations combined chronologically, one BLS search on combined observations.",
+            "No interpolation across quarter/segment boundaries (max_interpolation_gap_days=0.0); timestamps, quarters, segments and gaps preserved.",
+            "BLS discovery is independent; no KOI ephemerides/labels/dispositions/D-011/D-014/catalogue metadata are used as CNN inputs.",
+            "CNN score is experimental raw sigmoid output; not scientifically validated."
+          ],
+          "discovery_mode": "unified_d008",
+          "unified_coverage": {
+            "discovery_mode": "unified_d008",
+            "quarters_represented": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "n_combined_observations": 12853,
+            "n_segments": 10,
+            "n_gaps_over_segment_threshold": 12,
+            "discovery_input_hash": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685"
+          },
+          "preprocessing_summary": {
+            "discovery_mode": "unified_d008",
+            "kepid": 12058931,
+            "n_source_files": 4,
+            "source_fits_sha256s": [
+              "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+              "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+              "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+              "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+            ],
+            "quarters": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "n_combined_observations": 12853,
+            "discovery_input_hash": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+            "source_identity_reports": [
+              {
+                "source_sha256": "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                "observed_kepid": 12058931,
+                "expected_kepid": 12058931,
+                "validated": true,
+                "status": "match",
+                "mode": "target_validated"
+              },
+              {
+                "source_sha256": "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                "observed_kepid": 12058931,
+                "expected_kepid": 12058931,
+                "validated": true,
+                "status": "match",
+                "mode": "target_validated"
+              },
+              {
+                "source_sha256": "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                "observed_kepid": 12058931,
+                "expected_kepid": 12058931,
+                "validated": true,
+                "status": "match",
+                "mode": "target_validated"
+              },
+              {
+                "source_sha256": "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02",
+                "observed_kepid": 12058931,
+                "expected_kepid": 12058931,
+                "validated": true,
+                "status": "match",
+                "mode": "target_validated"
+              }
+            ]
+          },
+          "unified_file_outcomes": [
+            {
+              "filename": "kplr012058931-2009166043257_llc.fits",
+              "sha256": "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+              "quarter": 1,
+              "status": "processed",
+              "stage": null,
+              "error": null
+            },
+            {
+              "filename": "kplr012058931-2009259160929_llc.fits",
+              "sha256": "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+              "quarter": 2,
+              "status": "processed",
+              "stage": null,
+              "error": null
+            },
+            {
+              "filename": "kplr012058931-2009350155506_llc.fits",
+              "sha256": "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+              "quarter": 3,
+              "status": "processed",
+              "stage": null,
+              "error": null
+            },
+            {
+              "filename": "kplr012058931-2010078095331_llc.fits",
+              "sha256": "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02",
+              "quarter": 4,
+              "status": "processed",
+              "stage": null,
+              "error": null
+            }
+          ]
+        },
+        "discovery_status": "ok",
+        "discovery_warning_count": 1,
+        "discovery_warnings": [
+          "period_grid_truncated: 923697 > 200000"
+        ],
+        "candidate_count": 5,
+        "candidates": [
+          {
+            "candidate_id": "kep012058931-bls-0001-823d656ef50e",
+            "kepid": 12058931,
+            "discovery": {
+              "candidate_id": "kep012058931-bls-0001-823d656ef50e",
+              "target_id": 12058931,
+              "period_days": 20.683924299746113,
+              "epoch_bkjd": 149.5079073080114,
+              "duration_hours": 6.0,
+              "power": 463.5466062619352,
+              "depth": 0.0007857836480079042,
+              "snr": 30.260785513855573,
+              "n_transits_observed": 14,
+              "n_points_in_transit": 156,
+              "quality_flags": [],
+              "ambiguity_flags": [],
+              "provenance": {
+                "method": "astropy.timeseries.BoxLeastSquares",
+                "objective": "likelihood",
+                "config": {
+                  "period_min_days": 0.5,
+                  "period_max_days": 300.0,
+                  "duration_min_hours": 1.0,
+                  "duration_max_hours": 11.0,
+                  "n_durations": 15,
+                  "min_n_transits": 2,
+                  "frequency_factor": 5.0,
+                  "max_periods": 200000,
+                  "top_n_peaks": 5,
+                  "peak_min_separation_factor": 0.75,
+                  "power_threshold": null,
+                  "snr_threshold": null,
+                  "objective": "likelihood",
+                  "min_observations": 100,
+                  "min_baseline_fraction": 2.0
+                },
+                "source_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+                "candidate_signature_sha256": "823d656ef50ee1d77d7d489d656d697cd1e8b60c5dd7f954680656e5eb3fa13f",
+                "discovery_mode": "unified_d008",
+                "source_fits_sha256s": [
+                  "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                  "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                  "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                  "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+                ],
+                "snr_field": "astropy_depth_snr"
+              }
+            },
+            "extraction": {
+              "status": "ok",
+              "exclusion_reason": null,
+              "metadata": {
+                "sample_id": "ds-kep012058931-a5bc4b52e47e78ff",
+                "candidate_id": "kep012058931-bls-0001-823d656ef50e",
+                "kepid": 12058931,
+                "bls_period_days": 20.683924299746113,
+                "bls_epoch_bkjd": 149.5079073080114,
+                "bls_duration_hours": 6.0,
+                "n_transits_observed": 14,
+                "n_points_in_transit_bls": 156,
+                "n_window_observations": 1258,
+                "n_in_transit_observations": 156,
+                "n_occupied_bins": 256,
+                "n_in_transit_bins_occupied": 30,
+                "empty_bin_fraction": 0.0,
+                "half_width_phase": 0.05,
+                "duration_phase_half": 0.006043340624754381,
+                "n_bins": 256,
+                "representation": "flux_only",
+                "empty_bin_fill_strategy": "nan_in_raw_flux_zero_in_tensor_with_coverage_mask",
+                "source_fits_path": "000_kplr012058931-2009166043257_llc.fits",
+                "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+                "source_fits_sha256s": [
+                  "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                  "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                  "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                  "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+                ],
+                "preprocessing_quarter_header": null,
+                "discovery_mode": "unified_d008",
+                "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+                "workflow_stage": "phase11_orchestration"
+              }
+            },
+            "adapter": {
+              "status": "ok",
+              "error_code": null,
+              "reason": null,
+              "diagnostics": {
+                "global": {
+                  "view_name": "global_view",
+                  "num_bins": 2001,
+                  "bin_width": 0.010336793752996558,
+                  "t_min": -10.341962149873057,
+                  "t_max": 10.341962149873057,
+                  "n_input_points": 12853,
+                  "n_empty_bins": 0,
+                  "n_nonempty_bins": 2001,
+                  "empty_bin_fraction": 0.0,
+                  "nonempty_bin_fraction": 1.0,
+                  "min_bin_count": 2,
+                  "max_bin_count": 9,
+                  "median_input_values": 0.0,
+                  "median_view_before_center": 4.0018668708285965e-06,
+                  "min_view_after_center": -0.0011442749398671848,
+                  "normalization_denominator": 0.0011442749398671848
+                },
+                "local": {
+                  "view_name": "local_view",
+                  "num_bins": 201,
+                  "bin_width": 0.04,
+                  "t_min": -1.0,
+                  "t_max": 1.0,
+                  "n_input_points": 12853,
+                  "n_empty_bins": 0,
+                  "n_nonempty_bins": 201,
+                  "empty_bin_fraction": 0.0,
+                  "nonempty_bin_fraction": 1.0,
+                  "min_bin_count": 19,
+                  "max_bin_count": 28,
+                  "median_input_values": 0.0,
+                  "median_view_before_center": 4.2380600921293476e-05,
+                  "min_view_after_center": -0.0009779420403327188,
+                  "normalization_denominator": 0.0009779420403327188
+                }
+              },
+              "config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815"
+            },
+            "inference": {
+              "status": "ok",
+              "score": 0.9727897047996521,
+              "score_name": "raw_sigmoid_output",
+              "model_name": "experimental_astronet_tf2_phase5_external_checkpoint",
+              "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa",
+              "error_code": null,
+              "reason": null,
+              "diagnostics": {},
+              "experimental": true,
+              "scientifically_validated": false,
+              "validation_note": "Experimental raw model output only; not a scientifically validated planet probability and not calibrated for ASTROTRANSIT domain decisions."
+            },
+            "provenance": {
+              "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+              "kepid": 12058931,
+              "candidate_id": "kep012058931-bls-0001-823d656ef50e",
+              "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+              "source_fits_sha256s": [
+                "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+              ],
+              "preprocessing_config_hash": null,
+              "search_config": {
+                "period_min_days": 0.5,
+                "period_max_days": 300.0,
+                "duration_min_hours": 1.0,
+                "duration_max_hours": 11.0,
+                "n_durations": 15,
+                "min_n_transits": 2,
+                "frequency_factor": 5.0,
+                "max_periods": 200000,
+                "top_n_peaks": 5,
+                "peak_min_separation_factor": 0.75,
+                "power_threshold": null,
+                "snr_threshold": null,
+                "objective": "likelihood",
+                "min_observations": 100,
+                "min_baseline_fraction": 2.0
+              },
+              "adapter_config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815",
+              "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa"
+            }
+          },
+          {
+            "candidate_id": "kep012058931-bls-0002-d1b8032e27d7",
+            "kepid": 12058931,
+            "discovery": {
+              "candidate_id": "kep012058931-bls-0002-d1b8032e27d7",
+              "target_id": 12058931,
+              "period_days": 41.368071690784944,
+              "epoch_bkjd": 170.19124064134473,
+              "duration_hours": 6.0,
+              "power": 300.84810109287906,
+              "depth": 0.0008821976568699641,
+              "snr": 24.451868336088843,
+              "n_transits_observed": 7,
+              "n_points_in_transit": 79,
+              "quality_flags": [],
+              "ambiguity_flags": [
+                "possible_alias_2x_of_rank_1"
+              ],
+              "provenance": {
+                "method": "astropy.timeseries.BoxLeastSquares",
+                "objective": "likelihood",
+                "config": {
+                  "period_min_days": 0.5,
+                  "period_max_days": 300.0,
+                  "duration_min_hours": 1.0,
+                  "duration_max_hours": 11.0,
+                  "n_durations": 15,
+                  "min_n_transits": 2,
+                  "frequency_factor": 5.0,
+                  "max_periods": 200000,
+                  "top_n_peaks": 5,
+                  "peak_min_separation_factor": 0.75,
+                  "power_threshold": null,
+                  "snr_threshold": null,
+                  "objective": "likelihood",
+                  "min_observations": 100,
+                  "min_baseline_fraction": 2.0
+                },
+                "source_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+                "candidate_signature_sha256": "d1b8032e27d72bfc3ee2e0ec237616347082467a63e7384a510db54d6a128b4b",
+                "discovery_mode": "unified_d008",
+                "source_fits_sha256s": [
+                  "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                  "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                  "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                  "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+                ],
+                "snr_field": "astropy_depth_snr"
+              }
+            },
+            "extraction": {
+              "status": "ok",
+              "exclusion_reason": null,
+              "metadata": {
+                "sample_id": "ds-kep012058931-d9e6f1f4eee80b99",
+                "candidate_id": "kep012058931-bls-0002-d1b8032e27d7",
+                "kepid": 12058931,
+                "bls_period_days": 41.368071690784944,
+                "bls_epoch_bkjd": 170.19124064134473,
+                "bls_duration_hours": 6.0,
+                "n_transits_observed": 7,
+                "n_points_in_transit_bls": 79,
+                "n_window_observations": 1198,
+                "n_in_transit_observations": 79,
+                "n_occupied_bins": 256,
+                "n_in_transit_bins_occupied": 16,
+                "empty_bin_fraction": 0.0,
+                "half_width_phase": 0.05,
+                "duration_phase_half": 0.0030216540169998958,
+                "n_bins": 256,
+                "representation": "flux_only",
+                "empty_bin_fill_strategy": "nan_in_raw_flux_zero_in_tensor_with_coverage_mask",
+                "source_fits_path": "000_kplr012058931-2009166043257_llc.fits",
+                "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+                "source_fits_sha256s": [
+                  "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                  "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                  "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                  "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+                ],
+                "preprocessing_quarter_header": null,
+                "discovery_mode": "unified_d008",
+                "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+                "workflow_stage": "phase11_orchestration"
+              }
+            },
+            "adapter": {
+              "status": "ok",
+              "error_code": null,
+              "reason": null,
+              "diagnostics": {
+                "global": {
+                  "view_name": "global_view",
+                  "num_bins": 2001,
+                  "bin_width": 0.020673698995894524,
+                  "t_min": -20.684035845392472,
+                  "t_max": 20.684035845392472,
+                  "n_input_points": 12853,
+                  "n_empty_bins": 0,
+                  "n_nonempty_bins": 2001,
+                  "empty_bin_fraction": 0.0,
+                  "nonempty_bin_fraction": 1.0,
+                  "min_bin_count": 2,
+                  "max_bin_count": 9,
+                  "median_input_values": 0.0,
+                  "median_view_before_center": 7.900698152096819e-07,
+                  "min_view_after_center": -0.0012615031924868292,
+                  "normalization_denominator": 0.0012615031924868292
+                },
+                "local": {
+                  "view_name": "local_view",
+                  "num_bins": 201,
+                  "bin_width": 0.04,
+                  "t_min": -1.0,
+                  "t_max": 1.0,
+                  "n_input_points": 12853,
+                  "n_empty_bins": 0,
+                  "n_nonempty_bins": 201,
+                  "empty_bin_fraction": 0.0,
+                  "nonempty_bin_fraction": 1.0,
+                  "min_bin_count": 7,
+                  "max_bin_count": 14,
+                  "median_input_values": 0.0,
+                  "median_view_before_center": 2.6658409786550763e-05,
+                  "min_view_after_center": -0.001140154574654828,
+                  "normalization_denominator": 0.001140154574654828
+                }
+              },
+              "config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815"
+            },
+            "inference": {
+              "status": "ok",
+              "score": 0.4396894872188568,
+              "score_name": "raw_sigmoid_output",
+              "model_name": "experimental_astronet_tf2_phase5_external_checkpoint",
+              "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa",
+              "error_code": null,
+              "reason": null,
+              "diagnostics": {},
+              "experimental": true,
+              "scientifically_validated": false,
+              "validation_note": "Experimental raw model output only; not a scientifically validated planet probability and not calibrated for ASTROTRANSIT domain decisions."
+            },
+            "provenance": {
+              "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+              "kepid": 12058931,
+              "candidate_id": "kep012058931-bls-0002-d1b8032e27d7",
+              "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+              "source_fits_sha256s": [
+                "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+              ],
+              "preprocessing_config_hash": null,
+              "search_config": {
+                "period_min_days": 0.5,
+                "period_max_days": 300.0,
+                "duration_min_hours": 1.0,
+                "duration_max_hours": 11.0,
+                "n_durations": 15,
+                "min_n_transits": 2,
+                "frequency_factor": 5.0,
+                "max_periods": 200000,
+                "top_n_peaks": 5,
+                "peak_min_separation_factor": 0.75,
+                "power_threshold": null,
+                "snr_threshold": null,
+                "objective": "likelihood",
+                "min_observations": 100,
+                "min_baseline_fraction": 2.0
+              },
+              "adapter_config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815",
+              "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa"
+            }
+          },
+          {
+            "candidate_id": "kep012058931-bls-0003-8ff68a77de49",
+            "kepid": 12058931,
+            "discovery": {
+              "candidate_id": "kep012058931-bls-0003-8ff68a77de49",
+              "target_id": 12058931,
+              "period_days": 82.74101250776626,
+              "epoch_bkjd": 170.19124064134473,
+              "duration_hours": 6.0,
+              "power": 154.0563666060367,
+              "depth": 0.0008585148526078529,
+              "snr": 17.523125277326095,
+              "n_transits_observed": 4,
+              "n_points_in_transit": 43,
+              "quality_flags": [],
+              "ambiguity_flags": [
+                "possible_alias_2x_of_rank_2"
+              ],
+              "provenance": {
+                "method": "astropy.timeseries.BoxLeastSquares",
+                "objective": "likelihood",
+                "config": {
+                  "period_min_days": 0.5,
+                  "period_max_days": 300.0,
+                  "duration_min_hours": 1.0,
+                  "duration_max_hours": 11.0,
+                  "n_durations": 15,
+                  "min_n_transits": 2,
+                  "frequency_factor": 5.0,
+                  "max_periods": 200000,
+                  "top_n_peaks": 5,
+                  "peak_min_separation_factor": 0.75,
+                  "power_threshold": null,
+                  "snr_threshold": null,
+                  "objective": "likelihood",
+                  "min_observations": 100,
+                  "min_baseline_fraction": 2.0
+                },
+                "source_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+                "candidate_signature_sha256": "8ff68a77de49098ab9475c90bd8a2c38ad7b7d3bd913c29ec31505fadc688711",
+                "discovery_mode": "unified_d008",
+                "source_fits_sha256s": [
+                  "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                  "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                  "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                  "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+                ],
+                "snr_field": "astropy_depth_snr"
+              }
+            },
+            "extraction": {
+              "status": "ok",
+              "exclusion_reason": null,
+              "metadata": {
+                "sample_id": "ds-kep012058931-f82cba68816bc9ef",
+                "candidate_id": "kep012058931-bls-0003-8ff68a77de49",
+                "kepid": 12058931,
+                "bls_period_days": 82.74101250776626,
+                "bls_epoch_bkjd": 170.19124064134473,
+                "bls_duration_hours": 6.0,
+                "n_transits_observed": 4,
+                "n_points_in_transit_bls": 43,
+                "n_window_observations": 1243,
+                "n_in_transit_observations": 43,
+                "n_occupied_bins": 256,
+                "n_in_transit_bins_occupied": 8,
+                "empty_bin_fraction": 0.0,
+                "half_width_phase": 0.05,
+                "duration_phase_half": 0.0015107380996608813,
+                "n_bins": 256,
+                "representation": "flux_only",
+                "empty_bin_fill_strategy": "nan_in_raw_flux_zero_in_tensor_with_coverage_mask",
+                "source_fits_path": "000_kplr012058931-2009166043257_llc.fits",
+                "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+                "source_fits_sha256s": [
+                  "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                  "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                  "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                  "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+                ],
+                "preprocessing_quarter_header": null,
+                "discovery_mode": "unified_d008",
+                "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+                "workflow_stage": "phase11_orchestration"
+              }
+            },
+            "adapter": {
+              "status": "ok",
+              "error_code": null,
+              "reason": null,
+              "diagnostics": {
+                "global": {
+                  "view_name": "global_view",
+                  "num_bins": 2001,
+                  "bin_width": 0.04134983133821402,
+                  "t_min": -41.37050625388313,
+                  "t_max": 41.37050625388313,
+                  "n_input_points": 12853,
+                  "n_empty_bins": 0,
+                  "n_nonempty_bins": 2001,
+                  "empty_bin_fraction": 0.0,
+                  "nonempty_bin_fraction": 1.0,
+                  "min_bin_count": 2,
+                  "max_bin_count": 9,
+                  "median_input_values": 0.0,
+                  "median_view_before_center": -5.195859257844937e-07,
+                  "min_view_after_center": -0.0011129765789424928,
+                  "normalization_denominator": 0.0011129765789424928
+                },
+                "local": {
+                  "view_name": "local_view",
+                  "num_bins": 201,
+                  "bin_width": 0.04,
+                  "t_min": -1.0,
+                  "t_max": 1.0,
+                  "n_input_points": 12853,
+                  "n_empty_bins": 0,
+                  "n_nonempty_bins": 201,
+                  "empty_bin_fraction": 0.0,
+                  "nonempty_bin_fraction": 1.0,
+                  "min_bin_count": 4,
+                  "max_bin_count": 8,
+                  "median_input_values": 0.0,
+                  "median_view_before_center": 4.3106143263249574e-05,
+                  "min_view_after_center": -0.0012055890247256174,
+                  "normalization_denominator": 0.0012055890247256174
+                }
+              },
+              "config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815"
+            },
+            "inference": {
+              "status": "ok",
+              "score": 0.03161359950900078,
+              "score_name": "raw_sigmoid_output",
+              "model_name": "experimental_astronet_tf2_phase5_external_checkpoint",
+              "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa",
+              "error_code": null,
+              "reason": null,
+              "diagnostics": {},
+              "experimental": true,
+              "scientifically_validated": false,
+              "validation_note": "Experimental raw model output only; not a scientifically validated planet probability and not calibrated for ASTROTRANSIT domain decisions."
+            },
+            "provenance": {
+              "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+              "kepid": 12058931,
+              "candidate_id": "kep012058931-bls-0003-8ff68a77de49",
+              "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+              "source_fits_sha256s": [
+                "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+              ],
+              "preprocessing_config_hash": null,
+              "search_config": {
+                "period_min_days": 0.5,
+                "period_max_days": 300.0,
+                "duration_min_hours": 1.0,
+                "duration_max_hours": 11.0,
+                "n_durations": 15,
+                "min_n_transits": 2,
+                "frequency_factor": 5.0,
+                "max_periods": 200000,
+                "top_n_peaks": 5,
+                "peak_min_separation_factor": 0.75,
+                "power_threshold": null,
+                "snr_threshold": null,
+                "objective": "likelihood",
+                "min_observations": 100,
+                "min_baseline_fraction": 2.0
+              },
+              "adapter_config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815",
+              "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa"
+            }
+          },
+          {
+            "candidate_id": "kep012058931-bls-0004-14ec49f5e7c6",
+            "kepid": 12058931,
+            "discovery": {
+              "candidate_id": "kep012058931-bls-0004-14ec49f5e7c6",
+              "target_id": 12058931,
+              "period_days": 5.170813756466989,
+              "epoch_bkjd": 133.99540730801138,
+              "duration_hours": 6.0,
+              "power": 145.1913945481966,
+              "depth": 0.0002217142777605599,
+              "snr": 16.62412952350368,
+              "n_transits_observed": 58,
+              "n_points_in_transit": 620,
+              "quality_flags": [],
+              "ambiguity_flags": [],
+              "provenance": {
+                "method": "astropy.timeseries.BoxLeastSquares",
+                "objective": "likelihood",
+                "config": {
+                  "period_min_days": 0.5,
+                  "period_max_days": 300.0,
+                  "duration_min_hours": 1.0,
+                  "duration_max_hours": 11.0,
+                  "n_durations": 15,
+                  "min_n_transits": 2,
+                  "frequency_factor": 5.0,
+                  "max_periods": 200000,
+                  "top_n_peaks": 5,
+                  "peak_min_separation_factor": 0.75,
+                  "power_threshold": null,
+                  "snr_threshold": null,
+                  "objective": "likelihood",
+                  "min_observations": 100,
+                  "min_baseline_fraction": 2.0
+                },
+                "source_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+                "candidate_signature_sha256": "14ec49f5e7c6c1ada01bc8927d04f1ee5aa4b5a860b29d288d1cf598d2224d65",
+                "discovery_mode": "unified_d008",
+                "source_fits_sha256s": [
+                  "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                  "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                  "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                  "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+                ],
+                "snr_field": "astropy_depth_snr"
+              }
+            },
+            "extraction": {
+              "status": "ok",
+              "exclusion_reason": null,
+              "metadata": {
+                "sample_id": "ds-kep012058931-78cb415f0bb45da3",
+                "candidate_id": "kep012058931-bls-0004-14ec49f5e7c6",
+                "kepid": 12058931,
+                "bls_period_days": 5.170813756466989,
+                "bls_epoch_bkjd": 133.99540730801138,
+                "bls_duration_hours": 6.0,
+                "n_transits_observed": 58,
+                "n_points_in_transit_bls": 620,
+                "n_window_observations": 3829,
+                "n_in_transit_observations": 620,
+                "n_occupied_bins": 256,
+                "n_in_transit_bins_occupied": 42,
+                "empty_bin_fraction": 0.0,
+                "half_width_phase": 0.14504486823993543,
+                "duration_phase_half": 0.024174144706655902,
+                "n_bins": 256,
+                "representation": "flux_only",
+                "empty_bin_fill_strategy": "nan_in_raw_flux_zero_in_tensor_with_coverage_mask",
+                "source_fits_path": "000_kplr012058931-2009166043257_llc.fits",
+                "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+                "source_fits_sha256s": [
+                  "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                  "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                  "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                  "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+                ],
+                "preprocessing_quarter_header": null,
+                "discovery_mode": "unified_d008",
+                "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+                "workflow_stage": "phase11_orchestration"
+              }
+            },
+            "adapter": {
+              "status": "ok",
+              "error_code": null,
+              "reason": null,
+              "diagnostics": {
+                "global": {
+                  "view_name": "global_view",
+                  "num_bins": 2001,
+                  "bin_width": 0.002584114820823083,
+                  "t_min": -2.5854068782334947,
+                  "t_max": 2.5854068782334947,
+                  "n_input_points": 12853,
+                  "n_empty_bins": 0,
+                  "n_nonempty_bins": 2001,
+                  "empty_bin_fraction": 0.0,
+                  "nonempty_bin_fraction": 1.0,
+                  "min_bin_count": 2,
+                  "max_bin_count": 11,
+                  "median_input_values": 0.0,
+                  "median_view_before_center": 0.0,
+                  "min_view_after_center": -0.0009831682190957203,
+                  "normalization_denominator": 0.0009831682190957203
+                },
+                "local": {
+                  "view_name": "local_view",
+                  "num_bins": 201,
+                  "bin_width": 0.04,
+                  "t_min": -1.0,
+                  "t_max": 1.0,
+                  "n_input_points": 12853,
+                  "n_empty_bins": 0,
+                  "n_nonempty_bins": 201,
+                  "empty_bin_fraction": 0.0,
+                  "nonempty_bin_fraction": 1.0,
+                  "min_bin_count": 95,
+                  "max_bin_count": 110,
+                  "median_input_values": 0.0,
+                  "median_view_before_center": -2.7200188888465426e-06,
+                  "min_view_after_center": -0.00024234213543788963,
+                  "normalization_denominator": 0.00024234213543788963
+                }
+              },
+              "config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815"
+            },
+            "inference": {
+              "status": "ok",
+              "score": 0.862558126449585,
+              "score_name": "raw_sigmoid_output",
+              "model_name": "experimental_astronet_tf2_phase5_external_checkpoint",
+              "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa",
+              "error_code": null,
+              "reason": null,
+              "diagnostics": {},
+              "experimental": true,
+              "scientifically_validated": false,
+              "validation_note": "Experimental raw model output only; not a scientifically validated planet probability and not calibrated for ASTROTRANSIT domain decisions."
+            },
+            "provenance": {
+              "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+              "kepid": 12058931,
+              "candidate_id": "kep012058931-bls-0004-14ec49f5e7c6",
+              "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+              "source_fits_sha256s": [
+                "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+              ],
+              "preprocessing_config_hash": null,
+              "search_config": {
+                "period_min_days": 0.5,
+                "period_max_days": 300.0,
+                "duration_min_hours": 1.0,
+                "duration_max_hours": 11.0,
+                "n_durations": 15,
+                "min_n_transits": 2,
+                "frequency_factor": 5.0,
+                "max_periods": 200000,
+                "top_n_peaks": 5,
+                "peak_min_separation_factor": 0.75,
+                "power_threshold": null,
+                "snr_threshold": null,
+                "objective": "likelihood",
+                "min_observations": 100,
+                "min_baseline_fraction": 2.0
+              },
+              "adapter_config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815",
+              "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa"
+            }
+          },
+          {
+            "candidate_id": "kep012058931-bls-0005-e474e4945e21",
+            "kepid": 12058931,
+            "discovery": {
+              "candidate_id": "kep012058931-bls-0005-e474e4945e21",
+              "target_id": 12058931,
+              "period_days": 144.81668485540098,
+              "epoch_bkjd": 273.59749064134473,
+              "duration_hours": 5.3,
+              "power": 94.57120902544274,
+              "depth": 0.0009521079613368791,
+              "snr": 13.741173206291569,
+              "n_transits_observed": 2,
+              "n_points_in_transit": 21,
+              "quality_flags": [],
+              "ambiguity_flags": [],
+              "provenance": {
+                "method": "astropy.timeseries.BoxLeastSquares",
+                "objective": "likelihood",
+                "config": {
+                  "period_min_days": 0.5,
+                  "period_max_days": 300.0,
+                  "duration_min_hours": 1.0,
+                  "duration_max_hours": 11.0,
+                  "n_durations": 15,
+                  "min_n_transits": 2,
+                  "frequency_factor": 5.0,
+                  "max_periods": 200000,
+                  "top_n_peaks": 5,
+                  "peak_min_separation_factor": 0.75,
+                  "power_threshold": null,
+                  "snr_threshold": null,
+                  "objective": "likelihood",
+                  "min_observations": 100,
+                  "min_baseline_fraction": 2.0
+                },
+                "source_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+                "candidate_signature_sha256": "e474e4945e213b58b308698f541bcb100a966c28957b60ec02cdcb05398f9c4e",
+                "discovery_mode": "unified_d008",
+                "source_fits_sha256s": [
+                  "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                  "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                  "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                  "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+                ],
+                "snr_field": "astropy_depth_snr"
+              }
+            },
+            "extraction": {
+              "status": "ok",
+              "exclusion_reason": null,
+              "metadata": {
+                "sample_id": "ds-kep012058931-6578dbb66df12131",
+                "candidate_id": "kep012058931-bls-0005-e474e4945e21",
+                "kepid": 12058931,
+                "bls_period_days": 144.81668485540098,
+                "bls_epoch_bkjd": 273.59749064134473,
+                "bls_duration_hours": 5.3,
+                "n_transits_observed": 2,
+                "n_points_in_transit_bls": 21,
+                "n_window_observations": 1487,
+                "n_in_transit_observations": 21,
+                "n_occupied_bins": 256,
+                "n_in_transit_bins_occupied": 4,
+                "empty_bin_fraction": 0.0,
+                "half_width_phase": 0.05,
+                "duration_phase_half": 0.0007624581848211577,
+                "n_bins": 256,
+                "representation": "flux_only",
+                "empty_bin_fill_strategy": "nan_in_raw_flux_zero_in_tensor_with_coverage_mask",
+                "source_fits_path": "000_kplr012058931-2009166043257_llc.fits",
+                "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+                "source_fits_sha256s": [
+                  "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                  "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                  "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                  "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+                ],
+                "preprocessing_quarter_header": null,
+                "discovery_mode": "unified_d008",
+                "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+                "workflow_stage": "phase11_orchestration"
+              }
+            },
+            "adapter": {
+              "status": "ok",
+              "error_code": null,
+              "reason": null,
+              "diagnostics": {
+                "global": {
+                  "view_name": "global_view",
+                  "num_bins": 2001,
+                  "bin_width": 0.07237215634952572,
+                  "t_min": -72.40834242770049,
+                  "t_max": 72.40834242770049,
+                  "n_input_points": 12853,
+                  "n_empty_bins": 14,
+                  "n_nonempty_bins": 1987,
+                  "empty_bin_fraction": 0.0069965017491254375,
+                  "nonempty_bin_fraction": 0.9930034982508745,
+                  "min_bin_count": 0,
+                  "max_bin_count": 12,
+                  "median_input_values": 0.0,
+                  "median_view_before_center": 0.0,
+                  "min_view_after_center": -0.0011662019959026715,
+                  "normalization_denominator": 0.0011662019959026715
+                },
+                "local": {
+                  "view_name": "local_view",
+                  "num_bins": 201,
+                  "bin_width": 0.035333333333333335,
+                  "t_min": -0.8833333333333333,
+                  "t_max": 0.8833333333333333,
+                  "n_input_points": 12853,
+                  "n_empty_bins": 0,
+                  "n_nonempty_bins": 201,
+                  "empty_bin_fraction": 0.0,
+                  "nonempty_bin_fraction": 1.0,
+                  "min_bin_count": 1,
+                  "max_bin_count": 4,
+                  "median_input_values": 0.0,
+                  "median_view_before_center": 7.496485581098833e-06,
+                  "min_view_after_center": -0.0015100772291662123,
+                  "normalization_denominator": 0.0015100772291662123
+                }
+              },
+              "config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815"
+            },
+            "inference": {
+              "status": "ok",
+              "score": 0.026822859421372414,
+              "score_name": "raw_sigmoid_output",
+              "model_name": "experimental_astronet_tf2_phase5_external_checkpoint",
+              "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa",
+              "error_code": null,
+              "reason": null,
+              "diagnostics": {},
+              "experimental": true,
+              "scientifically_validated": false,
+              "validation_note": "Experimental raw model output only; not a scientifically validated planet probability and not calibrated for ASTROTRANSIT domain decisions."
+            },
+            "provenance": {
+              "analysis_id": "b41f51a3-77e9-462f-aaa3-1866886e9ef6",
+              "kepid": 12058931,
+              "candidate_id": "kep012058931-bls-0005-e474e4945e21",
+              "source_fits_sha256": "f73ddc4b096e4dd8bb462947e7ff64cb11997e82ce25d1b8db34789e95f62685",
+              "source_fits_sha256s": [
+                "17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c",
+                "801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95",
+                "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+                "aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02"
+              ],
+              "preprocessing_config_hash": null,
+              "search_config": {
+                "period_min_days": 0.5,
+                "period_max_days": 300.0,
+                "duration_min_hours": 1.0,
+                "duration_max_hours": 11.0,
+                "n_durations": 15,
+                "min_n_transits": 2,
+                "frequency_factor": 5.0,
+                "max_periods": 200000,
+                "top_n_peaks": 5,
+                "peak_min_separation_factor": 0.75,
+                "power_threshold": null,
+                "snr_threshold": null,
+                "objective": "likelihood",
+                "min_observations": 100,
+                "min_baseline_fraction": 2.0
+              },
+              "adapter_config_hash": "b7e9f61dd42e2bdea6bd4260d39c5ce1816ca3cefcd775cd0d69298f0bcff815",
+              "checkpoint_sha256": "088949d52e4a0ba093c524ca79ce8f25d406a78b50cc34f5fe96a6cbd76764fa"
+            }
+          }
+        ],
+        "errors": []
+      }
+    ]
+  }
+}

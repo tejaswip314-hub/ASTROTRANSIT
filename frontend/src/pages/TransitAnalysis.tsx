@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Candidate, AnalysisResult, ApiErrorPayload, BackendReadiness, TargetAnalysisResponse, TargetAvailabilityResponse, TargetSearchResponse } from '../types';
+import { Candidate, AnalysisResult, ApiErrorPayload, BackendReadiness, TargetAnalysisJobResponse, TargetAnalysisResponse, TargetAvailabilityResponse, TargetSearchResponse } from '../types';
 import { KEPLER_CANDIDATES, generateTransitLightCurve, computeBLSSpectrum } from '../data/astroData';
 import { LightCurvePlot } from '../components/charts/LightCurvePlot';
 import { PhaseFoldedPlot } from '../components/charts/PhaseFoldedPlot';
@@ -58,6 +58,38 @@ function AnalysisResultView({ result }: { result: AnalysisResult }) {
                 {result.errors && result.errors.length > 0 && (
                   <div className="mt-3 text-[11px] text-amber-300">
                     Partial failures recorded: {result.errors.length} (see per-candidate statuses below).
+                  </div>
+                )}
+                {/* Phase 16 (D15-3): surface every backend discovery warning verbatim,
+                    including period_grid_truncated. */}
+                {result.discovery_warnings && result.discovery_warnings.length > 0 && (
+                  <div className="mt-3 p-3 rounded-lg border border-amber-800/60 bg-amber-950/20" data-testid="discovery-warnings">
+                    <div className="text-[11px] font-semibold text-amber-200 mb-1">Discovery warnings ({result.discovery_warnings.length})</div>
+                    {result.discovery_warnings.map((w, i) => (
+                      <div key={i} className="text-[11px] text-amber-100/90 font-mono break-words">{w}</div>
+                    ))}
+                    <div className="text-[10px] text-amber-100/60 mt-1">
+                      A period_grid_truncated warning means the requested BLS period grid was capped by the approved configuration; periods beyond the cap were not searched in this run. The approved search configuration was not changed.
+                    </div>
+                  </div>
+                )}
+                {/* Phase 16 (D15-2): unified coverage + per-file outcomes now exposed by the API. */}
+                {result.provenance.discovery_mode && (
+                  <div className="mt-3 text-[11px] text-slate-300" data-testid="unified-coverage">
+                    Discovery mode: {result.provenance.discovery_mode}
+                    {result.provenance.unified_coverage && (
+                      <span> · quarters represented: {JSON.stringify(result.provenance.unified_coverage.quarters_represented ?? [])} · combined observations: {String(result.provenance.unified_coverage.n_combined_observations ?? 'n/a')}</span>
+                    )}
+                  </div>
+                )}
+                {result.provenance.unified_file_outcomes && result.provenance.unified_file_outcomes.length > 0 && (
+                  <div className="mt-2 text-[11px] text-slate-400" data-testid="unified-file-outcomes">
+                    <div className="font-semibold text-slate-300 mb-1">Per-file outcomes ({result.provenance.unified_file_outcomes.length})</div>
+                    {result.provenance.unified_file_outcomes.map((o, i) => (
+                      <div key={i} className="font-mono break-words">
+                        {o.filename ? `${String(o.filename)}` : '(file)'} — status: {String(o.status ?? 'n/a')}{o.stage ? ` · stage: ${String(o.stage)}` : ''}{o.error ? ` · error: ${String(o.error)}` : ''}
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
@@ -144,6 +176,10 @@ export const TransitAnalysis: React.FC<Props> = ({ selectedCandidate, onSelectCa
   const [targetRunLoading, setTargetRunLoading] = useState(false);
   const [targetAnalysis, setTargetAnalysis] = useState<TargetAnalysisResponse | null>(null);
   const [targetError, setTargetError] = useState<ApiErrorPayload | null>(null);
+  // Phase 16: quarter selection (defaults to all available quarters) and
+  // backend-derived async job status (D15-1).
+  const [selectedQuarters, setSelectedQuarters] = useState<number[]>([]);
+  const [targetJob, setTargetJob] = useState<TargetAnalysisJobResponse | null>(null);
 
   React.useEffect(() => {
     if (selectedCandidate) {
@@ -267,6 +303,8 @@ export const TransitAnalysis: React.FC<Props> = ({ selectedCandidate, onSelectCa
     try {
       const avail = await apiClient.getTargetAvailability(kepid);
       setTargetAvailability(avail);
+      // Default: all available quarters selected; operator may deselect.
+      setSelectedQuarters([...avail.quarters_available]);
     } catch (err) {
       if (isApiErrorPayload(err)) setTargetError(err);
       else setTargetError({ detail: err instanceof Error ? err.message : 'Availability check failed.', error_type: 'request_failed' });
@@ -279,17 +317,41 @@ export const TransitAnalysis: React.FC<Props> = ({ selectedCandidate, onSelectCa
       setTargetError({ detail: 'Search for a target first.', error_type: 'invalid_kepid' });
       return;
     }
+    if (selectedQuarters.length === 0) {
+      setTargetError({ detail: 'Select at least one available quarter before running discovery.', error_type: 'invalid_quarters' });
+      return;
+    }
     setTargetRunLoading(true);
     setTargetError(null);
+    setTargetAnalysis(null);
+    setTargetJob(null);
     try {
-      const result = await apiClient.analyzeTarget(kepid);
-      setTargetAnalysis(result);
+      // Phase 16 (D15-1): async job + polling. The browser request is never
+      // held open for the whole analysis; status/stage come only from the
+      // backend. If the user navigates away, the server-side job continues
+      // and remains retrievable by job_id while the backend process lives.
+      const job = await apiClient.startTargetAnalysisJob(kepid, [...selectedQuarters].sort((a, b) => a - b));
+      setTargetJob(job);
+      const finalJob = await apiClient.pollTargetAnalysisJob(job.job_id, (j) => setTargetJob(j));
+      if (finalJob.result) {
+        setTargetAnalysis(finalJob.result);
+      }
+      if (finalJob.status === 'failed') {
+        setTargetError({
+          detail: finalJob.error || 'Target analysis job failed.',
+          error_type: 'job_failed',
+        });
+      }
     } catch (err) {
       if (isApiErrorPayload(err)) setTargetError(err);
       else setTargetError({ detail: err instanceof Error ? err.message : 'Target analysis failed.', error_type: 'request_failed' });
     } finally {
       setTargetRunLoading(false);
     }
+  };
+
+  const toggleQuarter = (q: number) => {
+    setSelectedQuarters((prev) => (prev.includes(q) ? prev.filter((x) => x !== q) : [...prev, q].sort((a, b) => a - b)));
   };
 
   return (
@@ -402,6 +464,25 @@ export const TransitAnalysis: React.FC<Props> = ({ selectedCandidate, onSelectCa
             {targetAvailability.identity_issues.length > 0 && (
               <div className="text-rose-300 mt-1">Identity issues: {targetAvailability.identity_issues.length}</div>
             )}
+            {targetAvailability.quarters_available.length > 0 && (
+              <div className="mt-3" data-testid="quarter-selection">
+                <div className="font-semibold text-slate-200 mb-1">Quarters to include (all available selected by default)</div>
+                <div className="flex flex-wrap gap-2">
+                  {targetAvailability.quarters_available.map((q) => (
+                    <label key={q} className="flex items-center gap-1.5 px-2 py-1 rounded-lg border border-slate-700 bg-space-900 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        data-quarter={q}
+                        checked={selectedQuarters.includes(q)}
+                        onChange={() => toggleQuarter(q)}
+                      />
+                      <span>Q{q}</span>
+                    </label>
+                  ))}
+                </div>
+                <div className="text-slate-400 mt-1">Selected: {selectedQuarters.length > 0 ? selectedQuarters.join(', ') : 'none'}</div>
+              </div>
+            )}
           </div>
         )}
 
@@ -415,6 +496,25 @@ export const TransitAnalysis: React.FC<Props> = ({ selectedCandidate, onSelectCa
             {targetRunLoading ? 'Retrieving & analyzing...' : 'Run Discovery'}
           </button>
         </div>
+
+        {targetJob && (
+          <div
+            className="mt-3 p-3 rounded-xl border border-cyan-800/60 bg-cyan-950/20 text-xs text-cyan-100"
+            data-testid="target-job-status"
+            data-job-status={targetJob.status}
+            data-stage={targetJob.stage}
+          >
+            <div className="font-semibold">
+              Job {targetJob.job_id} — status: {targetJob.status} — stage: {targetJob.stage}
+            </div>
+            {Object.keys(targetJob.detail || {}).length > 0 && (
+              <div className="mt-1 font-mono break-words">{JSON.stringify(targetJob.detail)}</div>
+            )}
+            <div className="mt-1 text-cyan-100/70">
+              Status updates come from the backend at substantiated checkpoints (retrieval, preprocessing, BLS search, per-candidate extraction/inference). No progress percentage is shown. Navigating away does not cancel server-side work.
+            </div>
+          </div>
+        )}
 
         {targetError && (
           <div className="mt-4 p-4 rounded-xl bg-rose-950/20 border border-rose-800/50 text-rose-200 text-xs">

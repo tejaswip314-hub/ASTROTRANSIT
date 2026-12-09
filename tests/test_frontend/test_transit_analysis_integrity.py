@@ -97,6 +97,37 @@ def test_upload_ui_is_enabled_with_experimental_labeling_and_no_fabricated_predi
     assert "Prediction Response" not in text
 
 
+def test_phase16_async_job_ui_and_long_running_timeouts():
+    # Phase 16 (D15-1/D15-2/D15-3): long-running discovery uses the async job
+    # API with backend-derived stages only; warnings/coverage/outcomes are
+    # rendered; no progress percentage is ever synthesized by the UI.
+    page = read("frontend/src/pages/TransitAnalysis.tsx")
+    client = read("frontend/src/api/client.ts")
+    # async job start + polling instead of one fragile long browser request
+    assert "apiClient.startTargetAnalysisJob" in page
+    assert "apiClient.pollTargetAnalysisJob" in page
+    assert "data-testid=\"target-job-status\"" in page or 'data-testid="target-job-status"' in page
+    assert "No progress percentage is shown" in page
+    # quarter selection checkboxes, defaulting to all available quarters
+    assert "data-quarter={q}" in page
+    assert "setSelectedQuarters([...avail.quarters_available])" in page
+    # D15-3: discovery warnings rendered (incl. grid-truncation explanation)
+    assert 'data-testid="discovery-warnings"' in page
+    assert "period_grid_truncated" in page
+    assert "was not changed" in page
+    # D15-2: unified coverage + per-file outcomes rendered from provenance
+    assert 'data-testid="unified-coverage"' in page
+    assert 'data-testid="unified-file-outcomes"' in page
+    # no simulated progress
+    lowered = page.lower()
+    assert "progress%" not in lowered
+    assert "simulated progress" not in lowered
+    # client: job endpoints + generous MAST timeouts (cold search ~67 s measured)
+    assert "/analysis/targets/${kepid}/jobs" in client
+    assert "/analysis/targets/jobs/${encodeURIComponent(jobId)}" in client
+    assert "AbortSignal.timeout(180000)" in client
+
+
 def test_parameter_provenance_panel_is_present_and_honest():
     text = read("frontend/src/pages/TransitAnalysis.tsx")
     assert "Parameter Provenance (selected target)" in text

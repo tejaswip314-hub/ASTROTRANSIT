@@ -15,6 +15,7 @@ import json
 import logging
 import threading
 import uuid
+from collections.abc import Callable
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -375,6 +376,19 @@ def _source_shas(pre: Any) -> list[str]:
     return [str(sha)] if sha else []
 
 
+StageCallback = Callable[[str, dict[str, Any]], None]
+
+
+def _notify_stage(callback: StageCallback | None, stage: str, detail: dict[str, Any]) -> None:
+    """Invoke an optional stage callback; failures never affect science."""
+    if callback is None:
+        return
+    try:
+        callback(stage, detail)
+    except Exception:  # noqa: BLE001 - observer must not break the pipeline
+        logger.debug("stage callback failed for stage=%s", stage, exc_info=True)
+
+
 def _process_candidates(
     *,
     bls_result: Any,
@@ -384,6 +398,7 @@ def _process_candidates(
     search_config: Any,
     adapter_config: Any,
     extraction_config: Any,
+    stage_callback: StageCallback | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Extraction -> adapter -> inference for every BLS candidate.
 
@@ -399,7 +414,16 @@ def _process_candidates(
     source_sha = getattr(pre, "source_sha256", None)
     model_service, model_error = _load_model_or_none(errors)
 
-    for candidate in bls_result.candidates:
+    for cand_index, candidate in enumerate(bls_result.candidates):
+        _notify_stage(
+            stage_callback,
+            "extracting",
+            {
+                "candidate_id": candidate.candidate_id,
+                "candidate_index": cand_index + 1,
+                "candidate_count": len(bls_result.candidates),
+            },
+        )
         cand_response = _candidate_to_response(candidate)
         cand_provenance: dict[str, Any] = {
             "analysis_id": analysis_id,
@@ -500,6 +524,15 @@ def _process_candidates(
                 diagnostics=model_error or {},
             )
         else:
+            _notify_stage(
+                stage_callback,
+                "inferring",
+                {
+                    "candidate_id": candidate.candidate_id,
+                    "candidate_index": cand_index + 1,
+                    "candidate_count": len(bls_result.candidates),
+                },
+            )
             try:
                 pred = model_service.predict_adapter_result(adapter_result)
                 inference_out = _inference_status(pred)
@@ -746,7 +779,10 @@ def _record_unified_failure(
 
 
 def run_multi_fits_analysis(
-    *, files: list[dict[str, Any]], kepid: int
+    *,
+    files: list[dict[str, Any]],
+    kepid: int,
+    stage_callback: StageCallback | None = None,
 ) -> dict[str, Any]:
     """Unified D-008 multi-file analysis (Phase 14).
 
@@ -871,6 +907,16 @@ def run_multi_fits_analysis(
                 continue
 
             # 2) Independent per-file preprocessing (existing approved pipeline).
+            _notify_stage(
+                stage_callback,
+                "preprocessing",
+                {
+                    "filename": upload["filename"],
+                    "quarter": upload.get("quarter"),
+                    "file_index": idx + 1,
+                    "file_count": len(unique_uploads),
+                },
+            )
             try:
                 pre = preprocess_lightcurve_file(
                     tmp_path, config=preprocessing_config, expected_kepid=int(kepid)
@@ -982,6 +1028,11 @@ def run_multi_fits_analysis(
             )
 
         # 4) ONE unified BLS search on combined observations (existing algorithm).
+        _notify_stage(
+            stage_callback,
+            "searching",
+            {"n_combined_observations": n_combined, "quarters_represented": quarters_represented},
+        )
         try:
             bls_result = search_bls_from_preprocessing(combined, config=search_config)
         except Exception as exc:
@@ -1003,6 +1054,7 @@ def run_multi_fits_analysis(
         search_config=search_config,
         adapter_config=adapter_config,
         extraction_config=extraction_config,
+        stage_callback=stage_callback,
     )
     errors.extend(cand_errors)
 

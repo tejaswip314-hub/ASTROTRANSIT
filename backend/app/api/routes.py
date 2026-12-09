@@ -18,6 +18,7 @@ from ..schemas import (
     HealthResponse,
     MetricsResponse,
     ReadinessResponse,
+    TargetAnalysisJobResponse,
     TargetAnalysisResponse,
     TargetAvailabilityResponse,
     TargetSearchResponse,
@@ -36,9 +37,11 @@ from ..services.target_retrieval import (
     TargetInputError,
     TargetLimitError,
     TargetRetrievalDisabled,
+    get_target_analysis_job,
     get_target_availability,
     run_target_analysis,
     search_targets,
+    start_target_analysis_job,
 )
 
 logger = logging.getLogger(__name__)
@@ -220,24 +223,35 @@ def target_availability(kepid: int) -> Any:
         return _error(500, "Target availability failed", "internal_error", {"message": str(exc)})
 
 
+def _parse_quarters_param(quarters: str | None) -> tuple[list[int] | None, JSONResponse | None]:
+    """Parse the optional comma-separated quarters query parameter."""
+    if quarters is None or quarters.strip() == "":
+        return None, None
+    try:
+        return [int(q.strip()) for q in quarters.split(",") if q.strip() != ""], None
+    except ValueError:
+        return None, _error(
+            400,
+            "quarters must be comma-separated integers",
+            "invalid_quarters",
+            {"quarters": quarters},
+        )
+
+
 @router.post("/analysis/targets/{kepid}", response_model=TargetAnalysisResponse)
 def analyze_target(
     kepid: int,
     quarters: str | None = Query(default=None, description="Optional comma-separated quarter list"),
 ) -> Any:
-    """Run automatic target analysis: MAST retrieval (public, user-initiated)
-    followed by the existing FITS analysis pipeline for each retrieved file."""
-    quarter_list: list[int] | None = None
-    if quarters is not None and quarters.strip() != "":
-        try:
-            quarter_list = [int(q.strip()) for q in quarters.split(",") if q.strip() != ""]
-        except ValueError:
-            return _error(
-                400,
-                "quarters must be comma-separated integers",
-                "invalid_quarters",
-                {"quarters": quarters},
-            )
+    """Run automatic target analysis synchronously (backward-compatible route).
+
+    MAST retrieval (public, user-initiated) followed by the existing unified
+    FITS analysis pipeline. For long-running browser use, prefer the async
+    job routes below (Phase 16).
+    """
+    quarter_list, parse_error = _parse_quarters_param(quarters)
+    if parse_error is not None:
+        return parse_error
     try:
         result = run_target_analysis(kepid=kepid, quarters=quarter_list)
         return TargetAnalysisResponse(**result)
@@ -252,3 +266,47 @@ def analyze_target(
     except Exception as exc:
         logger.exception("Target analysis failed")
         return _error(500, "Target analysis failed", "internal_error", {"message": str(exc)})
+
+
+@router.post(
+    "/analysis/targets/{kepid}/jobs",
+    response_model=TargetAnalysisJobResponse,
+    status_code=202,
+)
+def start_target_analysis_job_route(
+    kepid: int,
+    quarters: str | None = Query(default=None, description="Optional comma-separated quarter list"),
+) -> Any:
+    """Start an asynchronous target-analysis job (Phase 16).
+
+    Returns 202 with the queued job; poll GET .../jobs/{job_id} for
+    substantiated stage updates and the final result. Abandoning polling
+    does not cancel server-side work.
+    """
+    quarter_list, parse_error = _parse_quarters_param(quarters)
+    if parse_error is not None:
+        return parse_error
+    try:
+        job = start_target_analysis_job(kepid=kepid, quarters=quarter_list)
+        return JSONResponse(status_code=202, content=TargetAnalysisJobResponse(**job).model_dump())
+    except TargetInputError as exc:
+        return _error(400, str(exc), exc.error_type, exc.context)
+    except TargetRetrievalDisabled as exc:
+        return _error(403, str(exc), "target_retrieval_disabled", {})
+    except Exception as exc:
+        logger.exception("Target analysis job start failed")
+        return _error(
+            500,
+            "Target analysis job start failed",
+            "internal_error",
+            {"message": str(exc)},
+        )
+
+
+@router.get("/analysis/targets/jobs/{job_id}", response_model=TargetAnalysisJobResponse)
+def get_target_analysis_job_route(job_id: str) -> Any:
+    """Return current status/stage/detail/result for an async target job."""
+    job = get_target_analysis_job(job_id)
+    if job is None:
+        return _error(404, "Target analysis job not found", "not_found", {"job_id": job_id})
+    return TargetAnalysisJobResponse(**job)

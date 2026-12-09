@@ -200,6 +200,11 @@ export interface AnalysisProvenance {
   checkpoint_sha256?: string | null;
   source_fits_sha256s?: string[];
   notes?: string[];
+  // Phase 16 (D15-2): unified D-008 provenance now exposed by the API.
+  discovery_mode?: string | null;
+  unified_coverage?: Record<string, unknown> | null;
+  preprocessing_summary?: Record<string, unknown> | null;
+  unified_file_outcomes?: Array<Record<string, unknown>> | null;
 }
 
 export interface AnalysisResult {
@@ -298,4 +303,23 @@ export interface TargetAnalysisResponse {
   files: TargetFileRecord[];
   analysis: AnalysisResult | null;
   analyses: AnalysisResult[];
+}
+
+// Phase 16: asynchronous target-analysis job (backend-derived stages only;
+// no simulated progress percentages).
+export type TargetAnalysisJobStatus =
+  | 'queued'
+  | 'running'
+  | 'completed'
+  | 'partially_completed'
+  | 'failed';
+
+export interface TargetAnalysisJobResponse {
+  job_id: string;
+  kepid: number;
+  status: TargetAnalysisJobStatus;
+  stage: string;
+  detail: Record<string, unknown>;
+  error?: string | null;
+  result: TargetAnalysisResponse | null;
 }

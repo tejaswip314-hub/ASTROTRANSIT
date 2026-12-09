@@ -1,0 +1,215 @@
+[
+  {
+    "t": "2026-12-09T09:50:00.339Z",
+    "step": "edge_spawned",
+    "pid": 129768
+  },
+  {
+    "t": "2026-12-09T09:50:01.668Z",
+    "step": "navigated",
+    "url": "http://localhost:3000/"
+  },
+  {
+    "t": "2026-12-09T09:50:02.721Z",
+    "step": "wait_for_ok",
+    "label": "nav loaded",
+    "elapsed_ms": 1021
+  },
+  {
+    "t": "2026-12-09T09:50:05.851Z",
+    "step": "click_transit_tab",
+    "clicked": true
+  },
+  {
+    "t": "2026-12-09T09:50:06.005Z",
+    "step": "wait_for_ok",
+    "label": "transit page",
+    "elapsed_ms": 134
+  },
+  {
+    "t": "2026-12-09T09:50:06.339Z",
+    "step": "screenshot",
+    "file": "browser_01_transit_page.png"
+  },
+  {
+    "t": "2026-12-09T09:50:06.384Z",
+    "step": "typed_kepid",
+    "value": "12058931"
+  },
+  {
+    "t": "2026-12-09T09:50:06.913Z",
+    "step": "click_search",
+    "clicked": true
+  },
+  {
+    "t": "2026-12-09T09:51:13.777Z",
+    "step": "wait_for_ok",
+    "label": "search results",
+    "elapsed_ms": 66862
+  },
+  {
+    "t": "2026-12-09T09:51:13.789Z",
+    "step": "search_outcome",
+    "ok": true,
+    "elapsed_ms": 67447,
+    "snippet": "Search results for \"12058931\"\nKEPID 12058931 — verified_target: true — notes: 17 quarters available\nCheck Availability\nRun Discovery\nReal FITS Analysis (Backend API)\nLIVE BACKEND WORKFLOW\n\nUpload a Kepler light-curve FITS and provide the expected KEPID. The backend runs preprocessing → BLS discovery → extraction → AstroNet adapter → CNN inference (when available). Results are shown only after the "
+  },
+  {
+    "t": "2026-12-09T09:51:14.096Z",
+    "step": "screenshot",
+    "file": "browser_02_after_search.png"
+  },
+  {
+    "t": "2026-12-09T09:51:14.106Z",
+    "step": "click_availability",
+    "clicked": true
+  },
+  {
+    "t": "2026-12-09T09:51:19.180Z",
+    "step": "wait_for_ok",
+    "label": "availability",
+    "elapsed_ms": 5073
+  },
+  {
+    "t": "2026-12-09T09:51:19.188Z",
+    "step": "availability_outcome",
+    "ok": true,
+    "elapsed_ms": 5088,
+    "snippet": "Availability for KEPID 12058931 (query_status: ok)\nQuarters available: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17\nProducts found: 17 (identity-matching: 17)\nQuarters to include (all available selected by default)\nQ1\nQ2\nQ3\nQ4\nQ5\nQ6\nQ7\nQ8\nQ9\nQ10\nQ11\nQ12\nQ13\nQ14\nQ15\nQ16\nQ17\nSelected: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17\nRun Discovery\nReal FITS Analysis (Backend API)\nLIVE BACKEND WORKFLOW\n\nUpload a Kepler light-curve FITS and provide the expected KEPID. The backen"
+  },
+  {
+    "t": "2026-12-09T09:51:19.446Z",
+    "step": "screenshot",
+    "file": "browser_03_after_availability.png"
+  },
+  {
+    "t": "2026-12-09T09:51:20.038Z",
+    "step": "quarter_selection_q1_q4",
+    "checkbox_count": 17,
+    "actions": [
+      "deselected Q5",
+      "deselected Q6",
+      "deselected Q7",
+      "deselected Q8",
+      "deselected Q9",
+      "deselected Q10",
+      "deselected Q11",
+      "deselected Q12",
+      "deselected Q13",
+      "deselected Q14",
+      "deselected Q15",
+      "deselected Q16",
+      "deselected Q17"
+    ],
+    "selected": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ]
+  },
+  {
+    "t": "2026-12-09T09:51:20.770Z",
+    "step": "screenshot",
+    "file": "browser_04_quarters_q1_q4_selected.png"
+  },
+  {
+    "t": "2026-12-09T09:51:20.799Z",
+    "step": "click_run_discovery",
+    "clicked": true
+  },
+  {
+    "t": "2026-12-09T09:51:20.804Z",
+    "step": "stage_first_seen",
+    "stage": "(none)",
+    "job_status": null,
+    "elapsed_ms": 32,
+    "job_text": null
+  },
+  {
+    "t": "2026-12-09T09:51:21.056Z",
+    "step": "screenshot",
+    "file": "browser_stage_(none).png"
+  },
+  {
+    "t": "2026-12-09T09:51:36.068Z",
+    "step": "stage_first_seen",
+    "stage": "retrieving",
+    "job_status": "running",
+    "elapsed_ms": 15296,
+    "job_text": "Job 9970a6d4-75fa-4a29-9683-86af876ba332 — status: running — stage: retrieving\n{\"quarter\":2,\"quarter_index\":2,\"quarter_count\":4}\nStatus updates come from the backend at substantiated checkpoints (retrieval, preprocessing, BLS search, per-candidate extraction/inference). No progress percentage is sho"
+  },
+  {
+    "t": "2026-12-09T09:51:36.180Z",
+    "step": "screenshot",
+    "file": "browser_stage_retrieving.png"
+  },
+  {
+    "t": "2026-12-09T09:52:06.216Z",
+    "step": "stage_first_seen",
+    "stage": "searching",
+    "job_status": "running",
+    "elapsed_ms": 45444,
+    "job_text": "Job 9970a6d4-75fa-4a29-9683-86af876ba332 — status: running — stage: searching\n{\"n_combined_observations\":12853,\"quarters_represented\":[1,2,3,4]}\nStatus updates come from the backend at substantiated checkpoints (retrieval, preprocessing, BLS search, per-candidate extraction/inference). No progress p"
+  },
+  {
+    "t": "2026-12-09T09:52:06.492Z",
+    "step": "screenshot",
+    "file": "browser_stage_searching.png"
+  },
+  {
+    "t": "2026-12-09T10:01:21.988Z",
+    "step": "stage_first_seen",
+    "stage": "completed",
+    "job_status": "completed",
+    "elapsed_ms": 601216,
+    "job_text": "Job 9970a6d4-75fa-4a29-9683-86af876ba332 — status: completed — stage: completed\nStatus updates come from the backend at substantiated checkpoints (retrieval, preprocessing, BLS search, per-candidate extraction/inference). No progress percentage is shown. Navigating away does not cancel server-side w"
+  },
+  {
+    "t": "2026-12-09T10:01:22.210Z",
+    "step": "screenshot",
+    "file": "browser_stage_completed.png"
+  },
+  {
+    "t": "2026-12-09T10:01:22.212Z",
+    "step": "job_terminal",
+    "job_status": "completed",
+    "stage": "completed",
+    "job_text": "Job 9970a6d4-75fa-4a29-9683-86af876ba332 — status: completed — stage: completed\nStatus updates come from the backend at substantiated checkpoints (retrieval, preprocessing, BLS search, per-candidate extraction/inference). No progress percentage is shown. Navigating away does not cancel server-side w",
+    "unified": true,
+    "error": false,
+    "elapsed_ms": 601440
+  },
+  {
+    "t": "2026-12-09T10:01:27.231Z",
+    "step": "final_outcome",
+    "terminal_status": "completed",
+    "run_elapsed_ms": 606456,
+    "stages_seen": [
+      "(none)",
+      "retrieving",
+      "searching",
+      "completed"
+    ],
+    "unified_snippet": "Automatic unified target analysis: KEPID 12058931\nstatus: completed (retrieval: ok)\nProducts discovered: 17 · selected: 4 · downloaded: 4 · rejected (identity): 0 · failed: 0\nselected quarters: 1, 2, 3, 4\nquarters included in unified analysis: 1, 2, 3, 4 (coverage: complete)\nunified BLS status: ok · combined observations: 12853\ndownloaded kplr012058931-2009166043257_llc.fits sha256=17ed33cccb095116adbf7cfb8d78785af0bb96e464463fe3097f93875dfb5f6c\ndownloaded kplr012058931-2009259160929_llc.fits sha256=801879c648a872098d817e6e06e86b16b3fd96481067201fd9a3b60db4b44f95\ndownloaded kplr012058931-2009350155506_llc.fits sha256=9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147\ndownloaded kplr012058931-2010078095331_llc.fits sha256=aa3ec0d24000edf05fe239b1846be65e40408175f3a37ad63f18b23fda666a02\nOne unified D-008 target analysis (single BLS search over combined multi-quarter observations):\nAnalysis response received\ncompleted\ndiscovery:ok\nNOT SCIENTIFICALLY VALIDATED\n\nUnified D-008 analysis completed across combined multi-quarter observations. Discovery candidates are BLS results from the combined series; CNN scores are experimental raw model outputs and are not scientifically v",
+    "candidate_ids_found": [],
+    "experimental_score_mentions": 5,
+    "has_period_grid_truncated": true,
+    "has_partial_coverage_text": false,
+    "has_local_path_leak": false
+  },
+  {
+    "t": "2026-12-09T10:01:27.494Z",
+    "step": "screenshot",
+    "file": "browser_05_results.png"
+  },
+  {
+    "t": "2026-12-09T10:01:28.790Z",
+    "step": "screenshot",
+    "file": "browser_06_warnings.png"
+  },
+  {
+    "t": "2026-12-09T10:01:28.795Z",
+    "step": "edge_killed"
+  }
+]

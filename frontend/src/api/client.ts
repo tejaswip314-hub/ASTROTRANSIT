@@ -6,6 +6,7 @@ import {
   Candidate,
   CandidateAnalysis,
   ModelMetrics,
+  TargetAnalysisJobResponse,
   TargetAnalysisResponse,
   TargetAvailabilityResponse,
   TargetSearchResponse,
@@ -13,6 +14,19 @@ import {
 import { VERIFIED_DOWNLOAD_MANIFEST, VERIFIED_FITS_PROVENANCE } from '../data/astroData';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isApiError(err: unknown): err is ApiErrorPayload {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    typeof (err as ApiErrorPayload).detail === 'string' &&
+    typeof (err as ApiErrorPayload).error_type === 'string'
+  );
+}
 
 export type CandidatesResult =
   | { status: 'ok'; candidates: Candidate[]; source: 'backend' }
@@ -226,8 +240,10 @@ export const apiClient = {
    * Search Kepler targets by KEPID/KIC identifier.
    */
   async searchTargets(query: string): Promise<TargetSearchResponse> {
+    // Cold MAST searches measured ~56 s (Phase 15). 180 s budget: the call is
+    // not retried/abandoned just because MAST is slow (D15-1).
     const res = await fetch(`${BASE_URL}/targets/search?query=${encodeURIComponent(query)}`, {
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(180000),
     });
     if (!res.ok) {
       throw await parseApiError(res);
@@ -239,8 +255,9 @@ export const apiClient = {
    * Get target availability (MAST query, no download).
    */
   async getTargetAvailability(kepid: number): Promise<TargetAvailabilityResponse> {
+    // Warm availability measured ~5 s but cold MAST can be far slower (D15-1).
     const res = await fetch(`${BASE_URL}/targets/${kepid}/availability`, {
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(180000),
     });
     if (!res.ok) {
       throw await parseApiError(res);
@@ -262,6 +279,74 @@ export const apiClient = {
       throw await parseApiError(res);
     }
     return (await res.json()) as TargetAnalysisResponse;
+  },
+
+  /**
+   * Start an asynchronous target-analysis job (Phase 16). Returns 202 with
+   * a queued job; the job runs server-side regardless of browser polling.
+   */
+  async startTargetAnalysisJob(
+    kepid: number,
+    quarters?: number[],
+  ): Promise<TargetAnalysisJobResponse> {
+    const params = new URLSearchParams();
+    if (quarters && quarters.length > 0) params.set('quarters', quarters.join(','));
+    const qs = params.toString();
+    const res = await fetch(`${BASE_URL}/analysis/targets/${kepid}/jobs${qs ? `?${qs}` : ''}`, {
+      method: 'POST',
+      signal: AbortSignal.timeout(60000),
+    });
+    if (!res.ok) {
+      throw await parseApiError(res);
+    }
+    return (await res.json()) as TargetAnalysisJobResponse;
+  },
+
+  async getTargetAnalysisJob(jobId: string): Promise<TargetAnalysisJobResponse> {
+    const res = await fetch(`${BASE_URL}/analysis/targets/jobs/${encodeURIComponent(jobId)}`, {
+      signal: AbortSignal.timeout(60000),
+    });
+    if (!res.ok) {
+      throw await parseApiError(res);
+    }
+    return (await res.json()) as TargetAnalysisJobResponse;
+  },
+
+  /**
+   * Poll a target-analysis job until a terminal status, invoking `onUpdate`
+   * with every backend-derived status snapshot. Stages/statuses come only
+   * from the backend; no progress percentages are synthesized here.
+   * Transient poll errors are tolerated (server work continues); a 404
+   * (unknown job, e.g. backend restarted) stops polling with an error.
+   */
+  async pollTargetAnalysisJob(
+    jobId: string,
+    onUpdate: (job: TargetAnalysisJobResponse) => void,
+    options?: { intervalMs?: number; signal?: AbortSignal },
+  ): Promise<TargetAnalysisJobResponse> {
+    const intervalMs = options?.intervalMs ?? 2000;
+    let consecutiveErrors = 0;
+    for (;;) {
+      if (options?.signal?.aborted) {
+        throw new Error('Target analysis job polling stopped by user; server-side job continues.');
+      }
+      let job: TargetAnalysisJobResponse;
+      try {
+        job = await this.getTargetAnalysisJob(jobId);
+        consecutiveErrors = 0;
+      } catch (err) {
+        if (isApiError(err) && err.error_type === 'not_found') throw err;
+        consecutiveErrors += 1;
+        if (consecutiveErrors > 30) throw err;
+        await sleep(intervalMs);
+        continue;
+      }
+      onUpdate(job);
+      if (job.status === 'completed' || job.status === 'partially_completed' || job.status === 'failed') {
+        return job;
+      }
+      await sleep(intervalMs);
+    }
   },
 
   /**

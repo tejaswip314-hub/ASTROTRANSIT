@@ -37,6 +37,9 @@ class Settings(BaseModel):
         "http://127.0.0.1:5173",
         "http://localhost:4173",
         "http://127.0.0.1:4173",
+        # Vite dev server port configured in frontend/vite.config.ts (Phase 16, D15-4).
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
     ]
 
 

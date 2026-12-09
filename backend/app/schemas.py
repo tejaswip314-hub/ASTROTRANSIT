@@ -263,6 +263,12 @@ class AnalysisProvenanceResponse(BaseModel):
     checkpoint_sha256: str | None = None
     source_fits_sha256s: list[str] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)
+    # Phase 16 (D15-2 fix): expose unified D-008 provenance set by the
+    # analysis service (previously stripped by this schema).
+    discovery_mode: str | None = None
+    unified_coverage: dict[str, Any] | None = None
+    preprocessing_summary: dict[str, Any] | None = None
+    unified_file_outcomes: list[dict[str, Any]] | None = None
 
 
 class AnalysisResultResponse(BaseModel):
@@ -358,3 +364,20 @@ class TargetAnalysisResponse(BaseModel):
     analysis: AnalysisResultResponse | None = None
     # Backward compatibility (Phase 13): [analysis] when completed, else [].
     analyses: list[AnalysisResultResponse] = Field(default_factory=list)
+
+
+class TargetAnalysisJobResponse(BaseModel):
+    """Asynchronous target-analysis job (Phase 16).
+
+    ``stage``/``detail`` are updated only at substantiated backend
+    checkpoints (retrieval per quarter, preprocessing per file, BLS start,
+    per-candidate extraction/inference). No progress percentage is claimed.
+    """
+
+    job_id: str
+    kepid: int
+    status: Literal["queued", "running", "completed", "partially_completed", "failed"]
+    stage: str
+    detail: dict[str, Any] = Field(default_factory=dict)
+    error: str | None = None
+    result: TargetAnalysisResponse | None = None

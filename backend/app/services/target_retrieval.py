@@ -263,12 +263,24 @@ def search_targets(query: str) -> dict[str, Any]:
     }
 
 
+def _notify(stage_callback: Any, stage: str, detail: dict[str, Any]) -> None:
+    """Invoke an optional stage callback; failures never affect retrieval."""
+    if stage_callback is None:
+        return
+    try:
+        stage_callback(stage, detail)
+    except Exception:  # noqa: BLE001 - observer must not break retrieval
+        pass
+
+
 def _retrieve_internal(
-    kepid: int, quarters: list[int] | None
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[int]]:
+    kepid: int,
+    quarters: list[int] | None,
+    stage_callback: Any = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[int], dict[str, Any]]:
     # Bounded concurrency: downloads are serialized per configured limit.
     with _RETRIEVAL_SEMAPHORE:
-        return _retrieve_internal_impl(kepid, quarters)
+        return _retrieve_internal_impl(kepid, quarters, stage_callback=stage_callback)
 
 
 def _classify_failure(message: str) -> str:
@@ -281,7 +293,9 @@ def _classify_failure(message: str) -> str:
 
 
 def _retrieve_internal_impl(
-    kepid: int, quarters: list[int] | None
+    kepid: int,
+    quarters: list[int] | None,
+    stage_callback: Any = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[int], dict[str, Any]]:
     """Retrieve and validate FITS files for a KEPID.
 
@@ -328,7 +342,16 @@ def _retrieve_internal_impl(
     failures: list[dict[str, Any]] = []
     seen_sha: set[str] = set()
 
-    for quarter in selected:
+    for q_index, quarter in enumerate(selected):
+        _notify(
+            stage_callback,
+            "retrieving",
+            {
+                "quarter": int(quarter),
+                "quarter_index": q_index + 1,
+                "quarter_count": len(selected),
+            },
+        )
         try:
             manifest = fetch_kepler_lightcurve(
                 kepid, int(quarter), authorized=True
@@ -446,7 +469,10 @@ def retrieve_target_files(
 
 
 def run_target_analysis(
-    *, kepid: int, quarters: list[int] | None = None
+    *,
+    kepid: int,
+    quarters: list[int] | None = None,
+    stage_callback: Any = None,
 ) -> dict[str, Any]:
     """Automatic target analysis (Phase 14 unified D-008).
 
@@ -461,7 +487,9 @@ def run_target_analysis(
     ``coverage_status="partial"`` with per-quarter reasons. Inference is
     never run per source file.
     """
-    files, failures, selected, avail_stats = _retrieve_internal(kepid, quarters)
+    files, failures, selected, avail_stats = _retrieve_internal(
+        kepid, quarters, stage_callback=stage_callback
+    )
 
     file_records: list[dict[str, Any]] = []
     payloads: list[dict[str, Any]] = []
@@ -503,7 +531,7 @@ def run_target_analysis(
     if payloads:
         try:
             result = _analysis_service.run_multi_fits_analysis(
-                files=payloads, kepid=int(kepid)
+                files=payloads, kepid=int(kepid), stage_callback=stage_callback
             )
         except Exception as exc:
             failures.append(
@@ -636,3 +664,121 @@ def run_target_analysis(
         "analysis": analysis,
         "analyses": [analysis] if completed else [],
     }
+
+
+# ---------------------------------------------------------------------------
+# Asynchronous target-analysis jobs (Phase 16).
+#
+# Process-local, in-memory jobs (same persistence limitation as the Phase 11
+# analysis store). A job runs the existing synchronous ``run_target_analysis``
+# on a daemon thread; stage/detail are updated only at substantiated
+# checkpoints via the stage callback. Abandoning a browser poll does not
+# cancel server-side work: the job runs to completion/failure and its result
+# remains retrievable by job_id while the process lives.
+# ---------------------------------------------------------------------------
+
+_JOBS: dict[str, dict[str, Any]] = {}
+_JOBS_LOCK = threading.Lock()
+
+
+def _job_public(job: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "job_id": job["job_id"],
+        "kepid": job["kepid"],
+        "status": job["status"],
+        "stage": job["stage"],
+        "detail": dict(job.get("detail") or {}),
+        "error": job.get("error"),
+        "result": job.get("result"),
+    }
+
+
+def _update_job(job_id: str, **changes: Any) -> None:
+    with _JOBS_LOCK:
+        job = _JOBS.get(job_id)
+        if job is not None:
+            job.update(changes)
+
+
+def _run_target_analysis_job(job_id: str, kepid: int, quarters: list[int] | None) -> None:
+    def _callback(stage: str, detail: dict[str, Any]) -> None:
+        _update_job(job_id, status="running", stage=stage, detail=dict(detail or {}))
+
+    try:
+        result = run_target_analysis(
+            kepid=int(kepid), quarters=quarters, stage_callback=_callback
+        )
+    except TargetInputError as exc:
+        _update_job(
+            job_id, status="failed", stage="failed", error=_safe_error(exc), result=None
+        )
+        return
+    except Exception as exc:  # noqa: BLE001 - job failure must be recorded, not raised
+        _update_job(
+            job_id, status="failed", stage="failed", error=_safe_error(exc), result=None
+        )
+        return
+
+    coverage = ((result.get("retrieval") or {}).get("coverage_status"))
+    if result.get("status") == "completed":
+        status = "partially_completed" if coverage == "partial" else "completed"
+        _update_job(job_id, status=status, stage="completed", detail={}, result=result)
+    else:
+        _update_job(
+            job_id,
+            status="failed",
+            stage="failed",
+            error=str(result.get("message") or "Target analysis failed"),
+            result=result,
+        )
+
+
+def start_target_analysis_job(
+    *, kepid: int, quarters: list[int] | None = None
+) -> dict[str, Any]:
+    """Create and start an asynchronous target-analysis job."""
+    _require_public_retrieval_enabled()
+    if not isinstance(kepid, int) or isinstance(kepid, bool) or kepid <= 0:
+        raise TargetInputError(
+            f"kepid must be a positive integer, got {kepid!r}", error_type="invalid_kepid"
+        )
+    if quarters is not None:
+        cleaned: list[int] = []
+        for q in quarters:
+            if not isinstance(q, int) or isinstance(q, bool) or q <= 0:
+                raise TargetInputError(
+                    f"quarters must be positive integers, got {q!r}",
+                    error_type="invalid_quarter",
+                )
+            cleaned.append(int(q))
+        quarters = sorted(set(cleaned)) or None
+
+    job_id = str(uuid.uuid4())
+    job = {
+        "job_id": job_id,
+        "kepid": int(kepid),
+        "status": "queued",
+        "stage": "queued",
+        "detail": {},
+        "error": None,
+        "result": None,
+    }
+    with _JOBS_LOCK:
+        _JOBS[job_id] = job
+    thread = threading.Thread(
+        target=_run_target_analysis_job,
+        args=(job_id, int(kepid), quarters),
+        daemon=True,
+        name=f"target-analysis-{job_id[:8]}",
+    )
+    thread.start()
+    return _job_public(job)
+
+
+def get_target_analysis_job(job_id: str) -> dict[str, Any] | None:
+    """Return the public job view, or None if unknown."""
+    with _JOBS_LOCK:
+        job = _JOBS.get(job_id)
+        if job is None:
+            return None
+        return _job_public(job)
