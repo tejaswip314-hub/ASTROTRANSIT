@@ -6,6 +6,9 @@ import {
   Candidate,
   CandidateAnalysis,
   ModelMetrics,
+  TargetAnalysisResponse,
+  TargetAvailabilityResponse,
+  TargetSearchResponse,
 } from '../types';
 import { VERIFIED_DOWNLOAD_MANIFEST, VERIFIED_FITS_PROVENANCE } from '../data/astroData';
 
@@ -217,6 +220,48 @@ export const apiClient = {
       throw await parseApiError(res);
     }
     return (await res.json()) as CandidateAnalysis;
+  },
+
+  /**
+   * Search Kepler targets by KEPID/KIC identifier.
+   */
+  async searchTargets(query: string): Promise<TargetSearchResponse> {
+    const res = await fetch(`${BASE_URL}/targets/search?query=${encodeURIComponent(query)}`, {
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) {
+      throw await parseApiError(res);
+    }
+    return (await res.json()) as TargetSearchResponse;
+  },
+
+  /**
+   * Get target availability (MAST query, no download).
+   */
+  async getTargetAvailability(kepid: number): Promise<TargetAvailabilityResponse> {
+    const res = await fetch(`${BASE_URL}/targets/${kepid}/availability`, {
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) {
+      throw await parseApiError(res);
+    }
+    return (await res.json()) as TargetAvailabilityResponse;
+  },
+
+  /**
+   * Run automatic target analysis (MAST retrieval + existing analysis pipeline).
+   */
+  async analyzeTarget(kepid: number, quarters?: number[]): Promise<TargetAnalysisResponse> {
+    const params = new URLSearchParams();
+    if (quarters && quarters.length > 0) params.set('quarters', quarters.join(','));
+    const qs = params.toString();
+    const res = await fetch(`${BASE_URL}/analysis/targets/${kepid}${qs ? `?${qs}` : ''}`, {
+      method: 'POST',
+    });
+    if (!res.ok) {
+      throw await parseApiError(res);
+    }
+    return (await res.json()) as TargetAnalysisResponse;
   },
 
   /**

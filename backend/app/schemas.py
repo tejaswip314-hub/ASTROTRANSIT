@@ -279,3 +279,82 @@ class AnalysisResultResponse(BaseModel):
     candidate_count: int = 0
     candidates: list[CandidateAnalysisResult] = Field(default_factory=list)
     errors: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class TargetProductResponse(BaseModel):
+    obs_id: str | None = None
+    product_filename: str | None = None
+    quarter: int | None = None
+    description: str | None = None
+    size_bytes: int | None = None
+    identity_status: str | None = None
+    product_kepid: int | None = None
+
+
+class TargetAvailabilityResponse(BaseModel):
+    kepid: int
+    query_status: Literal["ok", "error"]
+    products_found: int = 0
+    identity_matching_products: int = 0
+    quarters_available: list[int] = Field(default_factory=list)
+    products: list[TargetProductResponse] = Field(default_factory=list)
+    identity_issues: list[dict[str, Any]] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
+    error: str | None = None
+    error_type: str | None = None
+
+
+class TargetSearchResult(BaseModel):
+    kepid: int
+    label: str
+    verified_target: bool = False
+    notes: list[str] = Field(default_factory=list)
+
+
+class TargetSearchResponse(BaseModel):
+    query: str
+    results: list[TargetSearchResult] = Field(default_factory=list)
+    curated_examples: list[TargetSearchResult] = Field(default_factory=list)
+
+
+class TargetFileRecord(BaseModel):
+    quarter: int | None = None
+    filename: str | None = None
+    obs_id: str | None = None
+    sha256: str | None = None
+    size_bytes: int | None = None
+    status: Literal["downloaded", "already_present", "skipped_duplicate", "failed"]
+    error: str | None = None
+
+
+class TargetRetrievalResponse(BaseModel):
+    kepid: int
+    status: Literal["ok", "partial", "failed", "unavailable"]
+    selected_quarters: list[int] = Field(default_factory=list)
+    files: list[TargetFileRecord] = Field(default_factory=list)
+    failures: list[dict[str, Any]] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
+    # Phase 14 unified coverage accounting (optional for backward compatibility).
+    products_discovered: int | None = None
+    products_selected: int | None = None
+    products_downloaded: int | None = None
+    products_rejected_identity: int | None = None
+    products_failed: int | None = None
+    quarters_represented: list[int] = Field(default_factory=list)
+    quarters_not_represented: list[dict[str, Any]] = Field(default_factory=list)
+    coverage_status: Literal["complete", "partial", "unavailable", "failed"] | None = None
+    unified_bls_status: str | None = None
+    n_combined_observations: int | None = None
+
+
+class TargetAnalysisResponse(BaseModel):
+    analysis_id: str
+    kepid: int
+    status: Literal["completed", "failed"]
+    message: str
+    retrieval: TargetRetrievalResponse
+    files: list[TargetFileRecord] = Field(default_factory=list)
+    # Phase 14: the single unified target-level analysis (primary field).
+    analysis: AnalysisResultResponse | None = None
+    # Backward compatibility (Phase 13): [analysis] when completed, else [].
+    analyses: list[AnalysisResultResponse] = Field(default_factory=list)

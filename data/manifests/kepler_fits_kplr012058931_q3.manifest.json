@@ -1,0 +1,82 @@
+{
+  "manifest_version": "1.0",
+  "created_utc": "2026-12-09T09:18:32Z",
+  "source": {
+    "archive": "NASA MAST",
+    "interface": "MAST Download API",
+    "download_url": "https://mast.stsci.edu/api/v0.1/Download/file",
+    "data_uri": "mast:KEPLER/url/missions/kepler/lightcurves/0120/012058931/kplr012058931-2009350155506_llc.fits",
+    "obs_id": "kplr012058931_lc_Q011111111111111111",
+    "obs_collection": "Kepler",
+    "description": "Lightcurve Long Cadence (CLC) - Q3",
+    "product_filename": "kplr012058931-2009350155506_llc.fits"
+  },
+  "query": {
+    "service": "astroquery.mast.Observations.query_object",
+    "target": "KIC 12058931",
+    "radius_deg": 0.001,
+    "filters": {
+      "obs_collection": "Kepler",
+      "productType": "SCIENCE",
+      "productSubGroupDescription": "LLC"
+    }
+  },
+  "target": {
+    "kepid": 12058931,
+    "kic": "KIC 12058931"
+  },
+  "product": {
+    "quarter": 3,
+    "cadence": "long",
+    "product_subgroup": "LLC",
+    "mast_size_bytes": 466560
+  },
+  "file": {
+    "path": "data/raw/kepler/kplr012058931-2009350155506_llc.fits",
+    "filename": "kplr012058931-2009350155506_llc.fits",
+    "size_bytes": 466560,
+    "sha256": "9034cd0b2cdca588015746fe0d5ab899019172314d2596da902eb28ed99a8147",
+    "already_present": true
+  },
+  "retrieved_utc": "2026-12-09T09:18:24Z",
+  "checks": {
+    "sha256_verified_after_write": true,
+    "size_matches_mast": true,
+    "fits_opens": true,
+    "header_kepid_matches": true,
+    "header_quarter_matches": true
+  },
+  "header_subset": {
+    "ORIGIN": "NASA/Ames",
+    "CREATOR": "824517 FluxExporter2PipelineModule",
+    "DATE": "2015-09-08",
+    "PROCVER": "svn+ssh://murzim/repo/soc/tags/release/9.3.22 r60269",
+    "DATA_REL": 25,
+    "OBJECT": "KIC 12058931",
+    "KEPLERID": 12058931,
+    "QUARTER": 3,
+    "MISSION": "Kepler",
+    "OBSMODE": "long cadence",
+    "MODULE": 10,
+    "OUTPUT": 1,
+    "CHANNEL": 29,
+    "SEASON": 1,
+    "RA_OBJ": 289.83012,
+    "DEC_OBJ": 50.58624,
+    "EQUINOX": 2000.0,
+    "RADESYS": "ICRS",
+    "TIMEDEL": 0.02043359821692,
+    "TIMEREF": "SOLARSYSTEM",
+    "TASSIGN": "SPACECRAFT",
+    "BJDREFI": 2454833,
+    "BJDREFF": 0.0,
+    "EXPOSURE": 82.20550018,
+    "LIVETIME": 82.20550018,
+    "READTIME": 0.518948526144,
+    "DEADC": 0.92063492
+  },
+  "software": {
+    "python": "3.11.9",
+    "requests": "2.34.2"
+  }
+}

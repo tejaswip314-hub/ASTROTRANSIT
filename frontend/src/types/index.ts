@@ -221,3 +221,81 @@ export interface ApiErrorPayload {
   error_type: string;
   context?: Record<string, unknown>;
 }
+
+export interface TargetSearchResult {
+  kepid: number;
+  label: string;
+  verified_target: boolean;
+  notes: string[];
+}
+
+export interface TargetSearchResponse {
+  query: string;
+  results: TargetSearchResult[];
+  curated_examples: TargetSearchResult[];
+}
+
+export interface TargetProduct {
+  obs_id?: string | null;
+  product_filename?: string | null;
+  quarter?: number | null;
+  description?: string | null;
+  size_bytes?: number | null;
+  identity_status?: string | null;
+  product_kepid?: number | null;
+}
+
+export interface TargetAvailabilityResponse {
+  kepid: number;
+  query_status: 'ok' | 'error';
+  products_found: number;
+  identity_matching_products: number;
+  quarters_available: number[];
+  products: TargetProduct[];
+  identity_issues: Array<Record<string, unknown>>;
+  notes: string[];
+  error?: string | null;
+  error_type?: string | null;
+}
+
+export type TargetFileStatus = 'downloaded' | 'already_present' | 'skipped_duplicate' | 'failed';
+
+export interface TargetFileRecord {
+  quarter?: number | null;
+  filename?: string | null;
+  obs_id?: string | null;
+  sha256?: string | null;
+  size_bytes?: number | null;
+  status: TargetFileStatus;
+  error?: string | null;
+}
+
+export interface TargetRetrievalResponse {
+  kepid: number;
+  status: 'ok' | 'partial' | 'failed' | 'unavailable';
+  selected_quarters: number[];
+  files: TargetFileRecord[];
+  failures: Array<Record<string, unknown>>;
+  notes: string[];
+  products_discovered?: number | null;
+  products_selected?: number | null;
+  products_downloaded?: number | null;
+  products_rejected_identity?: number | null;
+  products_failed?: number | null;
+  quarters_represented: number[];
+  quarters_not_represented: Array<Record<string, unknown>>;
+  coverage_status?: 'complete' | 'partial' | 'unavailable' | 'failed' | null;
+  unified_bls_status?: string | null;
+  n_combined_observations?: number | null;
+}
+
+export interface TargetAnalysisResponse {
+  analysis_id: string;
+  kepid: number;
+  status: 'completed' | 'failed';
+  message: string;
+  retrieval: TargetRetrievalResponse;
+  files: TargetFileRecord[];
+  analysis: AnalysisResult | null;
+  analyses: AnalysisResult[];
+}

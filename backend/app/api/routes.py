@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from fastapi import APIRouter, File, Form, UploadFile
+from fastapi import APIRouter, File, Form, Query, UploadFile
 from fastapi.responses import JSONResponse
 
 from ..core.runtime import START_TIME
@@ -18,6 +18,9 @@ from ..schemas import (
     HealthResponse,
     MetricsResponse,
     ReadinessResponse,
+    TargetAnalysisResponse,
+    TargetAvailabilityResponse,
+    TargetSearchResponse,
 )
 from ..services.analysis import (
     AnalysisInputError,
@@ -28,6 +31,15 @@ from ..services.analysis import (
     run_fits_analysis,
 )
 from ..services.artifacts import get_candidates, get_datasets_info, get_health, get_metrics
+from ..services.target_retrieval import (
+    TargetAvailabilityError,
+    TargetInputError,
+    TargetLimitError,
+    TargetRetrievalDisabled,
+    get_target_availability,
+    run_target_analysis,
+    search_targets,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -176,3 +188,67 @@ def get_analysis_candidate_result(
             {"analysis_id": analysis_id, "candidate_id": candidate_id},
         )
     return CandidateAnalysisResult(**candidate)
+
+
+@router.get("/targets/search")
+def targets_search(query: str = Query(..., description="KEPID or KIC identifier")) -> Any:
+    """Search Kepler targets by KEPID/KIC identifier (curated examples included)."""
+    try:
+        return TargetSearchResponse(**search_targets(query))
+    except TargetInputError as exc:
+        return _error(400, str(exc), exc.error_type, exc.context)
+    except TargetRetrievalDisabled as exc:
+        return _error(403, str(exc), "target_retrieval_disabled", {})
+    except Exception as exc:
+        logger.exception("Target search failed")
+        return _error(500, "Target search failed", "internal_error", {"message": str(exc)})
+
+
+@router.get("/targets/{kepid}/availability", response_model=TargetAvailabilityResponse)
+def target_availability(kepid: int) -> Any:
+    """Return MAST availability information for a KEPID (no download)."""
+    try:
+        return TargetAvailabilityResponse(**get_target_availability(kepid))
+    except TargetInputError as exc:
+        return _error(400, str(exc), exc.error_type, exc.context)
+    except TargetAvailabilityError as exc:
+        return _error(404, str(exc), "target_unavailable", {"kepid": kepid})
+    except TargetRetrievalDisabled as exc:
+        return _error(403, str(exc), "target_retrieval_disabled", {})
+    except Exception as exc:
+        logger.exception("Target availability failed")
+        return _error(500, "Target availability failed", "internal_error", {"message": str(exc)})
+
+
+@router.post("/analysis/targets/{kepid}", response_model=TargetAnalysisResponse)
+def analyze_target(
+    kepid: int,
+    quarters: str | None = Query(default=None, description="Optional comma-separated quarter list"),
+) -> Any:
+    """Run automatic target analysis: MAST retrieval (public, user-initiated)
+    followed by the existing FITS analysis pipeline for each retrieved file."""
+    quarter_list: list[int] | None = None
+    if quarters is not None and quarters.strip() != "":
+        try:
+            quarter_list = [int(q.strip()) for q in quarters.split(",") if q.strip() != ""]
+        except ValueError:
+            return _error(
+                400,
+                "quarters must be comma-separated integers",
+                "invalid_quarters",
+                {"quarters": quarters},
+            )
+    try:
+        result = run_target_analysis(kepid=kepid, quarters=quarter_list)
+        return TargetAnalysisResponse(**result)
+    except TargetInputError as exc:
+        return _error(400, str(exc), exc.error_type, exc.context)
+    except TargetAvailabilityError as exc:
+        return _error(404, str(exc), "target_unavailable", {"kepid": kepid})
+    except TargetLimitError as exc:
+        return _error(422, str(exc), "product_limit_exceeded", {"kepid": kepid})
+    except TargetRetrievalDisabled as exc:
+        return _error(403, str(exc), "target_retrieval_disabled", {})
+    except Exception as exc:
+        logger.exception("Target analysis failed")
+        return _error(500, "Target analysis failed", "internal_error", {"message": str(exc)})

@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Candidate, AnalysisResult, ApiErrorPayload, BackendReadiness } from '../types';
+import { Candidate, AnalysisResult, ApiErrorPayload, BackendReadiness, TargetAnalysisResponse, TargetAvailabilityResponse, TargetSearchResponse } from '../types';
 import { KEPLER_CANDIDATES, generateTransitLightCurve, computeBLSSpectrum } from '../data/astroData';
 import { LightCurvePlot } from '../components/charts/LightCurvePlot';
 import { PhaseFoldedPlot } from '../components/charts/PhaseFoldedPlot';
 import { BLSPeriodogram } from '../components/charts/BLSPeriodogram';
-import { Activity, Upload, AlertCircle, FileCheck, Info, Loader2, CheckCircle2, XCircle, RefreshCw } from 'lucide-react';
+import { Activity, Upload, AlertCircle, FileCheck, Info, Loader2, CheckCircle2, XCircle, RefreshCw, Search } from 'lucide-react';
 import { apiClient } from '../api/client';
 
 interface Props {
@@ -37,6 +37,91 @@ function StatusBadge({ status }: { status: string }) {
   return <span className={`inline-flex px-2 py-0.5 rounded border text-[10px] font-mono font-semibold ${tone}`}>{status}</span>;
 }
 
+function AnalysisResultView({ result }: { result: AnalysisResult }) {
+  return (
+            <div className="mt-5 space-y-4">
+              <div className="p-4 rounded-xl bg-space-950/60 border border-slate-800">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  <span className="text-sm font-bold text-white">Analysis response received</span>
+                  <StatusBadge status={result.status} />
+                  <StatusBadge status={`discovery:${result.discovery_status}`} />
+                  <span className="text-[10px] px-2 py-0.5 rounded border border-amber-800 bg-amber-950/40 text-amber-300">NOT SCIENTIFICALLY VALIDATED</span>
+                </div>
+                <p className="text-xs text-slate-300 mb-3">{result.message}</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]">
+                  <div className="bg-space-900 border border-slate-800 rounded-lg p-2"><div className="text-slate-500">Analysis ID</div><div className="text-slate-200 break-all">{result.analysis_id}</div></div>
+                  <div className="bg-space-900 border border-slate-800 rounded-lg p-2"><div className="text-slate-500">KEPID</div><div className="text-slate-200">{result.provenance.kepid}</div></div>
+                  <div className="bg-space-900 border border-slate-800 rounded-lg p-2"><div className="text-slate-500">Candidates (BLS)</div><div className="text-slate-200">{result.candidate_count}</div></div>
+                  <div className="bg-space-900 border border-slate-800 rounded-lg p-2"><div className="text-slate-500">Discovery warnings</div><div className="text-slate-200">{result.discovery_warning_count}</div></div>
+                </div>
+                {result.errors && result.errors.length > 0 && (
+                  <div className="mt-3 text-[11px] text-amber-300">
+                    Partial failures recorded: {result.errors.length} (see per-candidate statuses below).
+                  </div>
+                )}
+              </div>
+
+              {result.candidates.length === 0 ? (
+                <div className="p-4 rounded-xl border border-dashed border-slate-700 bg-space-950/30 text-xs text-slate-300">
+                  <div className="font-semibold text-slate-100 mb-1">No BLS discovery candidates returned</div>
+                  <div>The backend completed the analysis but returned zero discovery candidates for this input/configuration. No candidates are fabricated.</div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div className="text-xs text-slate-400">Discovered candidates (from backend). CNN scores, when present, are experimental raw model outputs only.</div>
+                  {result.candidates.map((cand) => (
+                    <div key={cand.candidate_id} className="rounded-xl border border-slate-800 bg-space-950/50 p-4">
+                      <div className="flex flex-wrap items-center gap-2 mb-3">
+                        <span className="text-sm font-semibold text-white">{cand.candidate_id}</span>
+                        <span className="text-[11px] text-slate-400">KEPID {cand.kepid}</span>
+                      </div>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[11px] mb-3">
+                        <div className="bg-space-900 border border-slate-800 rounded p-2"><div className="text-slate-500">Period (days)</div><div className="text-slate-200">{cand.discovery.period_days.toFixed(6)}</div></div>
+                        <div className="bg-space-900 border border-slate-800 rounded p-2"><div className="text-slate-500">Epoch (BKJD)</div><div className="text-slate-200">{cand.discovery.epoch_bkjd.toFixed(6)}</div></div>
+                        <div className="bg-space-900 border border-slate-800 rounded p-2"><div className="text-slate-500">Duration (hrs)</div><div className="text-slate-200">{cand.discovery.duration_hours.toFixed(4)}</div></div>
+                        <div className="bg-space-900 border border-slate-800 rounded p-2"><div className="text-slate-500">BLS power / depth</div><div className="text-slate-200">{cand.discovery.power.toExponential(3)} / {cand.discovery.depth.toExponential(3)}</div></div>
+                      </div>
+                      <div className="flex flex-wrap gap-2 text-[11px] mb-3">
+                        <span className="text-slate-400">Discovery:</span><StatusBadge status="ok" />
+                        <span className="text-slate-400 ml-2">Extraction:</span><StatusBadge status={cand.extraction.status} />
+                        <span className="text-slate-400 ml-2">Adapter:</span><StatusBadge status={cand.adapter.status} />
+                        <span className="text-slate-400 ml-2">CNN inference:</span><StatusBadge status={cand.inference.status} />
+                      </div>
+
+                      {cand.inference.status === 'ok' && typeof cand.inference.score === 'number' && (
+                        <div className="p-3 rounded-lg border border-amber-800/60 bg-amber-950/20">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-slate-300 text-[11px]">Experimental raw CNN score (sigmoid):</span>
+                            <span className="text-amber-200 font-bold">{cand.inference.score.toFixed(6)}</span>
+                          </div>
+                          <p className="text-[11px] text-amber-100/80 mt-1">
+                            Experimental raw sigmoid score only. Not a calibrated probability. Not a confirmed planet classification. ASTROTRANSIT-domain scientific validation has not been established.
+                          </p>
+                        </div>
+                      )}
+                      {cand.inference.status !== 'ok' && (
+                        <div className="p-3 rounded-lg border border-slate-800 bg-space-900/60 text-[11px] text-slate-300">
+                          <span className="font-semibold">CNN score unavailable for this candidate.</span>{' '}
+                          {cand.inference.reason || (cand.inference.status === 'not_run' ? 'Inference was not run (adapter did not produce valid views).' : 'Inference did not produce a score.')}
+                        </div>
+                      )}
+
+                      {(cand.adapter.status === 'failed' || cand.extraction.status === 'failed' || cand.inference.status === 'failed') && (
+                        <div className="mt-2 text-[11px] text-rose-200/90">
+                          Failure details: {cand.adapter.status === 'failed' ? `Adapter: ${cand.adapter.reason || cand.adapter.error_code}. ` : ''}
+                          {cand.extraction.status === 'failed' ? `Extraction: ${cand.extraction.exclusion_reason || 'failed'}. ` : ''}
+                          {cand.inference.status === 'failed' ? `Inference: ${cand.inference.reason || cand.inference.error_code || 'failed'}.` : ''}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+  );
+}
+
 export const TransitAnalysis: React.FC<Props> = ({ selectedCandidate, onSelectCandidate }) => {
   const [activeCandidate, setActiveCandidate] = useState<Candidate>(
     selectedCandidate || KEPLER_CANDIDATES[0]
@@ -51,6 +136,14 @@ export const TransitAnalysis: React.FC<Props> = ({ selectedCandidate, onSelectCa
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [readiness, setReadiness] = useState<BackendReadiness | { status: 'offline'; pipeline_available: false; model_loadable: false; notes: string[] } | null>(null);
+
+  // Target selection (automatic MAST retrieval) state
+  const [targetQuery, setTargetQuery] = useState<string>('');
+  const [targetSearch, setTargetSearch] = useState<TargetSearchResponse | null>(null);
+  const [targetAvailability, setTargetAvailability] = useState<TargetAvailabilityResponse | null>(null);
+  const [targetRunLoading, setTargetRunLoading] = useState(false);
+  const [targetAnalysis, setTargetAnalysis] = useState<TargetAnalysisResponse | null>(null);
+  const [targetError, setTargetError] = useState<ApiErrorPayload | null>(null);
 
   React.useEffect(() => {
     if (selectedCandidate) {
@@ -139,6 +232,66 @@ export const TransitAnalysis: React.FC<Props> = ({ selectedCandidate, onSelectCa
     }
   };
 
+  const selectedTargetKepid = (): number | null => {
+    if (targetSearch?.results?.length) return targetSearch.results[0].kepid;
+    if (targetQuery.trim()) {
+      const n = Number(targetQuery.trim());
+      if (Number.isInteger(n) && n > 0) return n;
+    }
+    return null;
+  };
+
+  const handleTargetSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setTargetError(null);
+    if (!targetQuery.trim()) {
+      setTargetError({ detail: 'Enter a KEPID or KIC identifier to search.', error_type: 'invalid_kepid' });
+      return;
+    }
+    try {
+      const result = await apiClient.searchTargets(targetQuery.trim());
+      setTargetSearch(result);
+      setTargetAvailability(null);
+    } catch (err) {
+      if (isApiErrorPayload(err)) setTargetError(err);
+      else setTargetError({ detail: err instanceof Error ? err.message : 'Target search failed.', error_type: 'request_failed' });
+    }
+  };
+
+  const handleTargetAvailability = async () => {
+    const kepid = selectedTargetKepid();
+    if (kepid === null) {
+      setTargetError({ detail: 'Search for a target first.', error_type: 'invalid_kepid' });
+      return;
+    }
+    try {
+      const avail = await apiClient.getTargetAvailability(kepid);
+      setTargetAvailability(avail);
+    } catch (err) {
+      if (isApiErrorPayload(err)) setTargetError(err);
+      else setTargetError({ detail: err instanceof Error ? err.message : 'Availability check failed.', error_type: 'request_failed' });
+    }
+  };
+
+  const handleTargetRun = async () => {
+    const kepid = selectedTargetKepid();
+    if (kepid === null) {
+      setTargetError({ detail: 'Search for a target first.', error_type: 'invalid_kepid' });
+      return;
+    }
+    setTargetRunLoading(true);
+    setTargetError(null);
+    try {
+      const result = await apiClient.analyzeTarget(kepid);
+      setTargetAnalysis(result);
+    } catch (err) {
+      if (isApiErrorPayload(err)) setTargetError(err);
+      else setTargetError({ detail: err instanceof Error ? err.message : 'Target analysis failed.', error_type: 'request_failed' });
+    } finally {
+      setTargetRunLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-8">
       {/* Target Selector & Overview Banner */}
@@ -177,6 +330,138 @@ export const TransitAnalysis: React.FC<Props> = ({ selectedCandidate, onSelectCa
             );
           })}
         </div>
+      </div>
+
+      {/* Target Selection (Automatic MAST Retrieval) — primary workflow */}
+      <div className="bg-space-900 border border-slate-800 rounded-2xl p-6 shadow-xl font-mono">
+        <div className="flex items-center gap-2 mb-3 pb-3 border-b border-slate-800">
+          <Search className="w-5 h-5 text-cyan-400" />
+          <h3 className="text-base font-bold text-white">Target Selection (Automatic MAST Retrieval)</h3>
+          <span className="ml-auto px-2 py-0.5 rounded text-[10px] border border-cyan-700/60 bg-cyan-950/30 text-cyan-300">PRIMARY WORKFLOW</span>
+        </div>
+        <p className="text-xs text-slate-400 mb-4 font-sans">
+          Search a Kepler target by KEPID/KIC, review availability, then run discovery. The backend retrieves public MAST FITS products automatically, preprocesses each quarter independently, and runs one unified BLS search over the combined observations; manual FITS upload remains available as an optional advanced path.
+        </p>
+
+        <form onSubmit={handleTargetSearch} className="flex flex-wrap items-end gap-3">
+          <div>
+            <label className="block text-[11px] text-slate-400 mb-1">KEPID / KIC</label>
+            <input
+              type="text"
+              value={targetQuery}
+              onChange={(e) => { setTargetQuery(e.target.value); setTargetError(null); }}
+              placeholder="e.g. 10748393"
+              className="px-4 py-2.5 rounded-xl bg-space-950 border border-slate-700 text-slate-100 text-xs focus:outline-none focus:border-cyan-500 w-56"
+            />
+          </div>
+          <button type="submit" className="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">
+            Search
+          </button>
+        </form>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-mono">
+          <span className="text-slate-400">Curated examples:</span>
+          {[10748393, 11074178, 12058931, 12643589].map((k) => (
+            <button
+              key={k}
+              onClick={() => { setTargetQuery(String(k)); }}
+              className="px-2.5 py-1 rounded-lg border bg-space-950 text-slate-300 border-slate-700 hover:border-cyan-700 hover:text-white transition-colors"
+            >
+              {k}
+            </button>
+          ))}
+        </div>
+
+        {targetSearch && (
+          <div className="mt-3 p-3 rounded-xl border border-slate-800 bg-space-950/60 text-xs">
+            <div className="font-semibold text-slate-200 mb-1">Search results for "{targetSearch.query}"</div>
+            {targetSearch.results.length === 0 && <div>No target matched the query.</div>}
+            {targetSearch.results.map((r) => (
+              <div key={r.kepid} className="text-slate-300">
+                {r.label} — verified_target: {String(r.verified_target)} — notes: {r.notes.join('; ') || 'none'}
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-3 flex items-center gap-2">
+          <button
+            onClick={handleTargetAvailability}
+            disabled={!targetSearch?.results?.length}
+            className="px-4 py-2.5 rounded-xl bg-space-800 hover:bg-space-700 disabled:opacity-50 text-slate-200 text-xs border border-slate-700"
+          >
+            Check Availability
+          </button>
+        </div>
+
+        {targetAvailability && (
+          <div className="mt-3 p-3 rounded-xl border border-slate-800 bg-space-950/60 text-xs">
+            <div className="font-semibold text-slate-200">Availability for KEPID {targetAvailability.kepid} (query_status: {targetAvailability.query_status})</div>
+            <div className="text-slate-300 mt-1">Quarters available: {targetAvailability.quarters_available.length > 0 ? targetAvailability.quarters_available.join(', ') : 'none'}</div>
+            <div className="text-slate-300">Products found: {targetAvailability.products_found} (identity-matching: {targetAvailability.identity_matching_products})</div>
+            {targetAvailability.identity_issues.length > 0 && (
+              <div className="text-rose-300 mt-1">Identity issues: {targetAvailability.identity_issues.length}</div>
+            )}
+          </div>
+        )}
+
+        <div className="mt-4 flex items-center gap-3">
+          <button
+            onClick={handleTargetRun}
+            disabled={!targetAvailability || targetAvailability.query_status !== 'ok' || targetRunLoading}
+            className="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-2"
+          >
+            {targetRunLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+            {targetRunLoading ? 'Retrieving & analyzing...' : 'Run Discovery'}
+          </button>
+        </div>
+
+        {targetError && (
+          <div className="mt-4 p-4 rounded-xl bg-rose-950/20 border border-rose-800/50 text-rose-200 text-xs">
+            <div className="flex items-center gap-2 font-bold"><XCircle className="w-4 h-4" /> Target workflow error ({targetError.error_type})</div>
+            <div className="mt-1 text-rose-100/90">{targetError.detail}</div>
+          </div>
+        )}
+
+        {targetAnalysis && (
+          <div className="mt-4 space-y-4">
+            <div className="p-4 rounded-xl bg-space-950/60 border border-slate-800 text-xs">
+              <div className="font-bold text-white">Automatic unified target analysis: KEPID {targetAnalysis.kepid}</div>
+              <div className="text-slate-300 mt-1">status: {targetAnalysis.status} (retrieval: {targetAnalysis.retrieval.status})</div>
+              <div className="text-slate-300 mt-1">
+                Products discovered: {targetAnalysis.retrieval.products_discovered ?? 'n/a'} · selected: {targetAnalysis.retrieval.products_selected ?? 'n/a'} · downloaded: {targetAnalysis.retrieval.products_downloaded ?? 'n/a'} · rejected (identity): {targetAnalysis.retrieval.products_rejected_identity ?? 'n/a'} · failed: {targetAnalysis.retrieval.products_failed ?? 'n/a'}
+              </div>
+              <div className="text-slate-300 mt-1">selected quarters: {targetAnalysis.retrieval.selected_quarters.join(', ') || 'none'}</div>
+              <div className="text-slate-300 mt-1">quarters included in unified analysis: {targetAnalysis.retrieval.quarters_represented.join(', ') || 'none'} (coverage: {targetAnalysis.retrieval.coverage_status ?? 'n/a'})</div>
+              <div className="text-slate-300 mt-1">unified BLS status: {targetAnalysis.retrieval.unified_bls_status ?? 'n/a'} · combined observations: {targetAnalysis.retrieval.n_combined_observations ?? 'n/a'}</div>
+              {targetAnalysis.retrieval.coverage_status === 'partial' && (
+                <div className="mt-2 p-3 rounded-lg border border-amber-800/60 bg-amber-950/20 text-amber-200">
+                  Partial coverage: the unified analysis uses only the quarters listed above. Missing quarters are not claimed as covered.
+                </div>
+              )}
+              {targetAnalysis.retrieval.quarters_not_represented.map((q, i) => (
+                <div key={i} className="text-amber-300">quarter {String(q.quarter)} not represented: {String(q.reason)}</div>
+              ))}
+              {targetAnalysis.retrieval.failures.map((f, i) => (
+                <div key={i} className="text-rose-300">failure: {JSON.stringify(f)}</div>
+              ))}
+              {targetAnalysis.files.map((f, i) => (
+                <div key={i} className="text-slate-300">{f.status} {f.filename ?? '(no filename)'} sha256={f.sha256 ?? 'n/a'}</div>
+              ))}
+            </div>
+            {(() => {
+              const unified = targetAnalysis.analysis ?? targetAnalysis.analyses?.[0] ?? null;
+              return unified ? (
+                <div>
+                  <div className="text-xs text-slate-400 mb-2">One unified D-008 target analysis (single BLS search over combined multi-quarter observations):</div>
+                  <AnalysisResultView key={unified.analysis_id} result={unified} />
+                </div>
+              ) : (
+                <div className="text-xs text-rose-300">No unified analysis completed. See retrieval failures above; no candidates are fabricated.</div>
+              );
+            })()}
+          </div>
+        )}
       </div>
 
       {/* Real FITS Analysis (Backend) */}
@@ -286,87 +571,9 @@ export const TransitAnalysis: React.FC<Props> = ({ selectedCandidate, onSelectCa
         )}
 
         {analysisResult && (
-          <div className="mt-5 space-y-4">
-            <div className="p-4 rounded-xl bg-space-950/60 border border-slate-800">
-              <div className="flex flex-wrap items-center gap-2 mb-3">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span className="text-sm font-bold text-white">Analysis response received</span>
-                <StatusBadge status={analysisResult.status} />
-                <StatusBadge status={`discovery:${analysisResult.discovery_status}`} />
-                <span className="text-[10px] px-2 py-0.5 rounded border border-amber-800 bg-amber-950/40 text-amber-300">NOT SCIENTIFICALLY VALIDATED</span>
-              </div>
-              <p className="text-xs text-slate-300 mb-3">{analysisResult.message}</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]">
-                <div className="bg-space-900 border border-slate-800 rounded-lg p-2"><div className="text-slate-500">Analysis ID</div><div className="text-slate-200 break-all">{analysisResult.analysis_id}</div></div>
-                <div className="bg-space-900 border border-slate-800 rounded-lg p-2"><div className="text-slate-500">KEPID</div><div className="text-slate-200">{analysisResult.provenance.kepid}</div></div>
-                <div className="bg-space-900 border border-slate-800 rounded-lg p-2"><div className="text-slate-500">Candidates (BLS)</div><div className="text-slate-200">{analysisResult.candidate_count}</div></div>
-                <div className="bg-space-900 border border-slate-800 rounded-lg p-2"><div className="text-slate-500">Discovery warnings</div><div className="text-slate-200">{analysisResult.discovery_warning_count}</div></div>
-              </div>
-              {analysisResult.errors && analysisResult.errors.length > 0 && (
-                <div className="mt-3 text-[11px] text-amber-300">
-                  Partial failures recorded: {analysisResult.errors.length} (see per-candidate statuses below).
-                </div>
-              )}
-            </div>
-
-            {analysisResult.candidates.length === 0 ? (
-              <div className="p-4 rounded-xl border border-dashed border-slate-700 bg-space-950/30 text-xs text-slate-300">
-                <div className="font-semibold text-slate-100 mb-1">No BLS discovery candidates returned</div>
-                <div>The backend completed the analysis but returned zero discovery candidates for this input/configuration. No candidates are fabricated.</div>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <div className="text-xs text-slate-400">Discovered candidates (from backend). CNN scores, when present, are experimental raw model outputs only.</div>
-                {analysisResult.candidates.map((cand) => (
-                  <div key={cand.candidate_id} className="rounded-xl border border-slate-800 bg-space-950/50 p-4">
-                    <div className="flex flex-wrap items-center gap-2 mb-3">
-                      <span className="text-sm font-semibold text-white">{cand.candidate_id}</span>
-                      <span className="text-[11px] text-slate-400">KEPID {cand.kepid}</span>
-                    </div>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[11px] mb-3">
-                      <div className="bg-space-900 border border-slate-800 rounded p-2"><div className="text-slate-500">Period (days)</div><div className="text-slate-200">{cand.discovery.period_days.toFixed(6)}</div></div>
-                      <div className="bg-space-900 border border-slate-800 rounded p-2"><div className="text-slate-500">Epoch (BKJD)</div><div className="text-slate-200">{cand.discovery.epoch_bkjd.toFixed(6)}</div></div>
-                      <div className="bg-space-900 border border-slate-800 rounded p-2"><div className="text-slate-500">Duration (hrs)</div><div className="text-slate-200">{cand.discovery.duration_hours.toFixed(4)}</div></div>
-                      <div className="bg-space-900 border border-slate-800 rounded p-2"><div className="text-slate-500">BLS power / depth</div><div className="text-slate-200">{cand.discovery.power.toExponential(3)} / {cand.discovery.depth.toExponential(3)}</div></div>
-                    </div>
-                    <div className="flex flex-wrap gap-2 text-[11px] mb-3">
-                      <span className="text-slate-400">Discovery:</span><StatusBadge status="ok" />
-                      <span className="text-slate-400 ml-2">Extraction:</span><StatusBadge status={cand.extraction.status} />
-                      <span className="text-slate-400 ml-2">Adapter:</span><StatusBadge status={cand.adapter.status} />
-                      <span className="text-slate-400 ml-2">CNN inference:</span><StatusBadge status={cand.inference.status} />
-                    </div>
-
-                    {cand.inference.status === 'ok' && typeof cand.inference.score === 'number' && (
-                      <div className="p-3 rounded-lg border border-amber-800/60 bg-amber-950/20">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-slate-300 text-[11px]">Experimental raw CNN score (sigmoid):</span>
-                          <span className="text-amber-200 font-bold">{cand.inference.score.toFixed(6)}</span>
-                        </div>
-                        <p className="text-[11px] text-amber-100/80 mt-1">
-                          Experimental raw sigmoid score only. Not a calibrated probability. Not a confirmed planet classification. ASTROTRANSIT-domain scientific validation has not been established.
-                        </p>
-                      </div>
-                    )}
-                    {cand.inference.status !== 'ok' && (
-                      <div className="p-3 rounded-lg border border-slate-800 bg-space-900/60 text-[11px] text-slate-300">
-                        <span className="font-semibold">CNN score unavailable for this candidate.</span>{' '}
-                        {cand.inference.reason || (cand.inference.status === 'not_run' ? 'Inference was not run (adapter did not produce valid views).' : 'Inference did not produce a score.')}
-                      </div>
-                    )}
-
-                    {(cand.adapter.status === 'failed' || cand.extraction.status === 'failed' || cand.inference.status === 'failed') && (
-                      <div className="mt-2 text-[11px] text-rose-200/90">
-                        Failure details: {cand.adapter.status === 'failed' ? `Adapter: ${cand.adapter.reason || cand.adapter.error_code}. ` : ''}
-                        {cand.extraction.status === 'failed' ? `Extraction: ${cand.extraction.exclusion_reason || 'failed'}. ` : ''}
-                        {cand.inference.status === 'failed' ? `Inference: ${cand.inference.reason || cand.inference.error_code || 'failed'}.` : ''}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <AnalysisResultView result={analysisResult} />
         )}
+
       </div>
 
       {/* Persistent illustrative-data disclosure (existing demo charts) */}
