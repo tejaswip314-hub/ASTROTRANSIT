@@ -42,6 +42,15 @@ class Settings(BaseModel):
     max_upload_bytes: int = 50 * 1024 * 1024  # 50 MB
     allowed_fits_suffixes: list[str] = [".fits"]
 
+    # Public portfolio demo mode (Phase 23B). When true, expensive /
+    # outbound operations (FITS upload analysis, BLS, target jobs, MAST
+    # retrieval) are disabled at the middleware, route, and service layers
+    # with a structured HTTP 403; health/readiness/metrics and other
+    # read-only metadata remain available. Code default is false (local
+    # development); production (Render) MUST set
+    # ASTROTRANSIT_PUBLIC_DEMO_MODE=true explicitly — see DEPLOYMENT.md.
+    public_demo_mode: bool = False
+
     # Public MAST retrieval (explicit user-initiated single-target action only).
     # This is not bulk-download authorization.
     mast_public_retrieval_enabled: bool = True
@@ -193,6 +202,10 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         overrides["log_level"] = raw
     if (raw := _get("ASTROTRANSIT_MAX_UPLOAD_BYTES")) is not None:
         overrides["max_upload_bytes"] = _parse_int("ASTROTRANSIT_MAX_UPLOAD_BYTES", raw)
+    if (raw := _get("ASTROTRANSIT_PUBLIC_DEMO_MODE")) is not None:
+        overrides["public_demo_mode"] = _parse_bool(
+            "ASTROTRANSIT_PUBLIC_DEMO_MODE", raw
+        )
     if (raw := _get("ASTROTRANSIT_MAST_RETRIEVAL_ENABLED")) is not None:
         overrides["mast_public_retrieval_enabled"] = _parse_bool(
             "ASTROTRANSIT_MAST_RETRIEVAL_ENABLED", raw

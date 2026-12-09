@@ -15,12 +15,23 @@ from collections.abc import MutableMapping
 from typing import Any
 
 from .config import settings
+from .public_demo import (
+    PUBLIC_DEMO_MODE_ERROR_TYPE,
+    PUBLIC_DEMO_MODE_MESSAGE,
+    is_public_demo_mode,
+)
 
 # Multipart framing (boundaries/headers) needs a small allowance above the
 # payload limit itself.
 _MULTIPART_OVERHEAD_BYTES = 64 * 1024
 
 _UPLOAD_PATHS = {"/api/v1/analysis/fits", "/api/v1/predict"}
+
+# Execution-triggering POST prefixes also rejected in public demo mode
+# (Phase 23B): synchronous target analysis and async target-job creation
+# live under /api/v1/analysis/targets/{kepid}[...]. Route- and
+# service-layer guards backstop this earliest check.
+_EXECUTION_POST_PREFIX = "/api/v1/analysis/targets/"
 
 
 def _header(headers: list[tuple[bytes, bytes]], name: bytes) -> str | None:
@@ -36,9 +47,45 @@ class UploadSizeLimitMiddleware:
     def __init__(self, app: Any) -> None:
         self._app = app
 
+    async def _send_json(self, send: Any, status: int, payload: dict[str, Any]) -> None:
+        body = json.dumps(payload).encode("utf-8")
+        await send(
+            {
+                "type": "http.response.start",
+                "status": status,
+                "headers": [
+                    (b"content-type", b"application/json"),
+                    (b"content-length", str(len(body)).encode("ascii")),
+                ],
+            }
+        )
+        await send({"type": "http.response.body", "body": body})
+
     async def __call__(
         self, scope: MutableMapping[str, Any], receive: Any, send: Any
     ) -> None:
+        # Phase 23B: in public demo mode reject every execution-triggering
+        # POST before the body is buffered/parsed (fail closed, structured
+        # 403 identical in shape to the route-layer error).
+        if (
+            scope.get("type") == "http"
+            and scope.get("method") == "POST"
+            and is_public_demo_mode()
+            and (
+                scope.get("path") in _UPLOAD_PATHS
+                or str(scope.get("path", "")).startswith(_EXECUTION_POST_PREFIX)
+            )
+        ):
+            await self._send_json(
+                send,
+                403,
+                {
+                    "detail": PUBLIC_DEMO_MODE_MESSAGE,
+                    "error_type": PUBLIC_DEMO_MODE_ERROR_TYPE,
+                    "context": {"public_demo_mode": True},
+                },
+            )
+            return
         if (
             scope.get("type") == "http"
             and scope.get("method") == "POST"

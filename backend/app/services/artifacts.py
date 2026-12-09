@@ -13,6 +13,7 @@ from typing import Any
 
 from astrotransit.paths import data_dir, manifests_dir, models_dir, project_root
 
+from ..core.public_demo import is_public_demo_mode
 from ..schemas import (
     CandidatesResponse,
     DatasetArtifact,
@@ -135,6 +136,7 @@ def get_health(start_time: float) -> HealthResponse:
         uptime_s=max(0.0, datetime.now(UTC).timestamp() - start_time),
         app_version="0.1.0",
         pipeline_available=pipeline_available,
+        public_demo_mode=is_public_demo_mode(),
         model_status=status,
     )
 
@@ -202,6 +204,7 @@ def get_readiness() -> ReadinessResponse:
         model_loadable=serving.loadable is True,
         model_checkpoint_sha256=serving.checkpoint_sha256,
         notes=notes,
+        public_demo_mode=is_public_demo_mode(),
         model_status=status,
     )
 

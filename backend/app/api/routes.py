@@ -9,6 +9,12 @@ from fastapi import APIRouter, File, Form, Query, UploadFile
 from fastapi.responses import JSONResponse
 
 from ..core.config import settings
+from ..core.public_demo import (
+    PUBLIC_DEMO_MODE_ERROR_TYPE,
+    PUBLIC_DEMO_MODE_MESSAGE,
+    PublicDemoModeDisabled,
+    is_public_demo_mode,
+)
 from ..core.runtime import START_TIME
 from ..schemas import (
     AnalysisResultResponse,
@@ -62,6 +68,20 @@ def _error(
     return JSONResponse(status_code=status_code, content=payload.model_dump())
 
 
+def _public_demo_error() -> JSONResponse:
+    """Structured 403 for every operation disabled in public demo mode."""
+    return _error(
+        403,
+        PUBLIC_DEMO_MODE_MESSAGE,
+        PUBLIC_DEMO_MODE_ERROR_TYPE,
+        {"public_demo_mode": True},
+    )
+
+
+def _public_demo_exc_error(exc: PublicDemoModeDisabled) -> JSONResponse:
+    return _error(403, str(exc), exc.error_type, exc.context)
+
+
 @router.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     return get_health(START_TIME)
@@ -104,6 +124,8 @@ async def predict(file: UploadFile | None = File(default=None)) -> JSONResponse:
     Disabled until a verified, compatible model artifact exists.
     Never simulates a prediction.
     """
+    if is_public_demo_mode():
+        return _public_demo_error()
     _ = file  # not read; no model available
     return _error(
         status_code=503,
@@ -134,6 +156,8 @@ async def analyze_fits(
     Synchronous workflow. Returns structured per-candidate results; downstream
     adapter/inference failures do not erase BLS discovery candidates.
     """
+    if is_public_demo_mode():
+        return _public_demo_error()
     try:
         # Bounded read backstop (the Content-Length middleware rejects
         # oversized requests before parsing; this caps actual bytes read).
@@ -161,6 +185,8 @@ async def analyze_fits(
     try:
         result = run_fits_analysis(filename=file.filename, content=content, kepid=int(kepid))
         return AnalysisResultResponse(**result)
+    except PublicDemoModeDisabled as exc:
+        return _public_demo_exc_error(exc)
     except AnalysisInputError as exc:
         return _error(400, str(exc), exc.error_type, exc.context)
     except AnalysisProcessingError as exc:
@@ -172,7 +198,12 @@ async def analyze_fits(
 
 @router.get("/analysis/{analysis_id}", response_model=AnalysisResultResponse)
 def get_analysis_result(analysis_id: str) -> JSONResponse | AnalysisResultResponse:
-    result = get_analysis(analysis_id)
+    if is_public_demo_mode():
+        return _public_demo_error()
+    try:
+        result = get_analysis(analysis_id)
+    except PublicDemoModeDisabled as exc:
+        return _public_demo_exc_error(exc)
     if result is None:
         return _error(404, "Analysis not found", "not_found", {"analysis_id": analysis_id})
     return AnalysisResultResponse(**result)
@@ -184,7 +215,12 @@ def get_analysis_result(analysis_id: str) -> JSONResponse | AnalysisResultRespon
 def get_analysis_candidate_result(
     analysis_id: str, candidate_id: str
 ) -> JSONResponse | CandidateAnalysisResult:
-    candidate = get_analysis_candidate(analysis_id, candidate_id)
+    if is_public_demo_mode():
+        return _public_demo_error()
+    try:
+        candidate = get_analysis_candidate(analysis_id, candidate_id)
+    except PublicDemoModeDisabled as exc:
+        return _public_demo_exc_error(exc)
     if candidate is None:
         # distinguish missing analysis vs candidate
         analysis = get_analysis(analysis_id)
@@ -202,8 +238,12 @@ def get_analysis_candidate_result(
 @router.get("/targets/search")
 def targets_search(query: str = Query(..., description="KEPID or KIC identifier")) -> Any:
     """Search Kepler targets by KEPID/KIC identifier (curated examples included)."""
+    if is_public_demo_mode():
+        return _public_demo_error()
     try:
         return TargetSearchResponse(**search_targets(query))
+    except PublicDemoModeDisabled as exc:
+        return _public_demo_exc_error(exc)
     except TargetInputError as exc:
         return _error(400, str(exc), exc.error_type, exc.context)
     except TargetRetrievalDisabled as exc:
@@ -216,8 +256,12 @@ def targets_search(query: str = Query(..., description="KEPID or KIC identifier"
 @router.get("/targets/{kepid}/availability", response_model=TargetAvailabilityResponse)
 def target_availability(kepid: int) -> Any:
     """Return MAST availability information for a KEPID (no download)."""
+    if is_public_demo_mode():
+        return _public_demo_error()
     try:
         return TargetAvailabilityResponse(**get_target_availability(kepid))
+    except PublicDemoModeDisabled as exc:
+        return _public_demo_exc_error(exc)
     except TargetInputError as exc:
         return _error(400, str(exc), exc.error_type, exc.context)
     except TargetAvailabilityError as exc:
@@ -255,12 +299,16 @@ def analyze_target(
     FITS analysis pipeline. For long-running browser use, prefer the async
     job routes below (Phase 16).
     """
+    if is_public_demo_mode():
+        return _public_demo_error()
     quarter_list, parse_error = _parse_quarters_param(quarters)
     if parse_error is not None:
         return parse_error
     try:
         result = run_target_analysis(kepid=kepid, quarters=quarter_list)
         return TargetAnalysisResponse(**result)
+    except PublicDemoModeDisabled as exc:
+        return _public_demo_exc_error(exc)
     except TargetInputError as exc:
         return _error(400, str(exc), exc.error_type, exc.context)
     except TargetAvailabilityError as exc:
@@ -289,12 +337,16 @@ def start_target_analysis_job_route(
     substantiated stage updates and the final result. Abandoning polling
     does not cancel server-side work.
     """
+    if is_public_demo_mode():
+        return _public_demo_error()
     quarter_list, parse_error = _parse_quarters_param(quarters)
     if parse_error is not None:
         return parse_error
     try:
         job = start_target_analysis_job(kepid=kepid, quarters=quarter_list)
         return JSONResponse(status_code=202, content=TargetAnalysisJobResponse(**job).model_dump())
+    except PublicDemoModeDisabled as exc:
+        return _public_demo_exc_error(exc)
     except TargetInputError as exc:
         return _error(400, str(exc), exc.error_type, exc.context)
     except TargetLimitError as exc:
@@ -309,7 +361,12 @@ def start_target_analysis_job_route(
 @router.get("/analysis/targets/jobs/{job_id}", response_model=TargetAnalysisJobResponse)
 def get_target_analysis_job_route(job_id: str) -> Any:
     """Return current status/stage/detail/result for an async target job."""
-    job = get_target_analysis_job(job_id)
+    if is_public_demo_mode():
+        return _public_demo_error()
+    try:
+        job = get_target_analysis_job(job_id)
+    except PublicDemoModeDisabled as exc:
+        return _public_demo_exc_error(exc)
     if job is None:
         return _error(404, "Target analysis job not found", "not_found", {"job_id": job_id})
     return TargetAnalysisJobResponse(**job)

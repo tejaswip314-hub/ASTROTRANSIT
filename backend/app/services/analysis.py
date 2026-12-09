@@ -49,6 +49,7 @@ from astrotransit.search.bls import search_bls_from_preprocessing
 from astrotransit.search.config import load_search_config
 
 from ..core.config import settings
+from ..core.public_demo import require_execution_enabled
 from .model_status import (
     get_model_status as _get_central_model_status,
 )
@@ -148,6 +149,11 @@ def _safe_model_unavailable(
 
 def get_model_service() -> AstroNetInferenceService:
     """Load verified model once per process."""
+    # Phase 23B: never load TensorFlow/the CNN in public demo mode (no
+    # analysis can be triggered there anyway; this is the service-layer
+    # backstop). Status queries peek via peek_model_load_state and are
+    # unaffected.
+    require_execution_enabled("model_loading")
     global _MODEL_SERVICE, _MODEL_LOAD_ERROR
     if _MODEL_SERVICE is not None:
         return _MODEL_SERVICE
@@ -365,6 +371,10 @@ def _store_analysis(record: dict[str, Any]) -> None:
 
 
 def get_analysis(analysis_id: str) -> dict[str, Any] | None:
+    # Phase 23B: stored-analysis retrieval is disabled in public demo mode
+    # (no public analyses can be created there; fail closed rather than
+    # disclosing execution results). get_analysis_candidate delegates here.
+    require_execution_enabled("analysis_retrieval")
     with _STORE_LOCK:
         rec = _ANALYSES.get(analysis_id)
         return json.loads(json.dumps(rec)) if rec is not None else None
@@ -649,6 +659,7 @@ def _sanitize_combined_summary(summary: dict[str, Any]) -> dict[str, Any]:
 
 def run_fits_analysis(*, filename: str | None, content: bytes, kepid: int) -> dict[str, Any]:
     """Run the full scientific workflow for a single uploaded FITS file."""
+    require_execution_enabled("fits_analysis")
     upload = _validate_upload(filename, content, kepid)
 
     # Avoid processing same uploaded file repeatedly for same target.
@@ -834,6 +845,7 @@ def run_multi_fits_analysis(
     files; if no valid combined observations remain, a structured failed
     response is returned (not stored).
     """
+    require_execution_enabled("multi_fits_analysis")
     if not isinstance(kepid, int) or kepid <= 0:
         raise AnalysisInputError("kepid must be a positive integer", error_type="invalid_kepid")
     if not files:

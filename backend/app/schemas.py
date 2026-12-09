@@ -96,6 +96,9 @@ class HealthResponse(BaseModel):
     # Extra fields (frontend ignores unknown fields)
     app_version: str
     pipeline_available: bool
+    # Phase 23B: true on the public portfolio deployment, where execution
+    # endpoints are disabled with structured 403s (see core/public_demo.py).
+    public_demo_mode: bool = False
     model_status: ModelStatusResponse | None = None
 
 
@@ -282,6 +285,8 @@ class ReadinessResponse(BaseModel):
     model_loadable: bool
     model_checkpoint_sha256: str | None = None
     notes: list[str] = Field(default_factory=list)
+    # Phase 23B: true on the public portfolio deployment (see HealthResponse).
+    public_demo_mode: bool = False
     model_status: ModelStatusResponse | None = None
 
 

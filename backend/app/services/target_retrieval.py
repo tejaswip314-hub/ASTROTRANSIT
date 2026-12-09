@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from ..core.config import settings
+from ..core.public_demo import require_execution_enabled
 from . import analysis as _analysis_service
 
 # Curated examples: real KEPIDs verified in project manifests
@@ -80,6 +81,9 @@ def _parse_kepid_query(query: str) -> int | None:
 
 
 def _require_public_retrieval_enabled() -> None:
+    # Phase 23B: public demo mode fails closed before any MAST query,
+    # download, analysis, or job creation, regardless of the MAST toggle.
+    require_execution_enabled("mast_retrieval")
     if not settings.mast_public_retrieval_enabled:
         raise TargetRetrievalDisabled(
             "Public MAST retrieval is disabled by configuration. "
@@ -199,6 +203,9 @@ def search_targets(query: str) -> dict[str, Any]:
     Text search is not supported; only KEPID/KIC identifiers are accepted.
     Curated examples are always returned.
     """
+    # Phase 23B: in public demo mode target search is disabled outright
+    # (it would otherwise trigger an outbound MAST availability query).
+    require_execution_enabled("target_search")
     q = (query or "").strip()
     kepid = _parse_kepid_query(q)
     curated = [_curated_example(t) for t in CURATED_TARGETS]
@@ -278,6 +285,7 @@ def _retrieve_internal(
     quarters: list[int] | None,
     stage_callback: Any = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[int], dict[str, Any]]:
+    require_execution_enabled("mast_retrieval")
     # Bounded concurrency: downloads are serialized per configured limit.
     with _RETRIEVAL_SEMAPHORE:
         return _retrieve_internal_impl(kepid, quarters, stage_callback=stage_callback)
@@ -426,6 +434,7 @@ def retrieve_target_files(
 
     Returns a TargetRetrievalResponse-shaped dict without filesystem paths.
     """
+    require_execution_enabled("mast_retrieval")
     files, failures, selected, avail_stats = _retrieve_internal(kepid, quarters)
     file_records = []
     for f in files:
@@ -487,6 +496,7 @@ def run_target_analysis(
     ``coverage_status="partial"`` with per-quarter reasons. Inference is
     never run per source file.
     """
+    require_execution_enabled("target_analysis")
     files, failures, selected, avail_stats = _retrieve_internal(
         kepid, quarters, stage_callback=stage_callback
     )
@@ -737,6 +747,8 @@ def start_target_analysis_job(
     *, kepid: int, quarters: list[int] | None = None
 ) -> dict[str, Any]:
     """Create and start an asynchronous target-analysis job."""
+    # Phase 23B: fail closed before any job record/thread is created.
+    require_execution_enabled("target_analysis_job_creation")
     _require_public_retrieval_enabled()
     if not isinstance(kepid, int) or isinstance(kepid, bool) or kepid <= 0:
         raise TargetInputError(
@@ -795,6 +807,7 @@ def start_target_analysis_job(
 
 def get_target_analysis_job(job_id: str) -> dict[str, Any] | None:
     """Return the public job view, or None if unknown."""
+    require_execution_enabled("target_analysis_job_retrieval")
     with _JOBS_LOCK:
         job = _JOBS.get(job_id)
         if job is None:
