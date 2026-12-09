@@ -37,18 +37,33 @@ export const Navbar: React.FC<Props> = ({ activeTab, onSelectTab, health, readin
     return 'BACKEND OFFLINE';
   };
 
-  const modelLabel = !readiness
-    ? 'MODEL UNKNOWN'
-    : readiness.status === 'offline'
-      ? 'MODEL UNAVAILABLE'
-      : readiness.model_loadable
-        ? 'MODEL LOADABLE (EXPERIMENTAL)'
-        : 'MODEL UNAVAILABLE';
-  const modelColor = !readiness
-    ? 'text-slate-400 border-slate-700 bg-slate-900/60'
-    : readiness.status !== 'offline' && readiness.model_loadable
+  // Phase 21: pill reflects ONLY the serving (Phase 5) model's verified
+  // facts from the unified contract. The Phase 19A training experiment is
+  // never described as the serving model here.
+  const serving =
+    (readiness && readiness.status !== 'offline'
+      ? readiness.model_status?.serving_model
+      : undefined) ?? health.model_status?.serving_model;
+  const modelLabel = !readiness || readiness.status === 'offline' || health.status === 'offline'
+    ? 'SERVING MODEL: BACKEND OFFLINE'
+    : serving
+      ? serving.loaded
+        ? 'SERVING MODEL LOADED (EXPERIMENTAL)'
+        : serving.checkpoint_present && serving.checkpoint_verified
+          ? 'SERVING VERIFIED — NOT LOADED (EXP.)'
+          : serving.load_state === 'load_failed'
+            ? 'SERVING MODEL: LOAD FAILED'
+            : serving.checkpoint_present
+              ? 'SERVING MODEL: HASH MISMATCH'
+              : 'SERVING MODEL: NO CHECKPOINT'
+      : 'SERVING MODEL: NOT CHECKED';
+  const modelColor = serving?.loaded && readiness?.status !== 'offline'
+    ? 'text-cyan-300 border-cyan-800 bg-cyan-950/40'
+    : serving?.checkpoint_present && serving?.checkpoint_verified && readiness?.status !== 'offline'
       ? 'text-cyan-300 border-cyan-800 bg-cyan-950/40'
-      : 'text-amber-300 border-amber-800 bg-amber-950/40';
+      : readiness && readiness.status !== 'offline' && health.status !== 'offline'
+        ? 'text-amber-300 border-amber-800 bg-amber-950/40'
+        : 'text-slate-400 border-slate-700 bg-slate-900/60';
 
   return (
     <header className="sticky top-0 z-50 bg-space-950/90 border-b border-slate-800 backdrop-blur-md">
@@ -108,7 +123,7 @@ export const Navbar: React.FC<Props> = ({ activeTab, onSelectTab, health, readin
             </div>
             <div
               className={`hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full border text-[11px] font-mono ${modelColor}`}
-              title="CNN model loadability from /api/v1/ready (experimental, not scientifically validated for ASTROTRANSIT domain)"
+              title="Phase 5 serving model state from the unified model-status contract (experimental; ASTROTRANSIT-domain validation pending — load state does not imply validation)"
             >
               <Cpu className="w-3 h-3" />
               <span className="whitespace-nowrap">{modelLabel}</span>

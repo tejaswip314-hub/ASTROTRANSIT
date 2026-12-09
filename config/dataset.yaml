@@ -1,0 +1,68 @@
+# ASTROTRANSIT CNN dataset construction configuration.
+# Status: initial experimental settings. NOT scientifically validated unless explicitly marked.
+# Approved policies (D-001,D-002,D-003,D-004,D-005,D-007,D-008,D-011,DS-001..DS-006) must be preserved.
+
+dataset:
+  dataset_version: "v0.1.0"
+  random_seed: 42
+
+  # D-004 (approved): phase-folded, transit-centred, fixed-length flux sequence.
+  representation: "flux_only"  # flux_only | flux_plus_coverage
+  supported_representations: ["flux_only", "flux_plus_coverage"]
+
+  # D-005 (approved): evaluate 128,256,512; no bin count scientifically validated.
+  n_bins: 256
+  supported_n_bins: [128, 256, 512]
+
+  # Phase-fold window (initial experimental setting, UNVALIDATED)
+  # half_width_phase = clamp(k_duration * duration_days / period_days, min_half_phase, max_half_phase)
+  phase_window_k_duration: 3.0
+  min_half_phase: 0.05
+  max_half_phase: 0.25
+  transit_center_phase: 0.0
+
+  # Aggregation (initial experimental setting, UNVALIDATED)
+  bin_aggregation: "median"  # median supported; mean optional
+  empty_bin_fill: "nan"      # nan = preserve missingness; never silently replace with 0 flux
+  coverage_channel: "fraction"  # fraction | count_normalized
+
+  # DS-002 (approved policy): thresholds determined from diagnostics/validation.
+  # Values below are initial experimental settings, UNVALIDATED.
+  min_observations: 100
+  min_observed_transits: 2
+  min_in_transit_points: 10
+  min_occupied_bins: 32
+  max_empty_bin_fraction: 0.75
+  min_in_transit_bins: 4
+
+  # DS-001 (approved): only sufficiently unambiguous D-011 matches with complete evidence,
+  # no hard contradictions, and valid D-001 labels enter supervised dataset.
+  require_complete_match_evidence: true
+  require_epoch_match: true
+  require_period_match: true
+  reject_duration_contradiction: true
+  ambiguous_outcomes_excluded: true
+
+  # DS-003 (approved): exclude mixed-label KEPIDs from supervised training initially.
+  exclude_mixed_label_kepids: true
+
+  # DS-004 (approved): retain distinct candidates; same KEPID must remain in same split.
+  retain_distinct_candidates: true
+
+  # Splitting (initial experimental setting, UNVALIDATED)
+  split_seed: 42
+  split_strategy: "kepid_grouped_stratified"
+  train_frac: 0.70
+  val_frac: 0.15
+  test_frac: 0.15
+  min_targets_per_class_per_split: 1
+  allow_small_dataset: false  # if false, fail clearly when split is unreliable
+
+  # Storage (DS-005 approved)
+  storage_format: "npz_shards"
+  shard_size: 1024
+  compression: "npz_compressed"
+  write_checksums: true
+
+  # Provenance
+  config_hash_fields: ["dataset", "preprocessing", "search", "matching"]

@@ -10,14 +10,93 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 
+class ServingModelStatus(BaseModel):
+    """Phase 5 AstroNet-derived serving checkpoint (the only served model).
+
+    ``present``, hash ``verified``, ``loadable`` and ``loaded`` are separate
+    facts: ``loadable`` is ``None`` when loadability has not been checked in
+    this process, and ``loaded`` is true only when the inference service
+    singleton currently holds the model.
+    """
+
+    model_name: str
+    artifact_role: Literal["serving"] = "serving"
+    checkpoint_path: str
+    expected_checkpoint_sha256: str
+    checkpoint_present: bool
+    checkpoint_sha256: str | None = None
+    checkpoint_verified: bool = False
+    loadable: bool | None = None
+    loaded: bool = False
+    load_state: Literal[
+        "loaded", "load_failed", "blocked_unverified_checkpoint", "unknown_not_checked"
+    ]
+    load_error: dict[str, Any] | None = None
+    experimental: bool = True
+    scientifically_validated: bool = False
+    domain_validation_status: Literal["not_domain_validated"] = "not_domain_validated"
+    validation_note: str
+
+
+class TrainingExperimentStatus(BaseModel):
+    """Phase 19A dual-branch experimental training run (never served)."""
+
+    experiment_name: str
+    artifact_role: Literal["training_experiment"] = "training_experiment"
+    artifact_dir: str
+    directory_present: bool
+    metadata_present: bool
+    training_status: str | None = None
+    training_completed: bool = False
+    epochs_run: int | None = None
+    checkpoint_present: bool = False
+    checkpoint_sha256: str | None = None
+    expected_checkpoint_sha256: str
+    checkpoint_verified: bool = False
+    final_checkpoint_present: bool = False
+    final_checkpoint_sha256: str | None = None
+    expected_final_checkpoint_sha256: str
+    final_checkpoint_verified: bool = False
+    loaded: bool = False
+    served: bool = False
+    n_samples: int | None = None
+    n_kepids: int | None = None
+    train_samples: int | None = None
+    train_kepids: int | None = None
+    val_samples: int | None = None
+    val_kepids: int | None = None
+    test_samples: int | None = None
+    test_kepids: int | None = None
+    threshold_selected: bool = False
+    threshold: float | None = None
+    experimental: bool = True
+    scientifically_validated: bool = False
+    domain_validation_status: Literal["not_domain_validated"] = "not_domain_validated"
+    validation_note: str
+
+
+class ModelStatusResponse(BaseModel):
+    """Authoritative unified model status (Phase 21).
+
+    Both artifacts are always reported independently; neither block may be
+    used to imply the state of the other.
+    """
+
+    serving_model: ServingModelStatus
+    training_experiment: TrainingExperimentStatus
+
+
 class HealthResponse(BaseModel):
     status: Literal["ok", "degraded", "offline"]
+    # Backward-compatible: mirrors serving_model.loaded (process health is
+    # reported by ``status``/``pipeline_available``, model state separately).
     model_loaded: bool
     model_version: str | None = None
     uptime_s: float | None = None
     # Extra fields (frontend ignores unknown fields)
     app_version: str
     pipeline_available: bool
+    model_status: ModelStatusResponse | None = None
 
 
 class ConfusionMatrix(BaseModel):
@@ -50,9 +129,16 @@ class MetricsResponse(BaseModel):
     model_name: str
     model_version: str
     run_id: str
-    status: Literal["trained", "evaluating", "no_verified_artefact_available"]
+    status: Literal[
+        "trained",
+        "evaluating",
+        "no_verified_artefact_available",
+        "experimental_not_domain_validated",
+    ]
     created_utc: str | None = None
-    threshold: float
+    # No scientifically selected threshold exists for the serving or
+    # Phase 19A artifacts, so this is null rather than a fabricated value.
+    threshold: float | None = None
     test_split_kepid_count: int | None = None
     test_segments_count: int | None = None
     accuracy: float | None = None
@@ -66,6 +152,7 @@ class MetricsResponse(BaseModel):
     pr_curve: CurvePointPR | None = None
     history: TrainingHistory | None = None
     notes: str | None = None
+    model_status: ModelStatusResponse | None = None
 
 
 class ProvenanceManifest(BaseModel):
@@ -189,9 +276,13 @@ class ErrorResponse(BaseModel):
 class ReadinessResponse(BaseModel):
     status: Literal["ok", "degraded"]
     pipeline_available: bool
+    # Backward-compatible summary only: true only when loadability is
+    # actually verified (serving model currently loaded). The authoritative
+    # facts live in ``model_status.serving_model``.
     model_loadable: bool
     model_checkpoint_sha256: str | None = None
     notes: list[str] = Field(default_factory=list)
+    model_status: ModelStatusResponse | None = None
 
 
 class DiscoveryCandidateResponse(BaseModel):

@@ -59,30 +59,77 @@ export const MachineLearningPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Honest Scientific Status Banner */}
-      {(!enableBenchmarkDemo || metrics?.status === 'no_verified_artefact_available') && (
+      {/* Honest Scientific Status Banner — Phase 21 unified contract */}
+      {(!enableBenchmarkDemo ||
+        metrics?.status === 'experimental_not_domain_validated' ||
+        metrics?.status === 'no_verified_artefact_available') && (
         <div className="bg-space-900 border border-amber-800/60 rounded-2xl p-6 shadow-xl relative overflow-hidden">
           <div className="flex items-start gap-4">
             <div className="p-3 rounded-xl bg-amber-950/80 border border-amber-700 text-amber-400 shrink-0">
               <AlertTriangle className="w-6 h-6" />
             </div>
             <div className="space-y-2">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-base font-bold text-white font-mono">
-                  STATUS: NO VERIFIED ARTEFACT AVAILABLE
+                  MODEL STATUS: SERVING AND TRAINING ARTIFACTS REPORTED SEPARATELY
                 </h3>
                 <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-amber-950 text-amber-400 border border-amber-800">
-                  PIPELINE GATING
+                  EXPERIMENTAL — DOMAIN VALIDATION PENDING
                 </span>
               </div>
               <p className="text-xs text-slate-300 font-sans leading-relaxed">
                 In strict compliance with <strong>AGENTS.md §3 (Scientific Integrity)</strong>, this application never
-                displays fabricated accuracies or unexecuted evaluation metrics.
-                The official offline training pipeline (Day 4) has not generated a verified <code className="text-cyan-400 font-mono">metrics.json</code> artifact in <code className="text-cyan-400 font-mono">models/</code>.
+                displays fabricated accuracies or unexecuted evaluation metrics. Two distinct artifacts are reported
+                by the backend unified model-status contract; neither state implies the other, and technical
+                loadability never implies scientific validation.
               </p>
-              <div className="text-xs font-mono text-slate-400 pt-1">
-                Reason: Local verified data currently consists of 1 FITS file (KIC 10797460) and 30 planned pilot targets,
-                which is insufficient for meaningful deep neural network generalization.
+              <div className="text-xs font-mono text-slate-400 pt-1 space-y-1.5">
+                {(() => {
+                  const serving = metrics?.model_status?.serving_model;
+                  const training = metrics?.model_status?.training_experiment;
+                  if (!serving && !training) {
+                    return (
+                      <div>
+                        Backend unavailable or model status not reported: serving and
+                        training-experiment states cannot be determined. No threshold or
+                        performance metrics are shown, and none are claimed.
+                      </div>
+                    );
+                  }
+                  return (
+                    <>
+                      <div>
+                        <strong className="text-slate-200">Serving model (Phase 5 AstroNet-derived checkpoint):</strong>{' '}
+                        {serving
+                          ? serving.loaded
+                            ? 'loaded in the backend process (experimental).'
+                            : serving.checkpoint_present && serving.checkpoint_verified
+                              ? 'present and hash-verified locally; not currently loaded (loads lazily on first inference).'
+                              : serving.checkpoint_present
+                                ? 'present but hash verification failed; inference fails closed.'
+                                : 'not present locally; inference fails closed.'
+                          : 'not reported.'}{' '}
+                        Predictions on ASTROTRANSIT data are experimental; ASTROTRANSIT-domain
+                        validation is pending.
+                      </div>
+                      <div>
+                        <strong className="text-slate-200">Phase 19A training experiment (ASTROTRANSIT dual-branch):</strong>{' '}
+                        {training?.training_completed
+                          ? `training completed as an engineering experiment on ${training.n_samples ?? '?'} samples across ${training.n_kepids ?? '?'} KEPIDs (train ${training.train_samples ?? '?'} samples / ${training.train_kepids ?? '?'} KEPIDs; validation ${training.val_samples ?? '?'} / ${training.val_kepids ?? '?'}; test ${training.test_samples ?? '?'} / ${training.test_kepids ?? '?'}). Checkpoint ${training.checkpoint_verified ? 'hash-verified locally' : training.checkpoint_present ? 'present but not hash-verified' : 'not present'}.`
+                          : training
+                            ? 'no completed training run is reported.'
+                            : 'not reported.'}{' '}
+                        This artifact is <strong className="text-amber-300">not served</strong> by the backend, and it has
+                        no scientifically selected threshold or performance claim.
+                      </div>
+                      <div>
+                        Reason no performance metrics are shown: the labelled population is
+                        insufficient for reliable ASTROTRANSIT CNN domain validation, threshold
+                        selection, or scientific performance claims.
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
             </div>
           </div>
@@ -127,36 +174,37 @@ export const MachineLearningPage: React.FC = () => {
           {/* Layer Breakdown */}
           <div className="space-y-3">
             <div className="text-slate-200 font-bold flex items-center gap-1.5 text-xs">
-              <span className="w-2 h-2 rounded-full bg-cyan-400"></span> Layer Stack (Fixed 256-Sample Window)
+              <span className="w-2 h-2 rounded-full bg-cyan-400"></span> Dual-Branch CNN (Global + Local Views)
             </div>
             <div className="space-y-1.5 bg-space-950 p-4 rounded-xl border border-slate-800 text-[11px]">
               <div className="flex justify-between py-1 border-b border-slate-850">
-                <span className="text-slate-400">Input Layer:</span>
-                <span className="text-cyan-300">Tensor (Batch, 256, 1)</span>
+                <span className="text-slate-400">Inputs:</span>
+                <span className="text-cyan-300">global_view (2001, 1) + local_view (201, 1)</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-850">
-                <span className="text-slate-400">Conv1D Block 1:</span>
-                <span className="text-slate-200">32 filters, k=5, BatchNorm, ReLU, MaxPool(2)</span>
+                <span className="text-slate-400">Global branch:</span>
+                <span className="text-slate-200">5 blocks × 2× Conv1D (16/32/64/128/256, k=5, ReLU) + MaxPool</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-850">
-                <span className="text-slate-400">Conv1D Block 2:</span>
-                <span className="text-slate-200">64 filters, k=5, BatchNorm, ReLU, MaxPool(2)</span>
+                <span className="text-slate-400">Local branch:</span>
+                <span className="text-slate-200">2 blocks × 2× Conv1D (16/32, k=5, ReLU) + MaxPool</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-850">
-                <span className="text-slate-400">Conv1D Block 3:</span>
-                <span className="text-slate-200">128 filters, k=3, BatchNorm, ReLU</span>
+                <span className="text-slate-400">Fusion:</span>
+                <span className="text-slate-200">Flatten + concatenate (global before local)</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-850">
-                <span className="text-slate-400">Pooling:</span>
-                <span className="text-slate-200">GlobalAveragePooling1D</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-slate-850">
-                <span className="text-slate-400">Dense Classifier:</span>
-                <span className="text-slate-200">Dense(64, relu) + Dropout(0.3)</span>
+                <span className="text-slate-400">Dense classifier:</span>
+                <span className="text-slate-200">4 × Dense(512, ReLU), dropout 0.0</span>
               </div>
               <div className="flex justify-between py-1">
                 <span className="text-slate-400">Output:</span>
-                <span className="text-emerald-400 font-bold">Dense(1, Sigmoid) ∈ [0, 1]</span>
+                <span className="text-emerald-400 font-bold">Dense(1, Sigmoid) ∈ [0, 1] (raw experimental score)</span>
+              </div>
+              <div className="pt-1 text-slate-500">
+                The serving checkpoint is the external Phase 5 AstroNet TF2 artifact; the Phase 19A
+                training run used an ASTROTRANSIT-owned builder with the same approved input shapes.
+                Neither is ASTROTRANSIT-domain validated.
               </div>
             </div>
           </div>
@@ -177,7 +225,7 @@ export const MachineLearningPage: React.FC = () => {
               </div>
               <div className="flex items-start gap-2">
                 <span className="text-cyan-400 font-bold">•</span>
-                <span><strong>Frozen Test Set:</strong> Zero hyperparameter tuning or early stopping on the test split. Threshold selected on validation only.</span>
+                <span><strong>Frozen Test Set:</strong> No threshold selection, test predictions, or test-performance claims are made for the current artifacts; the labelled population is too small for domain validation.</span>
               </div>
               <div className="flex items-start gap-2">
                 <span className="text-cyan-400 font-bold">•</span>

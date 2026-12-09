@@ -84,27 +84,69 @@ def _reason_counts(reasons: np.ndarray) -> dict[str, int]:
 def preprocess_lightcurve_file(
     path: str | Path,
     config: PreprocessingConfig | str | Path | None = None,
+    *,
+    expected_kepid: int | None = None,
 ) -> PreprocessingResult:
-    """Preprocess a Kepler light-curve FITS file."""
+    """Preprocess a Kepler light-curve FITS file.
+
+    If expected_kepid is provided, target identity is validated before preprocessing.
+    """
     cfg = (
         config
         if isinstance(config, PreprocessingConfig)
         else load_preprocessing_config(config or "preprocessing")
     )
-    lc = read_lightcurve(path)
-    return preprocess_lightcurve(lc.path, lc, cfg)
+    lc = read_lightcurve(path, expected_kepid=expected_kepid)
+    return preprocess_lightcurve(lc.path, lc, cfg, expected_kepid=expected_kepid)
 
 
 def preprocess_lightcurve(
     source_path: str | Path,
     lc: Any,
     config: PreprocessingConfig,
+    *,
+    expected_kepid: int | None = None,
 ) -> PreprocessingResult:
     """Preprocess a loaded LightCurveData object.
 
     ``lc`` is expected to have attributes produced by ``read_lightcurve``.
+    If expected_kepid is provided, lc.kepid must match before processing.
     """
     path = Path(source_path)
+    identity_validation = {
+        "mode": "inspection_only",
+        "validated": False,
+        "expected_kepid": None,
+        "observed_kepid": getattr(lc, "kepid", None),
+        "status": "not_validated",
+    }
+    if expected_kepid is not None:
+        from astrotransit.data.fits_reader import FitsTargetIdentityError
+
+        expected = int(expected_kepid)
+        actual = getattr(lc, "kepid", None)
+        if actual is None:
+            raise FitsTargetIdentityError(
+                f"FITS target identity missing for {path}: expected KEPID {expected}",
+                status="missing_kepid_header",
+                detail={"expected_kepid": expected, "actual_kepid": actual, "path": str(path)},
+            )
+        if int(actual) != expected:
+            raise FitsTargetIdentityError(
+                (
+                    f"FITS target identity mismatch for {path}: "
+                    f"expected KEPID {expected}, got {int(actual)}"
+                ),
+                status="mismatch",
+                detail={"expected_kepid": expected, "actual_kepid": int(actual), "path": str(path)},
+            )
+        identity_validation = {
+            "mode": "target_validated",
+            "validated": True,
+            "expected_kepid": expected,
+            "observed_kepid": int(actual),
+            "status": "match",
+        }
     source_sha256 = sha256_file(path)
     n = int(lc.n_rows)
     time = np.asarray(lc.time_bkjd, dtype=np.float64)
@@ -234,6 +276,7 @@ def preprocess_lightcurve(
             float(combined_time[-1] - combined_time[0]) if len(combined_time) > 1 else 0.0
         ),
         "config_not_scientifically_optimal": True,
+        "target_identity_validation": identity_validation,
     }
 
     return PreprocessingResult(

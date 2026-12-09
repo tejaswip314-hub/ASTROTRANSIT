@@ -275,6 +275,23 @@ fields persisted alongside them.
 | `short_sequence` | Target light curve shorter than the minimum |
 | `unavailable` | File missing or unreadable at source |
 
+### 7.4 CNN dataset artifacts (implemented, D-004/D-005/DS-001..DS-006)
+
+Produced by `scripts/build_cnn_dataset.py` / `astrotransit.dataset.builder.build_dataset`. No raw FITS or secrets stored.
+
+| Artifact | Description |
+|---|---|
+| `shards/<split>_*.npz` | Compressed NPZ tensor shards with `X` `(N_bins,C)`, `y`, `sample_ids`, `coverage_mask` |
+| `samples_metadata.csv` | All extracted candidates with extraction/label/split/provenance fields and exclusion reasons |
+| `supervised_samples_metadata.csv` | Supervised split rows only (`train/val/test`) |
+| `extraction_failures.jsonl` | Failed/excluded extraction records |
+| `split_manifest.json` | KEPID-grouped split report, counts, excluded targets, seed/fractions |
+| `label_map.json` | D-001 label mapping summary |
+| `audit_report.json` / `audit_report.md` | Counts, exclusions, audits, limitations, warnings, checksums |
+| `checksums.sha256` | SHA-256 checksums for generated artifacts |
+
+Tensor representations (experimental, UNVALIDATED): `flux_only (N,1)`, `flux_plus_coverage (N,2)`. Empty bins are NaN in raw flux but explicitly filled to 0 in tensor where coverage mask is 0; coverage mask preserves missingness. Bin counts supported: 128/256/512.
+
 ---
 
 ## 8. Provenance record
@@ -332,3 +349,5 @@ kepid,kepoi_name,kepler_name,ra,ra_err,ra_str,dec,dec_err,dec_str,koi_gmag,koi_g
 | 2026-11-27 | Template created; KOI columns verified live; FITS and quality tables pending |
 | 2026-11-27 | Day 1: KOI snapshot verified (9564 rows); FITS product inspected; quality table transcribed from the Kepler Archive Manual; `SAP_QUALITY` finding recorded |
 | 2026-11-27 | Day 1 final validation: D1-06 light curve plotted; quality bit audit corrected via KSCI-19116-002 Appendix A (bit 20 = 524288, bits 20-21 K2-only); quality==0 documented as candidate policy requiring evaluation |
+| 2026-11-28 | CNN dataset builder implemented (DS-001..DS-006, D-001/D-011/D-004/D-005): added dataset artifact schema, NPZ/metadata/manifest/checksum outputs, and smoke validation on verified KIC 10797460 Q2 + KOI snapshot (insufficient for meaningful CNN training) |
+| 2026-11-28 | 30-KEPID pilot readiness workflow implemented offline: deterministic selection manifest (30 unique KEPIDs, seed 42, real local KOI snapshot), MAST availability/download safety gates, pilot manifests/CLI/tests; no downloads or network acquisition executed |

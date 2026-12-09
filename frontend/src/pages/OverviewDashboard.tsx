@@ -8,6 +8,7 @@ import { NavTab } from '../components/layout/Navbar';
 import { BackendHealth, BackendReadiness, ModelMetrics } from '../types';
 import { apiClient, CandidatesResult } from '../api/client';
 import { CATALOGUE_SNAPSHOT_METADATA, VERIFIED_DOWNLOAD_MANIFEST } from '../data/astroData';
+import { CosmicStarfield } from '../components/background/CosmicStarfield';
 
 type ReadinessState =
   | BackendReadiness
@@ -99,15 +100,40 @@ export const OverviewDashboard: React.FC<Props> = ({ onNavigate, health, readine
   const koiCount = datasetInfo?.total_koi_snapshot ?? CATALOGUE_SNAPSHOT_METADATA.row_count;
   const verificationTs = datasetInfo?.verification_timestamp || VERIFIED_DOWNLOAD_MANIFEST.verification_timestamp_utc;
 
-  const modelLoadable = Boolean(readiness && readiness.status !== 'offline' && readiness.model_loadable);
+  // Phase 21 unified contract: serving (Phase 5) and training-experiment
+  // (Phase 19A) states are reported independently, never conflated.
+  const modelStatus =
+    metrics?.model_status ??
+    (readiness && readiness.status !== 'offline' ? readiness.model_status : undefined) ??
+    health.model_status;
+  const serving = modelStatus?.serving_model;
+  const trainingExperiment = modelStatus?.training_experiment;
+  const backendOnline = Boolean(readiness && readiness.status !== 'offline');
+  const servingLoaded = Boolean(backendOnline && serving?.loaded);
+  const servingVerified = Boolean(
+    backendOnline && serving?.checkpoint_present && serving?.checkpoint_verified,
+  );
+  const servingStateLabel = !backendOnline
+    ? 'Unknown (backend offline)'
+    : servingLoaded
+      ? 'Loaded (experimental)'
+      : servingVerified
+        ? 'Verified, not loaded (experimental)'
+        : serving
+          ? serving.checkpoint_present
+            ? 'Checkpoint present — hash mismatch (inference fails closed)'
+            : 'No serving checkpoint present (inference fails closed)'
+          : 'Not checked';
   const readinessKnown = Boolean(readiness);
   const modelStatusLabel = !readinessKnown
     ? 'Readiness not checked'
     : readiness?.status === 'offline'
       ? 'Backend unavailable / readiness unknown'
-      : modelLoadable
-        ? 'CNN checkpoint loadable (experimental; not ASTROTRANSIT-validated)'
-        : 'CNN model unavailable (inference will fail closed)';
+      : servingLoaded
+        ? 'Phase 5 serving checkpoint loaded (experimental; not ASTROTRANSIT-domain validated)'
+        : servingVerified
+          ? 'Phase 5 serving checkpoint present and hash-verified, not yet loaded (experimental; not ASTROTRANSIT-domain validated)'
+          : 'Phase 5 serving checkpoint unavailable; inference will fail closed';
 
   const candidateLabel = !candidates
     ? 'Checking...'
@@ -142,20 +168,30 @@ export const OverviewDashboard: React.FC<Props> = ({ onNavigate, health, readine
       icon: <Layers className="w-4 h-4" />,
     },
     {
-      name: 'CNN training / evaluation',
-      status: modelLoadable ? 'Checkpoint loadable (experimental)' : 'Model unavailable',
-      detail: modelLoadable
-        ? `Backend can load verified checkpoint for experimental inference${readiness && 'model_checkpoint_sha256' in readiness && readiness.model_checkpoint_sha256 ? ` (SHA-256 ${String(readiness.model_checkpoint_sha256).slice(0, 12)}...)` : ''}. Not ASTROTRANSIT-domain scientifically validated.`
-        : (readiness?.status === 'offline' ? 'Backend offline; model loadability unknown.' : 'No loadable CNN checkpoint reported by backend readiness.'),
-      tone: modelLoadable ? 'warn' as const : 'bad' as const,
+      name: 'CNN serving / training experiments',
+      status: servingLoaded
+        ? 'Serving loaded (experimental)'
+        : servingVerified
+          ? 'Serving verified, not loaded (experimental)'
+          : 'Serving unavailable',
+      detail: !backendOnline
+        ? 'Backend offline; serving and training-experiment states unknown.'
+        : `${servingStateLabel}. ${
+            trainingExperiment?.training_completed
+              ? `Phase 19A dual-branch training completed experimentally (${trainingExperiment.n_samples ?? '?'} samples / ${trainingExperiment.n_kepids ?? '?'} KEPIDs); not served, no performance claim.`
+              : 'Phase 19A training experiment not reported completed.'
+          } Load state never implies ASTROTRANSIT-domain validation.`,
+      tone: servingLoaded || servingVerified ? ('warn' as const) : ('bad' as const),
       icon: <Cpu className="w-4 h-4" />,
     },
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="relative">
+      <CosmicStarfield />
+      <div className="relative z-10 space-y-8">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-b from-space-900 via-space-900 to-space-950 p-6 sm:p-8 lg:p-10 shadow-2xl">
+      <section className="relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-b from-space-900/72 via-space-900/68 to-space-950/78 p-6 sm:p-8 lg:p-10 shadow-2xl">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-24 right-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl" />
           <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl" />
@@ -199,7 +235,8 @@ export const OverviewDashboard: React.FC<Props> = ({ onNavigate, health, readine
               <div className="space-y-2.5">
                 <MetricRow label="Backend API" value={health.status === 'ok' ? 'Reachable' : health.status === 'degraded' ? 'Degraded' : 'Unavailable'} tone={health.status === 'ok' ? 'text-emerald-300' : health.status === 'degraded' ? 'text-amber-300' : 'text-slate-400'} />
                 <MetricRow label="Readiness" value={readiness ? (readiness.status === 'offline' ? 'Unavailable' : readiness.status) : 'Unknown'} tone={readiness?.status === 'ok' ? 'text-emerald-300' : readiness?.status === 'degraded' ? 'text-amber-300' : 'text-slate-400'} />
-                <MetricRow label="CNN model loadable" value={readiness?.status === 'offline' ? 'Unknown (backend offline)' : modelLoadable ? 'Yes (experimental)' : 'No'} tone={modelLoadable ? 'text-cyan-300' : 'text-amber-300'} />
+                <MetricRow label="Serving model (Phase 5)" value={servingStateLabel} tone={servingLoaded || servingVerified ? 'text-cyan-300' : 'text-amber-300'} />
+                <MetricRow label="Phase 19A training" value={!backendOnline ? 'Unknown (backend offline)' : trainingExperiment?.training_completed ? `Completed — ${trainingExperiment.n_samples ?? '?'} samples / ${trainingExperiment.n_kepids ?? '?'} KEPIDs (not served)` : trainingExperiment ? 'Not reported completed' : 'Not checked'} tone={trainingExperiment?.training_completed ? 'text-cyan-300' : 'text-amber-300'} />
                 <MetricRow label="Data source" value={isLive ? 'Live backend' : 'Offline verified manifest'} tone={isLive ? 'text-emerald-300' : 'text-cyan-300'} />
                 <MetricRow label="Last verified" value={<span className="break-all">{verificationTs}</span>} />
               </div>
@@ -274,18 +311,26 @@ export const OverviewDashboard: React.FC<Props> = ({ onNavigate, health, readine
                 <div className="flex items-center gap-2 text-slate-400 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> Checking model...</div>
               ) : (
                 <>
-                  <div className="text-2xl font-bold text-white mb-1">{modelLoadable ? 'Loadable' : 'Unavailable'}</div>
+                  <div className="text-2xl font-bold text-white mb-1">{servingLoaded ? 'Loaded' : servingVerified ? 'Verified' : 'Unavailable'}</div>
                   <div className="text-xs text-slate-400">{modelStatusLabel}</div>
                 </>
               )}
             </div>
             <div className="mt-4 pt-3 border-t border-slate-800/80 text-[11px] space-y-1">
-              {modelLoadable ? (
-                <span className="text-cyan-300 flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5" /> Backend reports CNN checkpoint loadable</span>
+              {servingLoaded ? (
+                <span className="text-cyan-300 flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5" /> Phase 5 serving checkpoint loaded in backend process (experimental)</span>
+              ) : servingVerified ? (
+                <span className="text-cyan-300 flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5" /> Phase 5 serving checkpoint verified; not loaded yet</span>
               ) : (
-                <span className="text-amber-400 flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" /> CNN inference unavailable / not loadable</span>
+                <span className="text-amber-400 flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" /> Phase 5 serving checkpoint unavailable; inference fails closed</span>
               )}
               <div className="text-slate-500">Experimental raw scores only; not scientifically validated.</div>
+              {trainingExperiment?.training_completed && (
+                <div className="text-slate-400">
+                  Phase 19A dual-branch training completed ({trainingExperiment.n_samples ?? '?'} samples / {trainingExperiment.n_kepids ?? '?'} KEPIDs); checkpoint{' '}
+                  {trainingExperiment.checkpoint_verified ? 'hash-verified' : 'not verified'}; <span className="text-amber-300">not served</span>. No scientifically selected threshold or performance claim.
+                </div>
+              )}
             </div>
           </div>
 
@@ -544,6 +589,7 @@ export const OverviewDashboard: React.FC<Props> = ({ onNavigate, health, readine
           </div>
         </div>
       </section>
+      </div>
     </div>
   );
 };

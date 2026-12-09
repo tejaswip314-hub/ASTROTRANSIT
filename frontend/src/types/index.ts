@@ -79,13 +79,78 @@ export interface ProvenanceManifest {
   time_system: string;
 }
 
+/**
+ * Phase 21 unified model-status contract mirroring backend/app/schemas.py.
+ * Presence, hash verification, loadability and loaded state are separate
+ * facts; neither artifact block can be used to imply the other.
+ */
+export interface ServingModelStatus {
+  model_name: string;
+  artifact_role: 'serving';
+  checkpoint_path: string;
+  expected_checkpoint_sha256: string;
+  checkpoint_present: boolean;
+  checkpoint_sha256: string | null;
+  checkpoint_verified: boolean;
+  /** True only when loadability verified (model loaded in this process); null = not checked. */
+  loadable: boolean | null;
+  loaded: boolean;
+  load_state: 'loaded' | 'load_failed' | 'blocked_unverified_checkpoint' | 'unknown_not_checked';
+  load_error?: { code?: string; message?: string } | null;
+  experimental: boolean;
+  scientifically_validated: boolean;
+  domain_validation_status: 'not_domain_validated';
+  validation_note: string;
+}
+
+export interface TrainingExperimentStatus {
+  experiment_name: string;
+  artifact_role: 'training_experiment';
+  artifact_dir: string;
+  directory_present: boolean;
+  metadata_present: boolean;
+  training_status: string | null;
+  training_completed: boolean;
+  epochs_run: number | null;
+  checkpoint_present: boolean;
+  checkpoint_sha256: string | null;
+  expected_checkpoint_sha256: string;
+  checkpoint_verified: boolean;
+  final_checkpoint_present: boolean;
+  final_checkpoint_sha256: string | null;
+  expected_final_checkpoint_sha256: string;
+  final_checkpoint_verified: boolean;
+  loaded: boolean;
+  served: boolean;
+  n_samples: number | null;
+  n_kepids: number | null;
+  train_samples: number | null;
+  train_kepids: number | null;
+  val_samples: number | null;
+  val_kepids: number | null;
+  test_samples: number | null;
+  test_kepids: number | null;
+  threshold_selected: boolean;
+  threshold: number | null;
+  experimental: boolean;
+  scientifically_validated: boolean;
+  domain_validation_status: 'not_domain_validated';
+  validation_note: string;
+}
+
+export interface ModelStatus {
+  serving_model: ServingModelStatus;
+  training_experiment: TrainingExperimentStatus;
+}
+
 export interface ModelMetrics {
   model_name: string;
   model_version: string;
   run_id: string;
-  status: 'trained' | 'evaluating' | 'no_verified_artefact_available';
+  status: 'trained' | 'evaluating' | 'no_verified_artefact_available' | 'experimental_not_domain_validated';
   created_utc?: string;
-  threshold: number;
+  /** Null: no scientifically selected threshold exists for either artifact. */
+  threshold: number | null;
   test_split_kepid_count?: number;
   test_segments_count?: number;
   accuracy?: number;
@@ -117,6 +182,7 @@ export interface ModelMetrics {
     val_accuracy: number[];
   };
   notes?: string;
+  model_status?: ModelStatus;
 }
 
 export interface BackendHealth {
@@ -124,6 +190,7 @@ export interface BackendHealth {
   model_loaded: boolean;
   model_version?: string;
   uptime_s?: number;
+  model_status?: ModelStatus;
 }
 
 export interface BackendReadiness {
@@ -132,6 +199,7 @@ export interface BackendReadiness {
   model_loadable: boolean;
   model_checkpoint_sha256?: string | null;
   notes?: string[];
+  model_status?: ModelStatus;
 }
 
 export interface DiscoveryCandidateResult {

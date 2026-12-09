@@ -182,6 +182,25 @@ catalogue checksum, row count, disposition separation and FITS checksum against 
 
 ---
 
+## Deployment (private staging)
+
+Docker packaging (backend + frontend/nginx), environment configuration,
+Phase 5 checkpoint provisioning, and the private-staging security boundary
+are documented in [`DEPLOYMENT.md`](DEPLOYMENT.md). Quick start:
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+```
+
+The serving checkpoint is provisioned by the operator (never committed or
+baked into images); without it the deployment still builds and starts, and
+the API honestly reports the serving model as unavailable. **Public
+internet exposure is blocked** until authentication and rate limiting are
+implemented — see `DEPLOYMENT.md`.
+
+---
+
 ## Scientific decisions
 
 | ID | Question | Status |

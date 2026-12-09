@@ -134,13 +134,13 @@ export const apiClient = {
     }
 
     return {
-      model_name: 'astrotransit_1d_cnn',
-      model_version: 'v1-unvalidated',
-      run_id: 'pending-training-pipeline',
-      status: 'no_verified_artefact_available',
-      threshold: 0.5,
+      model_name: 'backend_unavailable',
+      model_version: 'backend_unavailable',
+      run_id: 'backend_unavailable',
+      status: 'experimental_not_domain_validated',
+      threshold: null,
       notes:
-        'No verified training metrics artifact exists yet in models/. The scientific processing pipeline has not completed CNN training.',
+        'Backend unavailable: model status and metrics cannot be determined. No threshold or performance metrics are shown, and none are claimed. When the backend is reachable, /metrics reports the Phase 5 serving checkpoint (experimental, not domain validated) and the Phase 19A training-only experiment separately.',
     };
   },
 

@@ -79,11 +79,21 @@ def test_upload_ui_is_enabled_with_experimental_labeling_and_no_fabricated_predi
     # The honesty requirements are preserved and updated below; no fabricated
     # prediction, threshold, or binary classification may be promised.
     text = read("frontend/src/pages/TransitAnalysis.tsx")
-    backend_ready = (
-        "Backend ready. CNN checkpoint is loadable (experimental; not "
-        "ASTROTRANSIT-domain scientifically validated)."
+    # Phase 21: banner distinguishes loaded vs verified-not-loaded serving
+    # states; loadability claims require backend hash verification.
+    backend_ready_verified = (
+        "Backend ready. Phase 5 serving checkpoint is present and "
+        "hash-verified but not yet loaded; it loads lazily on first "
+        "inference (experimental; not ASTROTRANSIT-domain scientifically "
+        "validated)."
     )
-    assert backend_ready in text
+    backend_ready_loaded = (
+        "Backend ready. Phase 5 serving checkpoint is loaded (experimental "
+        "raw scores; not ASTROTRANSIT-domain scientifically validated)."
+    )
+    assert backend_ready_verified in text
+    assert backend_ready_loaded in text
+    assert "CNN checkpoint is loadable" not in text
     assert "experimental raw model outputs only" in text
     assert "manual FITS upload remains available as an optional advanced path" in text
     # real backend analysis call (no legacy /predict simulation)

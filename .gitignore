@@ -78,3 +78,7 @@ frontend/coverage/
 
 # --- notebooks / report scratch --------------------------------------------
 reports/figures/*.tmp
+/data/models/
+/external/astronet_tf2/
+# Operator-provisioned serving checkpoint (never commit weights; see DEPLOYMENT.md)
+/model-artifacts/phase5/*.keras

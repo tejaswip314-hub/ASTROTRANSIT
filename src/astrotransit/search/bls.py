@@ -6,6 +6,8 @@ ephemerides or labels are used in discovery.
 
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -13,8 +15,7 @@ from typing import Any
 import numpy as np
 from astropy.timeseries import BoxLeastSquares
 
-from astrotransit.preprocessing.models import PreprocessingResult
-from astrotransit.search.config import load_search_config
+from astrotransit.search.config import load_search_config, validate_search_config
 from astrotransit.search.models import BLSCandidate, BLSSearchConfig, BLSSearchResult
 
 
@@ -23,22 +24,10 @@ class BLSSearchError(ValueError):
 
 
 def _validate_config(config: BLSSearchConfig) -> None:
-    if config.period_min_days <= 0 or config.period_max_days <= 0:
-        raise BLSSearchError("period bounds must be positive")
-    if config.period_min_days >= config.period_max_days:
-        raise BLSSearchError("period_min_days must be < period_max_days")
-    if config.duration_min_hours <= 0 or config.duration_max_hours <= 0:
-        raise BLSSearchError("duration bounds must be positive")
-    if config.duration_min_hours >= config.duration_max_hours:
-        raise BLSSearchError("duration_min_hours must be < duration_max_hours")
-    if config.min_n_transits < 1:
-        raise BLSSearchError("min_n_transits must be >= 1")
-    if config.frequency_factor <= 0:
-        raise BLSSearchError("frequency_factor must be > 0")
-    if config.n_durations < 1:
-        raise BLSSearchError("n_durations must be >= 1")
-    if config.top_n_peaks < 1:
-        raise BLSSearchError("top_n_peaks must be >= 1")
+    try:
+        validate_search_config(config)
+    except ValueError as exc:
+        raise BLSSearchError(str(exc)) from exc
 
 
 def _duration_grid(config: BLSSearchConfig) -> np.ndarray:
@@ -365,8 +354,24 @@ def search_bls(
                         f"possible_alias_{name}_of_rank_{prev.statistics.get('rank')}"
                     )
 
+        target_str = (
+            f"kep{int(target_id):09d}" if isinstance(target_id, (int, np.integer)) or (isinstance(target_id, str) and str(target_id).isdigit())  # noqa: E501
+            else str(target_id or "target")
+        )
+        sig_payload = {
+            "target_id": target_id,
+            "rank": rank,
+            "period_days": round(period, 12),
+            "epoch_bkjd": round(t0, 12),
+            "duration_hours": round(duration * 24.0, 12),
+            "search_config": asdict(cfg),
+            "source_sha256": source_sha256,
+        }
+        candidate_signature = hashlib.sha256(
+            json.dumps(sig_payload, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")  # noqa: E501
+        ).hexdigest()
         cand = BLSCandidate(
-            candidate_id=f"{target_id or 'target'}-bls-{rank:02d}",
+            candidate_id=f"{target_str}-bls-{rank:04d}-{candidate_signature[:12]}",
             target_id=target_id,
             period_days=period,
             epoch_bkjd=t0,
@@ -387,6 +392,9 @@ def search_bls(
                 "objective": cfg.objective,
                 "config": asdict(cfg),
                 "source_sha256": source_sha256,
+                "candidate_signature_sha256": candidate_signature,
+                "discovery_mode": (preprocessing_provenance or {}).get("discovery_mode", "single_source"),  # noqa: E501
+                "source_fits_sha256s": (preprocessing_provenance or {}).get("source_fits_sha256s", [source_sha256] if source_sha256 else []),  # noqa: E501
                 "snr_field": "astropy_depth_snr",
             },
         )
@@ -421,7 +429,7 @@ def search_bls(
 
 
 def search_bls_from_preprocessing(
-    result: PreprocessingResult,
+    result: Any,
     config: BLSSearchConfig | str | Path | None = None,
 ) -> BLSSearchResult:
     """Run BLS on a PreprocessingResult's combined valid observations."""

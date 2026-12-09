@@ -3,8 +3,8 @@
 Live delivery plan. Source of truth for what is actually done.
 Deliverables and gates come from `TECHNICAL_SPEC.md` §14 and §12.2.
 
-**Last updated:** 2026-11-27
-**Current phase:** Architecture reset - independent discovery direction (documentation/planning). Day 1/2 evidence preserved; D-002/D-003 revised proposals require explicit approval before implementation.
+**Last updated:** 2026-11-29
+**Current phase:** 30-KEPID pilot readiness workflow implemented offline. Frontend fully built and verified (1593 modules, exit 0). Simulator usability improvements complete: 3D/2D synchronization, 5-step guided tour, host-star identity panels, parameter docs, dashboard data corrected to 471 FITS from verified manifest. Backend (FastAPI) not yet started; frontend operates in graceful offline mode. Approved policies D-001..D-005, D-007, D-008, D-011..D-013, DS-001..DS-006 remain in force. Dataset remains insufficient for meaningful CNN training.
 
 ---
 
@@ -130,8 +130,10 @@ bit table is transcribed from the Kepler Archive Manual.
 | D3-03 | Class distribution analysis per split | `reports/experiments/day3_class_balance.md` | Counts derived from manifest, not estimated | Not started |
 | D3-04 | Baseline feature extraction + classifier | `models/baseline.py` | Trains on train split, evaluates on val split | Not started |
 | D3-05 | Baseline evaluation record | `reports/experiments/baseline_metrics.json` | Metrics reproducible from stored predictions | Not started |
+| D3-06 | CNN dataset builder (phase-folded BLS-aligned tensors, eligibility, KEPID split, NPZ/manifest/audit/checksums, CLI, tests) | `src/astrotransit/dataset/`, `config/dataset.yaml`, `scripts/build_cnn_dataset.py`, `tests/test_dataset/` | `pytest -q` 103 passed; `ruff check .` pass; smoke build on verified FITS+KOI with `--allow-small-dataset` | **Done** (insufficient data for meaningful CNN training) |
+| D3-07 | 30-KEPID pilot acquisition/readiness workflow (offline implementation only) | `src/astrotransit/pilot/`, `scripts/pilot_workflow.py`, `tests/test_pilot/`, `data/manifests/pilot_selection_30_2026-11-28.json`, readiness report | `pytest -q` 117 passed; `ruff check .` pass; selection manifest has 30 unique KEPIDs from real local KOI snapshot; no downloads/network | **Done** (no data downloaded; availability/processing NOT MEASURED) |
 
-**Exit criteria:** G3 passes. Training is blocked until it does.
+**Exit criteria:** G3 passes. Training is blocked until it does. Dataset builder implemented but current local verified data insufficient for meaningful CNN training/evaluation. Pilot workflow ready; actual MAST acquisition/processing requires separate user authorization.
 
 ---
 
@@ -210,6 +212,7 @@ bit table is transcribed from the Kepler Archive Manual.
 | X-03 | Logging configuration with request IDs | Not started |
 | X-04 | Dependency pinning + environment capture | **Done** (direct pins; transitive capture at training time) |
 | X-05 | Licence/attribution section for NASA data | **Done** (README attribution section) |
+| X-06 | CNN dataset architecture design/audit (independent BLS candidates, D-001/D-011 labels, KEPID split, leakage controls) | **Done** (design only; no implementation) — `reports/experiments/CNN_DATASET_DESIGN.md` |
 
 ---
 
@@ -217,19 +220,27 @@ bit table is transcribed from the Kepler Archive Manual.
 
 | ID | Question | Blocks | Status |
 |---|---|---|---|
-| D-001 | Label source field — `koi_pdisposition` approved (2026-11-27) | D2-02, D3-01 | **Resolved** (see `reports/experiments/D001_DECISION_RECORD.md`) |
+| D-001 | Label source field - `koi_pdisposition` approved (2026-11-27) | D2-02, D3-01 | **Approved/Resolved** (see `reports/experiments/D001_DECISION_RECORD.md`) |
 | D-002 (original) | Inference without ephemeris (reject proposed) | - | **Superseded 2026-11-27** (history preserved) |
 | D-003 (original) | Catalogue-ephemeris bias acceptance | - | **Superseded/reassessed 2026-11-27** |
-| D-002 (revised) | Independent blind full-LC BLS search -> estimated ephemerides -> CNN candidate classification; no catalogue ephemeris in search | D2+ | **Proposed - requires approval** |
-| D-003 (revised) | Catalogue ephemeris prohibited in search; controlled post-hoc matching/evaluation only | D2+, eval | **Proposed - requires approval** |
-| D-011 | Candidate-to-KOI matching tolerances/alias handling | eval | **Approved (2026-11-28)** ? originally proposed; numerical tolerances unvalidated, experiment selection required |
-| D-012 | BLS search configuration/grid | D2+ | **Proposed - requires approval** |
-| D-013 | 6 Dec MVP scope (targets/quarters/compute) | planning | **Proposed - requires approval** |
-| D-004 | Segment strategy A vs B | D2-06 | Open |
-| D-005 | Sequence length `N` | D2-06, D4-01 | Open |
-| D-008 | Multi-quarter handling | D2-06 | Open |
+| D-002 (revised) | Independent blind full-LC BLS search -> estimated ephemerides -> CNN candidate classification; no catalogue ephemeris in search | D2+ | **Approved (policy)**; implementation partial; numerical thresholds UNVALIDATED |
+| D-003 (revised) | Catalogue ephemeris prohibited in search; controlled post-hoc matching/evaluation only | D2+, eval | **Approved (policy)**; implementation partial; numerical thresholds UNVALIDATED |
+| D-004 | Phase-folded, transit-centred, fixed-length flux sequence as primary MVP representation | D3-06 | **Approved (policy)**; implemented; parameter choices UNVALIDATED |
+| D-005 | Evaluate 128, 256, 512 bins; choose by measured resolution/occupancy/coverage | D3-06 | **Approved (policy)**; no bin count scientifically validated |
+| D-007 | Conservative transit-preserving detrending; injection-and-recovery validation required | preprocessing | **Approved (policy)**; implementation present; parameters UNVALIDATED |
+| D-008 | Process quarters/uninterrupted segments independently; preserve timestamps/gaps; no long-gap/quarter-boundary interpolation | preprocessing | **Approved (policy)**; implementation present |
+| D-011 | Post-discovery candidate-to-KOI matching (KEPID, period/alias, epoch, duration); ambiguous/unmatched not auto-FP | matching/eval | **Approved (policy)**; numerical tolerances/score weights UNVALIDATED |
+| D-012 | Initial BLS configuration for independent discovery | search | **Approved (policy)**; numerical grid/thresholds UNVALIDATED; 2026-11-28 incompatible default `duration_max_hours` made config-compatible as PROPOSED UNVALIDATED numerical adjustment for review |
+| D-013 | MVP prioritizes complete, scientifically honest end-to-end pipeline over large unreliable dataset | planning | **Approved (policy)**; current local dataset insufficient for meaningful CNN training |
+| DS-001 | Only sufficiently unambiguous D-011 matches with complete evidence, no hard contradictions, and valid D-001 labels enter supervised dataset | dataset | **Approved (policy)**; implemented |
+| DS-002 | Minimum observation/transit/occupancy thresholds determined from diagnostics/validation; no arbitrary fixed thresholds | dataset | **Approved (policy)**; current thresholds UNVALIDATED initial settings |
+| DS-003 | Exclude mixed-label KEPIDs from supervised training initially; preserve in audit with reasons | dataset/split | **Approved (policy)**; implemented |
+| DS-004 | Retain distinct candidates; all candidates from same KEPID in same split | dataset/split | **Approved (policy)**; implemented |
+| DS-005 | Versioned NPZ tensor shards, manifests, checksums, separate metadata | dataset/storage | **Approved (policy)**; implemented; checksum ordering fixed 2026-11-28 |
+| DS-006 | Compare flux-only and flux-plus-coverage-mask experimentally; do not assume mask improves performance | dataset/experiments | **Approved (policy)**; both representations supported; no performance claim |
 | D-009 | Deployment target | D7-03 | Open |
 | D-010 | Upload persistence policy | D5-06 | Open |
+
 
 Full descriptions: `TECHNICAL_SPEC.md` §18.
 

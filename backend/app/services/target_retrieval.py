@@ -753,9 +753,8 @@ def start_target_analysis_job(
             cleaned.append(int(q))
         quarters = sorted(set(cleaned)) or None
 
-    job_id = str(uuid.uuid4())
     job = {
-        "job_id": job_id,
+        "job_id": str(uuid.uuid4()),
         "kepid": int(kepid),
         "status": "queued",
         "stage": "queued",
@@ -764,7 +763,26 @@ def start_target_analysis_job(
         "result": None,
     }
     with _JOBS_LOCK:
-        _JOBS[job_id] = job
+        # Bounded concurrency + bounded storage (Phase 22): reject new work
+        # when too many jobs are active, and evict oldest terminal jobs so
+        # the in-memory store cannot grow without bound in a long-running
+        # process. Rejected starts surface as HTTP 429 in the route layer.
+        active = sum(1 for j in _JOBS.values() if j["status"] in {"queued", "running"})
+        if active >= max(1, int(settings.max_active_target_jobs)):
+            raise TargetLimitError(
+                "Too many active target-analysis jobs; retry when one completes."
+            )
+        stored_cap = max(1, int(settings.max_stored_target_jobs))
+        while len(_JOBS) >= stored_cap:
+            oldest_terminal = next(
+                (jid for jid, j in _JOBS.items() if j["status"] not in {"queued", "running"}),
+                None,
+            )
+            if oldest_terminal is None:
+                break
+            del _JOBS[oldest_terminal]
+        _JOBS[job["job_id"]] = job
+    job_id = job["job_id"]
     thread = threading.Thread(
         target=_run_target_analysis_job,
         args=(job_id, int(kepid), quarters),

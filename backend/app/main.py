@@ -22,9 +22,10 @@ if str(_SRC) not in sys.path:
 
 from .api.routes import router  # noqa: E402
 from .core.config import settings  # noqa: E402
+from .core.request_limits import UploadSizeLimitMiddleware  # noqa: E402
 
 logging.basicConfig(
-    level=logging.INFO,
+    level=getattr(logging, settings.log_level),
     format="%(asctime)s %(levelname)s %(name)s %(message)s",
 )
 logger = logging.getLogger(__name__)
@@ -38,10 +39,12 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type"],
 )
+# Reject oversized uploads from Content-Length before body buffering.
+app.add_middleware(UploadSizeLimitMiddleware)
 
 app.include_router(router, prefix=settings.api_prefix)
 

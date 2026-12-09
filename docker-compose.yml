@@ -1,0 +1,53 @@
+# ASTROTRANSIT private-staging deployment (Phase 22).
+# Usage: cp .env.example .env  (adjust values)  &&  docker compose up --build
+# See DEPLOYMENT.md for checkpoint provisioning and security limitations.
+# PUBLIC INTERNET EXPOSURE IS NOT APPROVED: the app has no authentication or
+# rate limiting. The backend port is bound to localhost only by default.
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    image: astrotransit-backend:phase22
+    restart: unless-stopped
+    environment:
+      # Checkpoint provisioned by the operator into the bind-mounted dir.
+      ASTROTRANSIT_SERVING_CHECKPOINT: /models/phase5/best_model.keras
+      # Expected SHA-256 stays pinned in code unless explicitly overridden.
+      ASTROTRANSIT_SERVING_CHECKPOINT_SHA256: ${ASTROTRANSIT_SERVING_CHECKPOINT_SHA256:-}
+      ASTROTRANSIT_DATA_DIR: /app/data
+      ASTROTRANSIT_ROOT: /app
+      ASTROTRANSIT_LOG_LEVEL: ${ASTROTRANSIT_LOG_LEVEL:-INFO}
+      ASTROTRANSIT_MAX_UPLOAD_BYTES: ${ASTROTRANSIT_MAX_UPLOAD_BYTES:-52428800}
+      ASTROTRANSIT_CORS_ORIGINS: ${ASTROTRANSIT_CORS_ORIGINS:-http://localhost:8080}
+      ASTROTRANSIT_MAST_RETRIEVAL_ENABLED: ${ASTROTRANSIT_MAST_RETRIEVAL_ENABLED:-true}
+    ports:
+      # Localhost-only: reached by browsers via the frontend proxy, and by
+      # the operator directly for debugging. Never publish beyond staging.
+      - "127.0.0.1:${ASTROTRANSIT_BACKEND_PORT:-8000}:8000"
+    volumes:
+      # Operator-provisioned Phase 5 checkpoint (read-only). The host dir
+      # may be empty on a clean clone: the backend then honestly reports
+      # the serving model as not provisioned (see DEPLOYMENT.md).
+      - ${ASTROTRANSIT_CHECKPOINT_HOST_DIR:-./model-artifacts/phase5}:/models/phase5:ro
+      # Downloaded MAST FITS cache persists across container recreation.
+      - mast-cache:/app/data/cache/mast_downloads
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Same-origin relative API path; nginx proxies to backend:8000.
+        VITE_API_BASE_URL: /api/v1
+    image: astrotransit-frontend:phase22
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${ASTROTRANSIT_HTTP_PORT:-8080}:80"
+
+volumes:
+  mast-cache:

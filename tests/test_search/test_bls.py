@@ -171,6 +171,38 @@ def test_invalid_config_raises():
         search_bls(time, flux, err, config=fast_cfg(period_min_days=10.0, period_max_days=5.0))
 
 
+def test_duration_max_not_shorter_than_period_min_raises_clear_error():
+    # Regression: Astropy BLS requires max(duration) < min(period).
+    # 15h = 0.625d >= 0.5d period_min -> must fail clearly, no silent change.
+    cfg = fast_cfg(period_min_days=0.5, period_max_days=30.0, duration_max_hours=15.0)
+    with pytest.raises(BLSSearchError) as excinfo:
+        search_bls(*make_synthetic(with_transit=False)[:3], config=cfg)
+    msg = str(excinfo.value)
+    assert "duration_max_hours" in msg
+    assert "period_min_days" in msg
+    assert "Astropy BoxLeastSquares requires max(duration) < min(period)" in msg
+    # config object unchanged
+    assert cfg.duration_max_hours == 15.0
+    assert cfg.period_min_days == 0.5
+
+
+def test_load_search_config_rejects_duration_period_incompatibility(tmp_path):
+    from astrotransit.search.config import SearchConfigError, load_search_config
+
+    cfg_path = tmp_path / "search.yaml"
+    cfg_path.write_text(
+        "search:\n"
+        "  period_min_days: 0.5\n"
+        "  period_max_days: 30.0\n"
+        "  duration_min_hours: 0.5\n"
+        "  duration_max_hours: 15.0\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(SearchConfigError) as excinfo:
+        load_search_config(cfg_path)
+    assert "shorter than period_min_days" in str(excinfo.value)
+
+
 def test_compute_stats_tuple_extraction_and_snr_fields():
     time, flux, err = make_synthetic(period=5.0, duration_hours=3.0, depth=0.01, noise=0.0005)
     res = search_bls(time, flux, err, config=fast_cfg(period_max_days=15.0), target_id="T")

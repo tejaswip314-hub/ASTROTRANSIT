@@ -68,6 +68,15 @@ class FitsReadError(RuntimeError):
     """Raised when a file cannot be opened as FITS."""
 
 
+class FitsTargetIdentityError(ValueError):
+    """Raised when FITS target identity is missing, conflicting, or mismatched."""
+
+    def __init__(self, message: str, *, status: str, detail: dict[str, Any] | None = None):
+        super().__init__(message)
+        self.status = status
+        self.detail = detail or {}
+
+
 @dataclass(frozen=True)
 class LightCurveData:
     """Raw light-curve arrays loaded from a Kepler FITS file (read-only)."""
@@ -100,6 +109,152 @@ def _json_safe(value: Any) -> Any:
     if value is None or isinstance(value, (str, int, float, bool)):
         return value
     return str(value)
+
+
+def _coerce_header_kepid(value: Any) -> tuple[int | None, bool]:
+    """Return (kepid, malformed). Malformed means a value was present but invalid."""
+    if value is None:
+        return None, False
+    if isinstance(value, (bool,)):
+        return None, True
+    if isinstance(value, (int, np.integer)):
+        kepid = int(value)
+        return (kepid, False) if kepid > 0 else (None, True)
+    if isinstance(value, (float, np.floating)):
+        if not np.isfinite(value):
+            return None, True
+        if float(value).is_integer():
+            kepid = int(value)
+            return (kepid, False) if kepid > 0 else (None, True)
+        return None, True
+    if isinstance(value, str):
+        s = value.strip()
+        if not s:
+            return None, False
+        try:
+            # allow "12345678" or "12345678.0"
+            if any(c in s for c in ".eE"):
+                f = float(s)
+                if not np.isfinite(f) or not f.is_integer():
+                    return None, True
+                kepid = int(f)
+            else:
+                kepid = int(s)
+        except Exception:
+            return None, True
+        return (kepid, False) if kepid > 0 else (None, True)
+    return None, True
+
+
+def _collect_fits_kepid_evidence(path: str | Path) -> dict[str, Any]:
+    """Collect KEPID evidence from FITS headers without trusting filename."""
+    resolved = Path(path)
+    if not resolved.is_file():
+        raise FileNotFoundError(resolved)
+    try:
+        with fits.open(resolved, mode="readonly", memmap=False) as hdul:
+            primary_kepid, primary_malformed = _coerce_header_kepid(hdul[0].header.get("KEPLERID"))
+            table_kepids: list[int] = []
+            table_malformed = False
+            table_sources: list[dict[str, Any]] = []
+            for idx, hdu in enumerate(hdul):
+                columns = getattr(hdu, "columns", None)
+                if columns is None:
+                    continue
+                if "KEPLERID" not in hdu.header:
+                    continue
+                val = hdu.header.get("KEPLERID")
+                kid, malformed = _coerce_header_kepid(val)
+                table_sources.append(
+                    {
+                        "hdu_index": idx,
+                        "hdu_name": hdu.name,
+                        "raw": _json_safe(val),
+                        "kepid": kid,
+                        "malformed": malformed,
+                    }
+                )
+                if malformed:
+                    table_malformed = True
+                elif kid is not None:
+                    table_kepids.append(kid)
+    except (OSError, ValueError, VerifyError) as exc:
+        raise FitsReadError(f"cannot read FITS file {resolved}: {exc}") from exc
+
+    distinct_table = sorted(set(table_kepids))
+    evidence = {
+        "path": str(resolved),
+        "primary_kepid": primary_kepid,
+        "primary_malformed": primary_malformed,
+        "table_kepids": distinct_table,
+        "table_malformed": table_malformed,
+        "table_sources": table_sources,
+    }
+    # Determine canonical header KEPID and conflicts.
+    candidates = []
+    if primary_kepid is not None:
+        candidates.append(primary_kepid)
+    candidates.extend(distinct_table)
+    distinct = sorted(set(candidates))
+    evidence["distinct_kepids"] = distinct
+    evidence["conflicting"] = len(distinct) > 1
+    evidence["malformed"] = bool(primary_malformed or table_malformed)
+    return evidence
+
+
+def validate_fits_target_identity(
+    path: str | Path,
+    expected_kepid: int,
+    *,
+    require_kepid: bool = True,
+) -> dict[str, Any]:
+    """Validate FITS header KEPID against an expected target KEPID.
+
+    Fails closed for missing/malformed/conflicting/mismatched identity evidence.
+    Filename is never used as identity evidence.
+    """
+    expected = int(expected_kepid)
+    if expected <= 0:
+        raise FitsTargetIdentityError(
+            f"Invalid expected_kepid {expected_kepid!r}; must be positive integer",
+            status="invalid_expected_kepid",
+            detail={"expected_kepid": expected_kepid},
+        )
+    evidence = _collect_fits_kepid_evidence(path)
+    distinct = evidence["distinct_kepids"]
+    detail = {"expected_kepid": expected, **evidence}
+
+    if evidence["malformed"]:
+        raise FitsTargetIdentityError(
+            f"FITS target identity malformed for {path}: KEPLERID header is malformed",
+            status="malformed_kepid_header",
+            detail=detail,
+        )
+    if evidence["conflicting"]:
+        raise FitsTargetIdentityError(
+            f"FITS target identity conflicting for {path}: header KEPIDs {distinct} disagree",
+            status="conflicting_kepid_header",
+            detail=detail,
+        )
+    if not distinct:
+        if require_kepid:
+            raise FitsTargetIdentityError(
+                f"FITS target identity missing for {path}: no KEPLERID header found",
+                status="missing_kepid_header",
+                detail=detail,
+            )
+        detail["status"] = "missing_kepid_header"
+        return detail
+    actual = distinct[0]
+    if actual != expected:
+        raise FitsTargetIdentityError(
+            f"FITS target identity mismatch for {path}: expected KEPID {expected}, got {actual}",
+            status="mismatch",
+            detail=detail,
+        )
+    detail["status"] = "match"
+    detail["actual_kepid"] = actual
+    return detail
 
 
 def inspect_fits(path: str | Path) -> dict[str, Any]:
@@ -168,15 +323,20 @@ def find_table_with_columns(
     return None
 
 
-def read_lightcurve(path: str | Path) -> LightCurveData:
+def read_lightcurve(path: str | Path, *, expected_kepid: int | None = None) -> LightCurveData:
     """Load a Kepler light curve as arrays without modifying the source file.
 
     Reads the first table HDU containing required light-curve columns. Supports
     both ``QUALITY`` and ``SAP_QUALITY`` (DR25 long cadence uses ``SAP_QUALITY``).
+
+    If expected_kepid is provided, target identity is validated against FITS
+    header KEPLERID evidence before the light curve is returned.
     """
     resolved = Path(path)
     if not resolved.is_file():
         raise FileNotFoundError(resolved)
+    if expected_kepid is not None:
+        validate_fits_target_identity(resolved, int(expected_kepid))
 
     try:
         with fits.open(resolved, mode="readonly", memmap=False) as hdul:

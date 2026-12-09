@@ -168,6 +168,15 @@ export const TransitAnalysis: React.FC<Props> = ({ selectedCandidate, onSelectCa
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [readiness, setReadiness] = useState<BackendReadiness | { status: 'offline'; pipeline_available: false; model_loadable: false; notes: string[] } | null>(null);
+  // Phase 21: banner reflects serving-checkpoint facts only; the Phase 19A
+  // training experiment is not served and must never be implied here.
+  const servingModel =
+    readiness && readiness.status !== 'offline'
+      ? readiness.model_status?.serving_model
+      : undefined;
+  const servingReady = Boolean(
+    servingModel && servingModel.checkpoint_present && servingModel.checkpoint_verified,
+  );
 
   // Target selection (automatic MAST retrieval) state
   const [targetQuery, setTargetQuery] = useState<string>('');
@@ -580,16 +589,18 @@ export const TransitAnalysis: React.FC<Props> = ({ selectedCandidate, onSelectCa
           <div className={`mb-4 p-3 rounded-xl border text-[11px] ${
             readiness.status === 'offline'
               ? 'bg-rose-950/20 border-rose-800/50 text-rose-200'
-              : readiness.model_loadable
+              : servingReady
                 ? 'bg-cyan-950/20 border-cyan-800/50 text-cyan-200'
                 : 'bg-amber-950/20 border-amber-800/50 text-amber-200'
           }`}>
             <div className="font-semibold">
               {readiness.status === 'offline'
                 ? 'Backend unavailable: analysis cannot run until the API is reachable.'
-                : readiness.model_loadable
-                  ? 'Backend ready. CNN checkpoint is loadable (experimental; not ASTROTRANSIT-domain scientifically validated).'
-                  : 'Backend reachable but CNN model is unavailable. BLS discovery may still run; CNN inference will fail closed per candidate.'}
+                : servingModel?.loaded
+                  ? 'Backend ready. Phase 5 serving checkpoint is loaded (experimental raw scores; not ASTROTRANSIT-domain scientifically validated).'
+                  : servingReady
+                    ? 'Backend ready. Phase 5 serving checkpoint is present and hash-verified but not yet loaded; it loads lazily on first inference (experimental; not ASTROTRANSIT-domain scientifically validated).'
+                    : 'Backend reachable but the Phase 5 serving checkpoint is unavailable or unverified. BLS discovery may still run; CNN inference will fail closed per candidate.'}
             </div>
             {readiness.notes && readiness.notes.length > 0 && (
               <div className="mt-1 opacity-90">{readiness.notes[0]}</div>

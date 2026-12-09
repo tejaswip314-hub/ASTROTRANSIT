@@ -8,6 +8,7 @@ from typing import Any
 from fastapi import APIRouter, File, Form, Query, UploadFile
 from fastapi.responses import JSONResponse
 
+from ..core.config import settings
 from ..core.runtime import START_TIME
 from ..schemas import (
     AnalysisResultResponse,
@@ -28,10 +29,15 @@ from ..services.analysis import (
     AnalysisProcessingError,
     get_analysis,
     get_analysis_candidate,
-    get_model_status,
     run_fits_analysis,
 )
-from ..services.artifacts import get_candidates, get_datasets_info, get_health, get_metrics
+from ..services.artifacts import (
+    get_candidates,
+    get_datasets_info,
+    get_health,
+    get_metrics,
+    get_readiness,
+)
 from ..services.target_retrieval import (
     TargetAvailabilityError,
     TargetInputError,
@@ -63,23 +69,9 @@ def health() -> HealthResponse:
 
 @router.get("/ready", response_model=ReadinessResponse)
 def ready() -> ReadinessResponse:
-    model = get_model_status()
-    notes: list[str] = []
-    if not model["model_loadable"]:
-        notes.append(
-            "Verified CNN model is not loadable; discovery can still run but inference "
-            "will fail closed."
-        )
-        err = model.get("error") or {}
-        if err.get("message"):
-            notes.append(str(err["message"]))
-    return ReadinessResponse(
-        status="ok" if model["model_loadable"] else "degraded",
-        pipeline_available=True,
-        model_loadable=bool(model["model_loadable"]),
-        model_checkpoint_sha256=model.get("model_checkpoint_sha256"),
-        notes=notes,
-    )
+    # Unified Phase 21 contract: readiness derives from the same central
+    # model-status service as /health and /metrics.
+    return get_readiness()
 
 
 @router.get("/metrics", response_model=MetricsResponse)
@@ -143,9 +135,28 @@ async def analyze_fits(
     adapter/inference failures do not erase BLS discovery candidates.
     """
     try:
-        content = await file.read()
-    except Exception as exc:
-        return _error(400, f"Failed to read uploaded file: {exc}", "invalid_upload")
+        # Bounded read backstop (the Content-Length middleware rejects
+        # oversized requests before parsing; this caps actual bytes read).
+        chunks: list[bytes] = []
+        total = 0
+        while True:
+            chunk = await file.read(1024 * 1024)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > settings.max_upload_bytes:
+                return _error(
+                    413,
+                    "Uploaded file exceeds the maximum allowed size "
+                    f"({settings.max_upload_bytes} bytes).",
+                    "file_too_large",
+                    {"max_upload_bytes": int(settings.max_upload_bytes)},
+                )
+            chunks.append(chunk)
+        content = b"".join(chunks)
+    except Exception:
+        logger.exception("Failed to read uploaded file")
+        return _error(400, "Failed to read uploaded file.", "invalid_upload")
 
     try:
         result = run_fits_analysis(filename=file.filename, content=content, kepid=int(kepid))
@@ -154,14 +165,9 @@ async def analyze_fits(
         return _error(400, str(exc), exc.error_type, exc.context)
     except AnalysisProcessingError as exc:
         return _error(422, str(exc), exc.error_type, exc.context)
-    except Exception as exc:
+    except Exception:
         logger.exception("Unhandled analysis failure")
-        return _error(
-            500,
-            "Internal analysis failure",
-            "internal_error",
-            {"message": str(exc)},
-        )
+        return _error(500, "Internal analysis failure", "internal_error", {})
 
 
 @router.get("/analysis/{analysis_id}", response_model=AnalysisResultResponse)
@@ -202,9 +208,9 @@ def targets_search(query: str = Query(..., description="KEPID or KIC identifier"
         return _error(400, str(exc), exc.error_type, exc.context)
     except TargetRetrievalDisabled as exc:
         return _error(403, str(exc), "target_retrieval_disabled", {})
-    except Exception as exc:
+    except Exception:
         logger.exception("Target search failed")
-        return _error(500, "Target search failed", "internal_error", {"message": str(exc)})
+        return _error(500, "Target search failed", "internal_error", {})
 
 
 @router.get("/targets/{kepid}/availability", response_model=TargetAvailabilityResponse)
@@ -218,9 +224,9 @@ def target_availability(kepid: int) -> Any:
         return _error(404, str(exc), "target_unavailable", {"kepid": kepid})
     except TargetRetrievalDisabled as exc:
         return _error(403, str(exc), "target_retrieval_disabled", {})
-    except Exception as exc:
+    except Exception:
         logger.exception("Target availability failed")
-        return _error(500, "Target availability failed", "internal_error", {"message": str(exc)})
+        return _error(500, "Target availability failed", "internal_error", {})
 
 
 def _parse_quarters_param(quarters: str | None) -> tuple[list[int] | None, JSONResponse | None]:
@@ -263,9 +269,9 @@ def analyze_target(
         return _error(422, str(exc), "product_limit_exceeded", {"kepid": kepid})
     except TargetRetrievalDisabled as exc:
         return _error(403, str(exc), "target_retrieval_disabled", {})
-    except Exception as exc:
+    except Exception:
         logger.exception("Target analysis failed")
-        return _error(500, "Target analysis failed", "internal_error", {"message": str(exc)})
+        return _error(500, "Target analysis failed", "internal_error", {})
 
 
 @router.post(
@@ -291,16 +297,13 @@ def start_target_analysis_job_route(
         return JSONResponse(status_code=202, content=TargetAnalysisJobResponse(**job).model_dump())
     except TargetInputError as exc:
         return _error(400, str(exc), exc.error_type, exc.context)
+    except TargetLimitError as exc:
+        return _error(429, str(exc), "job_capacity_exceeded", {"kepid": kepid})
     except TargetRetrievalDisabled as exc:
         return _error(403, str(exc), "target_retrieval_disabled", {})
-    except Exception as exc:
+    except Exception:
         logger.exception("Target analysis job start failed")
-        return _error(
-            500,
-            "Target analysis job start failed",
-            "internal_error",
-            {"message": str(exc)},
-        )
+        return _error(500, "Target analysis job start failed", "internal_error", {})
 
 
 @router.get("/analysis/targets/jobs/{job_id}", response_model=TargetAnalysisJobResponse)

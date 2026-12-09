@@ -695,6 +695,11 @@ Proposed architecture (proposal, not a scientifically established optimum):
 All values are configurable in `config/model.yaml` and must be selected through controlled
 experiments, not asserted as optimal.
 
+**Implementation status (2026-11-28):** CNN dataset builder implemented in `src/astrotransit/dataset/`
+with `config/dataset.yaml`, CLI, tests, manifests/checksums, and audits. Supports 128/256/512 bins
+and flux-only/flux+coverage-mask representations; all thresholds/windows/splits are UNVALIDATED.
+Current verified local data (1 FITS, 1 KEPID) is insufficient for meaningful CNN training.
+
 ### 7.4 Training configuration
 
 Proposed defaults (`config/training.yaml`):
@@ -1366,19 +1371,19 @@ independent-discovery architecture reset superseded the original D-002 framing; 
 |---|---|---|---|
 | D-001 | Label source field and mapping | `koi_pdisposition` (CANDIDATE->1, FALSE POSITIVE->0, NOT DISPOSITIONED excluded; koi_disposition must not override; koi_score excluded from features; splits by KEPID) | **Approved 2026-11-27** - see `config/label_mapping.yaml`, `reports/experiments/D001_DECISION_RECORD.md` |
 | D-002 (original) | Inference without ephemeris | Reject with `UNSUPPORTED_EPHEMERIS`; BLS deferred | **Superseded 2026-11-27** by explicit user direction; history preserved |
-| D-002 (revised) | Independent discovery from full light curves | Full-LC preprocessing -> blind periodic transit search (BLS initial) -> candidate extraction with estimated ephemerides -> 1D CNN candidate classification. No catalogue ephemeris (`koi_period`, `koi_time0bk`, `koi_duration`) in search stage; BLS output is not proof of planet; CNN classifies candidates, does not search periods | **Proposed ? requires explicit approval** |
+| D-002 (revised) | Independent discovery from full light curves | Full-LC preprocessing -> blind periodic transit search (BLS initial) -> candidate extraction with estimated ephemerides -> 1D CNN candidate classification. No catalogue ephemeris (`koi_period`, `koi_time0bk`, `koi_duration`) in search stage; BLS output is not proof of planet; CNN classifies candidates, does not search periods | **Approved (policy)**; numerical thresholds UNVALIDATED |
 | D-003 (original) | Catalogue ephemeris used to centre windows (potential optimistic bias) | Accept, document, add sensitivity check | **Superseded/reassessed 2026-11-27** ? original framing obsolete under independent discovery; leakage risk remains in matching/evaluation |
-| D-003 (revised) | Catalogue ephemeris use under independent discovery | Prohibited in discovery/search; permitted only in separately controlled post-hoc ground-truth matching/evaluation with documented tolerances and leakage controls | **Proposed ? requires explicit approval** |
-| D-004 | Segment strategy | A (transit-centred) baseline; B as experiment | Open ? re-evaluate under BLS-estimated candidate windows |
-| D-005 | Sequence length `N` | 256, set by EDA | Open ? re-evaluate after candidate extraction design |
+| D-003 (revised) | Catalogue ephemeris use under independent discovery | Prohibited in discovery/search; permitted only in separately controlled post-hoc ground-truth matching/evaluation with documented tolerances and leakage controls | **Approved (policy)**; numerical tolerances UNVALIDATED |
+| D-004 | Phase-folded, transit-centred, fixed-length flux sequence as primary MVP representation | BLS-aligned phase-folded candidate tensors for CNN; strategy/parameters evaluated experimentally | **Approved (policy)**; parameter choices UNVALIDATED |
+| D-005 | Sequence length `N` | Evaluate 128/256/512; choose by measured resolution/occupancy/coverage | **Approved (policy)**; no bin count scientifically validated |
 | D-006 | Positive class definition | CANDIDATE vs FALSE POSITIVE (via `koi_pdisposition` per D-001) | Approved baseline |
 | D-007 | Detrending | None in v1 | Open ? high priority; likely insufficient for BLS search, requires explicit review |
 | D-008 | Multi-quarter handling | Per-quarter segments; no cross-quarter stitching | Open ? high priority for independent search |
 | D-009 | Deployment target | Single container, static frontend + API | Proposed |
 | D-010 | Upload persistence | None; delete after request | Proposed |
 | D-011 | Candidate-to-KOI matching tolerances / alias handling | Define period/epoch/duration tolerances, harmonic/alias rules, unmatched-candidate handling before evaluation; tolerances/score weights remain unvalidated until experiments | **Approved (2026-11-28)** ? numerical tolerances unvalidated; requires experiment selection |
-| D-012 | BLS search configuration | Period/duration grid, detrending, top-N peaks, per-target/per-quarter strategy | **Proposed ? requires explicit approval** |
-| D-013 | 6 Dec MVP scope (targets/quarters/compute) | Verified small subset first; expand only with integrity | **Proposed ? requires explicit approval** |
+| D-012 | BLS search configuration | Period/duration grid, detrending, top-N peaks, per-target/per-quarter strategy | **Approved (policy)**; numerical grid/thresholds UNVALIDATED |
+| D-013 | 6 Dec MVP scope (targets/quarters/compute) | Verified small subset first; expand only with integrity | **Approved (policy)**; sufficiency criteria UNVALIDATED |
 
 ---
 

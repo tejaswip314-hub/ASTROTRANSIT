@@ -98,6 +98,7 @@ class PreprocessingResult:
     summary: dict[str, Any] = field(default_factory=dict)
 
     def to_metadata(self) -> dict[str, Any]:
+        identity = self.summary.get("target_identity_validation")
         return {
             "source_path": str(self.source_path),
             "source_sha256": self.source_sha256,
@@ -111,4 +112,5 @@ class PreprocessingResult:
             "config": self.config.__dict__,
             "segments": [s.__dict__ for s in self.segments],
             "summary": self.summary,
+            "target_identity_validation": identity,
         }

@@ -1,0 +1,645 @@
+{
+  "created_utc": "2026-12-09T10:17:59Z",
+  "manifest_type": "phase18_batch1_selection",
+  "phase": "phase18_batch1",
+  "schema_version": "1.0",
+  "selection": {
+    "algorithm": "deterministic_group_stratified_quota_v1",
+    "algorithm_description": "Group KEPIDs by koi_pdisposition composition via the approved build_target_catalog; take fixed quotas per stratum (batch 1: 15 candidate_only + 15 false_positive_only = 30 because the approved acquisition validator requires exactly 30 targets); exclude pilot-30 KEPIDs and KEPIDs with existing local FITS; within each stratum apply the pilot's deterministic seeded shuffle with multi-KOI prioritization. No BLS outcomes and no catalogue ephemerides are used for filtering or ranking.",
+    "catalog_group_counts": {
+      "candidate_only": 3493,
+      "false_positive_only": 4607,
+      "mixed": 114
+    },
+    "koi_snapshot_path": "data\\raw\\koi\\koi_cumulative_20261127T121456Z.csv",
+    "koi_snapshot_row_count": 9564,
+    "koi_snapshot_sha256": "45fb460e21f9fdb5932e293d2d6ce6cc69582ce1b14588aed37410893ed4653c",
+    "koi_snapshot_unique_kepids": 8214,
+    "local_fits_scanned_kepids": [
+      2437112,
+      4144236,
+      4741126,
+      4754831,
+      4825872,
+      5471690,
+      5796186,
+      6021193,
+      6058816,
+      6665223,
+      6932987,
+      7037540,
+      7375795,
+      7698701,
+      8480285,
+      8494783,
+      8558011,
+      9119568,
+      9466668,
+      9602613,
+      9777087,
+      10275766,
+      10425070,
+      10748393,
+      10749128,
+      10797460,
+      11074178,
+      11607193,
+      11709124,
+      12058931,
+      12643589
+    ],
+    "n_targets": 30,
+    "pilot_excluded_kepids": [
+      2437112,
+      4144236,
+      4741126,
+      4754831,
+      4825872,
+      5471690,
+      5796186,
+      6021193,
+      6058816,
+      6665223,
+      6932987,
+      7037540,
+      7375795,
+      7698701,
+      8480285,
+      8494783,
+      8558011,
+      9119568,
+      9466668,
+      9602613,
+      9777087,
+      10275766,
+      10425070,
+      10748393,
+      10749128,
+      11074178,
+      11607193,
+      11709124,
+      12058931,
+      12643589
+    ],
+    "pilot_selection_path": "data\\manifests\\pilot_selection_30_2026-11-28.json",
+    "pilot_selection_sha256": "f5cf4d27ad286e13d82e5b7b7e596459df9710740d891b7322779eb43ac65b7e",
+    "pool_exclusions": {
+      "candidate_only": {
+        "eligible_pool_count": 3480,
+        "excluded_local_fits_kepids": [
+          10797460
+        ],
+        "excluded_pilot_kepids": [
+          4741126,
+          6021193,
+          6058816,
+          6932987,
+          8480285,
+          8494783,
+          8558011,
+          9466668,
+          9602613,
+          11074178,
+          11709124,
+          12058931
+        ],
+        "pool_catalog_count": 3493
+      },
+      "false_positive_only": {
+        "eligible_pool_count": 4590,
+        "excluded_local_fits_kepids": [],
+        "excluded_pilot_kepids": [
+          2437112,
+          4144236,
+          4754831,
+          4825872,
+          5471690,
+          5796186,
+          6665223,
+          7037540,
+          7375795,
+          7698701,
+          9119568,
+          9777087,
+          10275766,
+          10425070,
+          10748393,
+          11607193,
+          12643589
+        ],
+        "pool_catalog_count": 4607
+      }
+    },
+    "quotas": {
+      "candidate_only": 15,
+      "false_positive_only": 15
+    },
+    "raw_dir_scanned": "data\\raw\\kepler",
+    "seed": 20261209
+  },
+  "summary": {
+    "group_counts": {
+      "candidate_only": 15,
+      "false_positive_only": 15
+    },
+    "n_targets": 30,
+    "selected_kepids": 30,
+    "targets_with_multiple_kois": 30,
+    "unique_kepids": 30
+  },
+  "targets": [
+    {
+      "has_multiple_kois": true,
+      "kepid": 2307415,
+      "koi_dispositions": [
+        "CONFIRMED"
+      ],
+      "koi_names": [
+        "K02053.01",
+        "K02053.02"
+      ],
+      "koi_pdispositions": [
+        "CANDIDATE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "candidate_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 3644601,
+      "koi_dispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_names": [
+        "K03862.01",
+        "K03862.02"
+      ],
+      "koi_pdispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "false_positive_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 3749508,
+      "koi_dispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_names": [
+        "K07544.01",
+        "K07544.02"
+      ],
+      "koi_pdispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "false_positive_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 3958301,
+      "koi_dispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_names": [
+        "K03381.01",
+        "K03381.02"
+      ],
+      "koi_pdispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "false_positive_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 4150624,
+      "koi_dispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_names": [
+        "K01334.01",
+        "K01334.02"
+      ],
+      "koi_pdispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "false_positive_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 4247807,
+      "koi_dispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_names": [
+        "K03748.01",
+        "K03748.02"
+      ],
+      "koi_pdispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "false_positive_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 4455231,
+      "koi_dispositions": [
+        "CONFIRMED"
+      ],
+      "koi_names": [
+        "K01332.01",
+        "K01332.02",
+        "K01332.03"
+      ],
+      "koi_pdispositions": [
+        "CANDIDATE"
+      ],
+      "koi_row_count": 3,
+      "selection_group": "candidate_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 4751083,
+      "koi_dispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_names": [
+        "K03691.01",
+        "K03691.02"
+      ],
+      "koi_pdispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "false_positive_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 4833421,
+      "koi_dispositions": [
+        "CONFIRMED"
+      ],
+      "koi_names": [
+        "K00232.01",
+        "K00232.02",
+        "K00232.03",
+        "K00232.04",
+        "K00232.05"
+      ],
+      "koi_pdispositions": [
+        "CANDIDATE"
+      ],
+      "koi_row_count": 5,
+      "selection_group": "candidate_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 5094751,
+      "koi_dispositions": [
+        "CONFIRMED"
+      ],
+      "koi_names": [
+        "K00123.01",
+        "K00123.02"
+      ],
+      "koi_pdispositions": [
+        "CANDIDATE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "candidate_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 5511081,
+      "koi_dispositions": [
+        "CONFIRMED"
+      ],
+      "koi_names": [
+        "K01930.01",
+        "K01930.02",
+        "K01930.03",
+        "K01930.04"
+      ],
+      "koi_pdispositions": [
+        "CANDIDATE"
+      ],
+      "koi_row_count": 4,
+      "selection_group": "candidate_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 5531694,
+      "koi_dispositions": [
+        "CANDIDATE",
+        "CONFIRMED"
+      ],
+      "koi_names": [
+        "K00647.01",
+        "K00647.02"
+      ],
+      "koi_pdispositions": [
+        "CANDIDATE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "candidate_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 5709725,
+      "koi_dispositions": [
+        "CONFIRMED"
+      ],
+      "koi_names": [
+        "K00555.01",
+        "K00555.02"
+      ],
+      "koi_pdispositions": [
+        "CANDIDATE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "candidate_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 5951416,
+      "koi_dispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_names": [
+        "K04781.01",
+        "K04781.02"
+      ],
+      "koi_pdispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "false_positive_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 6436029,
+      "koi_dispositions": [
+        "CANDIDATE",
+        "CONFIRMED"
+      ],
+      "koi_names": [
+        "K02828.01",
+        "K02828.02"
+      ],
+      "koi_pdispositions": [
+        "CANDIDATE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "candidate_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 7033233,
+      "koi_dispositions": [
+        "CANDIDATE",
+        "CONFIRMED"
+      ],
+      "koi_names": [
+        "K02339.01",
+        "K02339.02"
+      ],
+      "koi_pdispositions": [
+        "CANDIDATE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "candidate_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 7515670,
+      "koi_dispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_names": [
+        "K02360.01",
+        "K02360.02"
+      ],
+      "koi_pdispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "false_positive_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 7697568,
+      "koi_dispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_names": [
+        "K01829.01",
+        "K01829.02"
+      ],
+      "koi_pdispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "false_positive_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 7838906,
+      "koi_dispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_names": [
+        "K06165.01",
+        "K06165.02"
+      ],
+      "koi_pdispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "false_positive_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 7889486,
+      "koi_dispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_names": [
+        "K03300.01",
+        "K03300.02"
+      ],
+      "koi_pdispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "false_positive_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 8037145,
+      "koi_dispositions": [
+        "CONFIRMED"
+      ],
+      "koi_names": [
+        "K00520.01",
+        "K00520.02",
+        "K00520.03",
+        "K00520.04"
+      ],
+      "koi_pdispositions": [
+        "CANDIDATE"
+      ],
+      "koi_row_count": 4,
+      "selection_group": "candidate_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 8077137,
+      "koi_dispositions": [
+        "CONFIRMED"
+      ],
+      "koi_names": [
+        "K00274.01",
+        "K00274.02"
+      ],
+      "koi_pdispositions": [
+        "CANDIDATE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "candidate_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 8613535,
+      "koi_dispositions": [
+        "CANDIDATE",
+        "CONFIRMED"
+      ],
+      "koi_names": [
+        "K02263.01",
+        "K02263.02",
+        "K02263.03"
+      ],
+      "koi_pdispositions": [
+        "CANDIDATE"
+      ],
+      "koi_row_count": 3,
+      "selection_group": "candidate_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 8628758,
+      "koi_dispositions": [
+        "CONFIRMED"
+      ],
+      "koi_names": [
+        "K01279.01",
+        "K01279.02"
+      ],
+      "koi_pdispositions": [
+        "CANDIDATE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "candidate_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 8676038,
+      "koi_dispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_names": [
+        "K02410.01",
+        "K02410.02"
+      ],
+      "koi_pdispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "false_positive_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 9214712,
+      "koi_dispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_names": [
+        "K06064.01",
+        "K06064.02"
+      ],
+      "koi_pdispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "false_positive_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 9351316,
+      "koi_dispositions": [
+        "CONFIRMED"
+      ],
+      "koi_names": [
+        "K02078.01",
+        "K02078.02"
+      ],
+      "koi_pdispositions": [
+        "CANDIDATE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "candidate_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 10480982,
+      "koi_dispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_names": [
+        "K00744.01",
+        "K00744.02"
+      ],
+      "koi_pdispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "false_positive_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 10812504,
+      "koi_dispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_names": [
+        "K02570.01",
+        "K02570.02"
+      ],
+      "koi_pdispositions": [
+        "FALSE POSITIVE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "false_positive_only"
+    },
+    {
+      "has_multiple_kois": true,
+      "kepid": 10933561,
+      "koi_dispositions": [
+        "CONFIRMED"
+      ],
+      "koi_names": [
+        "K00291.01",
+        "K00291.02"
+      ],
+      "koi_pdispositions": [
+        "CANDIDATE"
+      ],
+      "koi_row_count": 2,
+      "selection_group": "candidate_only"
+    }
+  ]
+}

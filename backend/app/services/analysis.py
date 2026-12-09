@@ -34,7 +34,6 @@ from astrotransit.data.fits_reader import (
 from astrotransit.dataset.extraction import extract_candidate
 from astrotransit.dataset.models import DatasetConfig
 from astrotransit.models.astronet_inference import (
-    DEFAULT_PHASE5_CHECKPOINT,
     PHASE5_BEST_CHECKPOINT_SHA256,
     AstroNetInferenceError,
     AstroNetInferenceService,
@@ -50,6 +49,13 @@ from astrotransit.search.bls import search_bls_from_preprocessing
 from astrotransit.search.config import load_search_config
 
 from ..core.config import settings
+from .model_status import (
+    get_model_status as _get_central_model_status,
+)
+from .model_status import (
+    resolve_serving_checkpoint_path,
+    resolve_serving_expected_sha256,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -150,8 +156,8 @@ def get_model_service() -> AstroNetInferenceService:
             return _MODEL_SERVICE
         try:
             _MODEL_SERVICE = AstroNetInferenceService(
-                DEFAULT_PHASE5_CHECKPOINT,
-                expected_sha256=PHASE5_BEST_CHECKPOINT_SHA256,
+                resolve_serving_checkpoint_path(),
+                expected_sha256=resolve_serving_expected_sha256(),
             )
             _MODEL_LOAD_ERROR = None
             logger.info("Loaded verified AstroNet checkpoint for analysis service")
@@ -165,21 +171,44 @@ def get_model_service() -> AstroNetInferenceService:
             raise
 
 
+def peek_model_load_state() -> dict[str, Any]:
+    """Report serving-singleton load state WITHOUT triggering a load.
+
+    Used by the central model-status service so status queries stay cheap
+    and side-effect free. The model still loads lazily, exactly as before,
+    on the first actual inference via :func:`get_model_service`.
+    """
+    if _MODEL_SERVICE is not None:
+        metadata = getattr(_MODEL_SERVICE, "model_metadata", {}) or {}
+        return {
+            "loaded": True,
+            "load_error": None,
+            "loaded_checkpoint_sha256": metadata.get("checkpoint_sha256"),
+        }
+    return {
+        "loaded": False,
+        "load_error": _MODEL_LOAD_ERROR,
+        "loaded_checkpoint_sha256": None,
+    }
+
+
 def get_model_status() -> dict[str, Any]:
-    try:
-        svc = get_model_service()
-        return {
-            "model_loadable": True,
-            "model_checkpoint_sha256": svc.model_metadata.get("checkpoint_sha256"),
-            "error": None,
-        }
-    except Exception as exc:
-        err = _MODEL_LOAD_ERROR or {"message": str(exc)}
-        return {
-            "model_loadable": False,
-            "model_checkpoint_sha256": PHASE5_BEST_CHECKPOINT_SHA256,
-            "error": err,
-        }
+    """Legacy model-status summary, derived from the central status service.
+
+    Backward-compatible shape (``model_loadable`` /
+    ``model_checkpoint_sha256`` / ``error``). Unlike the previous
+    implementation this never triggers model loading: ``model_loadable``
+    is true only when loadability is actually verified (model currently
+    loaded in this process).
+    """
+    serving = _get_central_model_status().serving_model
+    return {
+        "model_loadable": serving.loadable is True,
+        "model_checkpoint_sha256": (
+            serving.checkpoint_sha256 or serving.expected_checkpoint_sha256
+        ),
+        "error": serving.load_error,
+    }
 
 
 def _validate_upload(filename: str | None, content: bytes, kepid: int) -> dict[str, Any]:
@@ -323,6 +352,16 @@ def _store_analysis(record: dict[str, Any]) -> None:
         key = (prov.get("input_sha256"), prov.get("kepid"))
         if key[0] and key[1] is not None:
             _ANALYSIS_BY_INPUT[(str(key[0]), int(key[1]))] = record["analysis_id"]
+        # Bounded storage (Phase 22): evict oldest records past the cap so a
+        # long-running process cannot grow without bound. Evicted analyses
+        # simply become 404s; nothing is persisted across restarts anyway.
+        cap = max(1, int(settings.max_stored_analyses))
+        while len(_ANALYSES) > cap:
+            oldest_id = next(iter(_ANALYSES))
+            del _ANALYSES[oldest_id]
+            stale = [k for k, v in _ANALYSIS_BY_INPUT.items() if v == oldest_id]
+            for stale_key in stale:
+                del _ANALYSIS_BY_INPUT[stale_key]
 
 
 def get_analysis(analysis_id: str) -> dict[str, Any] | None:
@@ -639,7 +678,7 @@ def run_fits_analysis(*, filename: str | None, content: bytes, kepid: int) -> di
         "adapter_config": _json_safe(adapter_config.to_dict()),
         "adapter_config_hash": adapter_config.config_hash(),
         "checkpoint_sha256": PHASE5_BEST_CHECKPOINT_SHA256,
-        "checkpoint_path": str(DEFAULT_PHASE5_CHECKPOINT),
+        "checkpoint_path": str(resolve_serving_checkpoint_path()),
         "source_fits_sha256s": [upload["sha256"]],
         "notes": [
             "BLS discovery is independent and uses preprocessed combined observations only.",
@@ -862,7 +901,7 @@ def run_multi_fits_analysis(
         "adapter_config": _json_safe(adapter_config.to_dict()),
         "adapter_config_hash": adapter_config.config_hash(),
         "checkpoint_sha256": PHASE5_BEST_CHECKPOINT_SHA256,
-        "checkpoint_path": str(DEFAULT_PHASE5_CHECKPOINT),
+        "checkpoint_path": str(resolve_serving_checkpoint_path()),
         "source_fits_sha256s": all_shas,
         "discovery_mode": "unified_d008",
         "notes": [

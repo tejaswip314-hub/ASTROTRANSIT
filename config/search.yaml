@@ -6,7 +6,10 @@ search:
   period_min_days: 0.5
   period_max_days: 300.0
   duration_min_hours: 1.0
-  duration_max_hours: 15.0
+  # Approved initial experimental setting (2026-11-28, user-authorized): 11.0h
+  # satisfies Astropy BLS compatibility (11/24 = 0.4583d < period_min_days=0.5d).
+  # Narrows initial search duration coverage; NOT a scientifically validated optimum.
+  duration_max_hours: 11.0
   n_durations: 15
   min_n_transits: 2
   frequency_factor: 5.0

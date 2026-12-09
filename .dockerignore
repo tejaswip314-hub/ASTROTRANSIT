@@ -1,0 +1,27 @@
+# Backend build context exclusions (Phase 22). The image must never contain
+# local environments, caches, raw/processed data, model artifacts, or Git
+# metadata. data/manifests is intentionally NOT excluded (small, tracked).
+.git
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+frontend
+node_modules
+data/raw
+data/processed
+data/samples
+data/models
+data/cache
+external
+model-artifacts
+models
+reports
+notebooks
+scripts
+tests
+*.keras
+*.fits
+*.log

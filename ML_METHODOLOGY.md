@@ -157,6 +157,13 @@ jitter. Cost: it assumes the ephemeris is correct and can smear transit-timing v
 Strategy B is compared against A on the same split; it does not replace A without an experiment
 record (**D-004**).
 
+**Implementation status (2026-11-28):** `astrotransit.dataset` implements BLS-aligned phase-folded
+fixed-length extraction (DS-001..DS-006). Supported bin counts 128/256/512 and representations
+`flux_only`/`flux_plus_coverage` are configurable; all numerical thresholds/windows/splits are
+**UNVALIDATED** until diagnostics/experiments support them. Smoke build on 1 verified FITS (KIC
+10797460 Q2) + KOI snapshot produced 5 extracted candidates, 1 supervised-eligible, 0/0/1
+train/val/test with `--allow-small-dataset`; dataset insufficient for meaningful CNN training.
+
 ### 3.7 Sequence length
 
 Proposed `N = 256` (**D-005**). To be set by EDA: the window must contain enough samples to
@@ -395,17 +402,17 @@ Determinism notes:
 |---|---|---|---|
 | D-001 | Use `koi_pdisposition` as label source; CANDIDATE/FP mapping; koi_disposition must not override; koi_score excluded from features; split by KEPID | **Approved 2026-11-27** | Day 2 audit + `reports/experiments/D001_DECISION_RECORD.md` |
 | D-002 (original) | Reject inference requests without ephemeris; BLS deferred | **Superseded 2026-11-27** | User direction reset; see `reports/experiments/INDEPENDENT_DISCOVERY_ARCHITECTURE_RESET_2026-11-27.md` |
-| D-002 (revised) | Independent full-LC blind periodic transit search (BLS initial) -> estimated ephemerides -> CNN candidate classification; no catalogue ephemeris in search | **Proposed** | Reset doc; requires explicit approval |
+| D-002 (revised) | Independent full-LC blind periodic transit search (BLS initial) -> estimated ephemerides -> CNN candidate classification; no catalogue ephemeris in search | **Approved (policy)** | Implementation partial; numerical thresholds UNVALIDATED |
 | D-003 (original) | Accept catalogue-ephemeris reuse with disclosure | **Superseded/reassessed 2026-11-27** | Leakage risk moves to matching/evaluation |
-| D-003 (revised) | Catalogue ephemeris prohibited in discovery/search; only controlled post-hoc matching/evaluation | **Proposed** | Reset doc; requires explicit approval |
-| D-011 | Candidate-to-KOI matching tolerances/alias handling | **Approved (2026-11-28)** | Reset doc; originally proposed 2026-11-27; numerical tolerances unvalidated, experiment selection required |
-| D-012 | BLS search configuration/grid | **Proposed** | Reset doc; requires explicit approval |
-| D-013 | 6 Dec MVP scope (targets/quarters/compute) | **Proposed** | Reset doc; requires explicit approval |
-| D-004 | Strategy A baseline, B as experiment | Proposed | — |
-| D-005 | `N = 256` | Proposed | EDA pending |
+| D-003 (revised) | Catalogue ephemeris prohibited in discovery/search; only controlled post-hoc matching/evaluation | **Approved (policy)** | Implementation partial; numerical tolerances UNVALIDATED |
+| D-011 | Candidate-to-KOI matching tolerances/alias handling | **Approved (policy)** | Numerical tolerances/score weights UNVALIDATED; experiment selection required |
+| D-012 | BLS search configuration/grid | **Approved (policy)** | Numerical grid/thresholds UNVALIDATED; 2026-11-28 config validation added; incompatible default duration_max_hours adjusted as PROPOSED UNVALIDATED numerical fix for review |
+| D-013 | 6 Dec MVP scope (targets/quarters/compute) | **Approved (policy)** | Current local dataset insufficient for meaningful CNN training |
+| D-004 | Phase-folded, transit-centred, fixed-length flux sequence as primary MVP representation | **Approved (policy)** | Parameter choices UNVALIDATED; dataset builder implemented |
+| D-005 | Evaluate 128/256/512 bins; choose by measured resolution/occupancy/coverage | **Approved (policy)** | No bin count scientifically validated |
 | D-006 | CANDIDATE vs FALSE POSITIVE (via koi_pdisposition per D-001) | Approved baseline | Spec §5.3; D-001 |
 | D-007 | No detrending in v1 | Approved baseline | Spec §5.4 |
-| D-008 | Per-quarter segments, no stitching | Proposed | — |
+| D-008 | Process quarters/uninterrupted segments independently; preserve timestamps/gaps; no long-gap/quarter-boundary interpolation | **Approved (policy)** | Implementation present |
 | D-009 | Single-container deployment | Proposed | — |
 | D-010 | No upload retention | Proposed | — |
 

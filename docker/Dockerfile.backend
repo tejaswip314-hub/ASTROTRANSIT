@@ -1,0 +1,39 @@
+# ASTROTRANSIT backend — FastAPI inference/discovery API (Phase 22).
+# Build context is the repository root (see docker-compose.yml).
+# The serving checkpoint is NOT baked into the image; provision it at
+# runtime via ASTROTRANSIT_SERVING_CHECKPOINT (see DEPLOYMENT.md).
+
+FROM python:3.11-slim AS builder
+ENV PIP_NO_CACHE_DIR=1 \
+    PYTHONDONTWRITEBYTECODE=1
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+WORKDIR /build
+# Pinned dependencies: requirements.txt is the single source of truth.
+COPY requirements.txt .
+RUN pip install --upgrade pip && pip install -r requirements.txt
+
+FROM python:3.11-slim AS runtime
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PATH="/opt/venv/bin:$PATH" \
+    ASTROTRANSIT_ROOT=/app
+WORKDIR /app
+COPY --from=builder /opt/venv /opt/venv
+# Application code only: no venvs, caches, raw data, datasets, model
+# outputs, or Git metadata (enforced by .dockerignore + selective COPY).
+COPY src ./src
+COPY backend ./backend
+COPY config ./config
+COPY data/manifests ./data/manifests
+RUN useradd --create-home --uid 10001 appuser \
+    && mkdir -p /app/data/cache/mast_downloads \
+    && chown -R appuser:appuser /app/data
+USER appuser
+EXPOSE 8000
+# Deep enough start-period for first-request checkpoint hashing (~360 MB).
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=5)" || exit 1
+# Single worker is REQUIRED: jobs/analyses/model singleton are in-process
+# state (see DEPLOYMENT.md). Do not scale workers without replacing it.
+CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

@@ -275,11 +275,14 @@ def test_config_loading(project_root: Path) -> None:
 
 @pytest.mark.integration
 def test_real_verified_fits_preprocessing(kepler_fits_files: list[Path], tmp_path: Path) -> None:
-    fits_path = kepler_fits_files[0]
+    # Use the known verified fixture file; acquisition may add more FITS files.
+    preferred = [p for p in kepler_fits_files if p.name == "kplr010797460-2009259160929_llc.fits"]
+    fits_path = preferred[0] if preferred else kepler_fits_files[0]
     result = preprocess_lightcurve_file(fits_path, base_config(detrend_window_cadences=121))
 
     assert result.source_sha256 == sha256_file(fits_path)
-    assert len(result.time_bkjd) == 4354
+    if fits_path.name == "kplr010797460-2009259160929_llc.fits":
+        assert len(result.time_bkjd) == 4354
     assert result.summary["n_retained"] > 0
     assert result.summary["n_retained"] < len(result.time_bkjd)
     assert len(result.combined_time_bkjd) == result.summary["n_retained"]

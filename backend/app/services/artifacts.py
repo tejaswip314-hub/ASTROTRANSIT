@@ -21,7 +21,9 @@ from ..schemas import (
     HealthResponse,
     MetricsResponse,
     ProvenanceManifest,
+    ReadinessResponse,
 )
+from .model_status import SERVING_RUN_ID, get_model_status
 
 logger = logging.getLogger(__name__)
 
@@ -110,56 +112,152 @@ def find_verified_model_artifact() -> dict[str, Any] | None:
     return None
 
 
-def get_health(start_time: float) -> HealthResponse:
-    model = find_verified_model_artifact()
+def _pipeline_available() -> bool:
     # Scientific pipeline is available as code in this repo.
-    pipeline_available = (project_root() / "src" / "astrotransit").exists()
+    return (project_root() / "src" / "astrotransit").exists()
+
+
+def get_health(start_time: float) -> HealthResponse:
+    """Process health from the central model-status service.
+
+    ``status``/``pipeline_available`` describe the process only; model load
+    state is reported separately (``model_loaded`` mirrors the serving
+    model's loaded fact) and never triggers model loading.
+    """
+    status = get_model_status()
+    pipeline_available = _pipeline_available()
     return HealthResponse(
         status="ok" if pipeline_available else "degraded",
-        model_loaded=model is not None,
-        model_version=(model or {}).get("metrics", {}).get("model_version") if model else None,
+        model_loaded=status.serving_model.loaded,
+        model_version=status.serving_model.model_name
+        if status.serving_model.checkpoint_present
+        else None,
         uptime_s=max(0.0, datetime.now(UTC).timestamp() - start_time),
         app_version="0.1.0",
         pipeline_available=pipeline_available,
+        model_status=status,
+    )
+
+
+def get_readiness() -> ReadinessResponse:
+    """Readiness from the central model-status service.
+
+    Ready means the pipeline code is present and the required serving
+    dependency (Phase 5 checkpoint) is present and hash-verified. This
+    does not claim the model is loaded, loadable-verified in this process,
+    or scientifically validated.
+    """
+    status = get_model_status()
+    serving = status.serving_model
+    training = status.training_experiment
+    pipeline_available = _pipeline_available()
+    serving_ready = bool(
+        serving.checkpoint_present
+        and serving.checkpoint_verified
+        and serving.load_state != "load_failed"
+    )
+    notes: list[str] = []
+    if serving.load_state == "load_failed":
+        notes.append("Phase 5 serving checkpoint failed to load in this process; see load_error.")
+        if serving.load_error and serving.load_error.get("message"):
+            notes.append(str(serving.load_error["message"]))
+    elif not serving.checkpoint_present:
+        notes.append(
+            "Phase 5 serving checkpoint is not present locally; BLS discovery can "
+            "still run but CNN inference will fail closed."
+        )
+    elif not serving.checkpoint_verified:
+        notes.append(
+            "Phase 5 serving checkpoint SHA-256 does not match the expected hash; "
+            "inference will fail closed."
+        )
+    elif serving.load_state == "loaded":
+        notes.append(
+            "Phase 5 serving checkpoint is loaded in this process (experimental; "
+            "not ASTROTRANSIT-domain scientifically validated)."
+        )
+    else:
+        notes.append(
+            "Phase 5 serving checkpoint is present and hash-verified but not yet "
+            "loaded in this process; it is loaded lazily on first inference."
+        )
+    if training.training_completed:
+        counts = (
+            f" ({training.n_samples} samples / {training.n_kepids} KEPIDs)"
+            if training.n_samples is not None
+            else ""
+        )
+        notes.append(
+            f"Phase 19A dual-branch training experiment completed{counts} and is "
+            "not served; it has no scientifically selected threshold or "
+            "performance claim."
+        )
+    notes.append(
+        "Loadability, loading and scientific validation are distinct: no model "
+        "here is ASTROTRANSIT-domain validated."
+    )
+    return ReadinessResponse(
+        status="ok" if pipeline_available and serving_ready else "degraded",
+        pipeline_available=pipeline_available,
+        model_loadable=serving.loadable is True,
+        model_checkpoint_sha256=serving.checkpoint_sha256,
+        notes=notes,
+        model_status=status,
     )
 
 
 def get_metrics() -> MetricsResponse:
+    status = get_model_status()
     model = find_verified_model_artifact()
-    if not model:
+    if model:
+        meta = model["metrics"]
+        # Legacy verified-artifact path (preserved): pass through only
+        # explicitly present values; never invent a threshold default.
+        raw_threshold = meta.get("threshold")
         return MetricsResponse(
-            model_name="astrotransit_1d_cnn",
-            model_version="untrained",
-            run_id="no-verified-model-artifact",
-            status="no_verified_artefact_available",
-            threshold=0.5,
-            notes=(
-                "No verified trained model artifact exists in models/. "
-                "Metrics are unavailable by design; no placeholder values are fabricated."
-            ),
+            model_name=str(meta.get("model_name", "astrotransit_1d_cnn")),
+            model_version=str(meta.get("model_version", "unknown")),
+            run_id=str(meta.get("run_id", "unknown")),
+            status="trained",
+            created_utc=meta.get("created_utc"),
+            threshold=float(raw_threshold) if raw_threshold is not None else None,
+            test_split_kepid_count=meta.get("test_split_kepid_count"),
+            test_segments_count=meta.get("test_segments_count"),
+            accuracy=meta.get("accuracy"),
+            precision=meta.get("precision"),
+            recall=meta.get("recall"),
+            f1_score=meta.get("f1_score"),
+            roc_auc=meta.get("roc_auc"),
+            pr_auc=meta.get("pr_auc"),
+            confusion_matrix=meta.get("confusion_matrix"),
+            roc_curve=meta.get("roc_curve"),
+            pr_curve=meta.get("pr_curve"),
+            history=meta.get("history"),
+            notes=meta.get("notes"),
+            model_status=status,
         )
-    meta = model["metrics"]
-    # Only pass through explicitly present values.
+    training = status.training_experiment
+    counts = (
+        f" on {training.n_samples} samples / {training.n_kepids} KEPIDs"
+        if training.n_samples is not None and training.training_completed
+        else ""
+    )
     return MetricsResponse(
-        model_name=str(meta.get("model_name", "astrotransit_1d_cnn")),
-        model_version=str(meta.get("model_version", "unknown")),
-        run_id=str(meta.get("run_id", "unknown")),
-        status="trained",
-        created_utc=meta.get("created_utc"),
-        threshold=float(meta.get("threshold", 0.5)),
-        test_split_kepid_count=meta.get("test_split_kepid_count"),
-        test_segments_count=meta.get("test_segments_count"),
-        accuracy=meta.get("accuracy"),
-        precision=meta.get("precision"),
-        recall=meta.get("recall"),
-        f1_score=meta.get("f1_score"),
-        roc_auc=meta.get("roc_auc"),
-        pr_auc=meta.get("pr_auc"),
-        confusion_matrix=meta.get("confusion_matrix"),
-        roc_curve=meta.get("roc_curve"),
-        pr_curve=meta.get("pr_curve"),
-        history=meta.get("history"),
-        notes=meta.get("notes"),
+        model_name=status.serving_model.model_name,
+        model_version=SERVING_RUN_ID,
+        run_id=SERVING_RUN_ID,
+        status="experimental_not_domain_validated",
+        threshold=None,
+        notes=(
+            "The serving model is the experimental Phase 5 AstroNet-derived "
+            "checkpoint; ASTROTRANSIT-domain validation is pending. "
+            f"Phase 19A dual-branch training completed experimentally{counts} "
+            "and is not served. No scientifically selected threshold or "
+            "performance metrics exist for either artifact, so metric fields "
+            "are null rather than fabricated. See model_status for the "
+            "authoritative per-artifact facts."
+        ),
+        model_status=status,
     )
 
 
