@@ -1,0 +1,281 @@
+"""Pydantic schemas for FastAPI responses.
+
+Shapes are kept compatible with frontend/src/types/index.ts and frontend/src/api/client.ts.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+
+class HealthResponse(BaseModel):
+    status: Literal["ok", "degraded", "offline"]
+    model_loaded: bool
+    model_version: str | None = None
+    uptime_s: float | None = None
+    # Extra fields (frontend ignores unknown fields)
+    app_version: str
+    pipeline_available: bool
+
+
+class ConfusionMatrix(BaseModel):
+    true_positive: int
+    false_positive: int
+    true_negative: int
+    false_negative: int
+
+
+class CurvePointROC(BaseModel):
+    fpr: list[float]
+    tpr: list[float]
+    thresholds: list[float]
+
+
+class CurvePointPR(BaseModel):
+    precision: list[float]
+    recall: list[float]
+
+
+class TrainingHistory(BaseModel):
+    epochs: list[int]
+    train_loss: list[float]
+    val_loss: list[float]
+    train_accuracy: list[float]
+    val_accuracy: list[float]
+
+
+class MetricsResponse(BaseModel):
+    model_name: str
+    model_version: str
+    run_id: str
+    status: Literal["trained", "evaluating", "no_verified_artefact_available"]
+    created_utc: str | None = None
+    threshold: float
+    test_split_kepid_count: int | None = None
+    test_segments_count: int | None = None
+    accuracy: float | None = None
+    precision: float | None = None
+    recall: float | None = None
+    f1_score: float | None = None
+    roc_auc: float | None = None
+    pr_auc: float | None = None
+    confusion_matrix: ConfusionMatrix | None = None
+    roc_curve: CurvePointROC | None = None
+    pr_curve: CurvePointPR | None = None
+    history: TrainingHistory | None = None
+    notes: str | None = None
+
+
+class ProvenanceManifest(BaseModel):
+    kepid: int | None = None
+    file_name: str | None = None
+    quarter: int | None = None
+    cadence_type: str | None = None
+    file_size_bytes: int | None = None
+    sha256: str | None = None
+    origin: str | None = None
+    verified_timestamp: str | None = None
+    hdu_count: int | None = None
+    row_count: int | None = None
+    sap_quality_present: bool | None = None
+    time_system: str | None = None
+
+
+class DownloadManifestInfo(BaseModel):
+    manifest_id: str
+    manifest_sha256: str | None = None
+    verification_timestamp_utc: str | None = None
+    target_kepids_count: int | None = None
+    verified_fits_count: int | None = None
+    total_downloaded: int | None = None
+    origin: str | None = None
+    collection: str | None = None
+    quarter_selection: str | None = None
+    policy_name: str | None = None
+    source_status: str
+
+
+class DatasetArtifact(BaseModel):
+    name: str
+    path: str
+    manifest_type: str | None = None
+    sha256: str | None = None
+    created_utc: str | None = None
+    status: str
+    is_stale: bool
+    is_live: bool = False
+    is_demo: bool = False
+    details: dict[str, Any] = Field(default_factory=dict)
+
+
+class DatasetsInfoResponse(BaseModel):
+    # Frontend-compatible fields
+    status_label: str
+    is_live: bool
+    is_stale: bool
+    is_demo: bool
+    provenance: ProvenanceManifest | None = None
+    download_manifest: DownloadManifestInfo | None = None
+    verified_fits_count: int | None = None
+    target_kepids_count: int | None = None
+    total_koi_snapshot: int | None = None
+    manifest_id: str | None = None
+    manifest_sha256: str | None = None
+    verification_timestamp: str | None = None
+    origin: str | None = None
+    # Extra explicit fields
+    artifacts: list[DatasetArtifact] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
+
+
+class CandidateProvenance(BaseModel):
+    source: str
+    catalog_snapshot: str
+    dataset_manifest_id: str | None = None
+    is_real_data: bool
+
+
+class CandidateRecord(BaseModel):
+    kepid: int
+    koi_name: str
+    kepler_name: str | None = None
+    koi_pdisposition: Literal["CANDIDATE", "FALSE POSITIVE"]
+    koi_disposition: Literal["CANDIDATE", "FALSE POSITIVE", "CONFIRMED"]
+    period_days: float
+    period_err: float
+    epoch_bkjd: float
+    epoch_err: float
+    duration_hrs: float
+    duration_err: float
+    depth_ppm: float
+    depth_err: float
+    planet_radius_earth: float
+    teff_kelvin: float
+    stellar_radius_solar: float
+    logg: float
+    snr: float
+    quarters: list[int]
+    provenance: CandidateProvenance
+    # Extra fields for scientific traceability
+    candidate_id: str | None = None
+    source_artifact: str | None = None
+    match_status: str | None = None
+    bls_period_days: float | None = None
+    bls_epoch_bkjd: float | None = None
+    bls_duration_hrs: float | None = None
+
+
+class CandidatesResponse(BaseModel):
+    """Explicit wrapper for candidate artifacts.
+
+    Frontend currently expects Candidate[]; the route also exposes /candidates as list.
+    This model is used for typed service results.
+    """
+
+    status: str
+    candidates: list[CandidateRecord]
+    source_artifact: str | None = None
+    notes: list[str] = Field(default_factory=list)
+
+
+class ErrorResponse(BaseModel):
+    detail: str
+    error_type: str
+    context: dict[str, Any] = Field(default_factory=dict)
+
+
+class ReadinessResponse(BaseModel):
+    status: Literal["ok", "degraded"]
+    pipeline_available: bool
+    model_loadable: bool
+    model_checkpoint_sha256: str | None = None
+    notes: list[str] = Field(default_factory=list)
+
+
+class DiscoveryCandidateResponse(BaseModel):
+    candidate_id: str
+    target_id: str | int | None = None
+    period_days: float
+    epoch_bkjd: float
+    duration_hours: float
+    power: float
+    depth: float
+    snr: float | None = None
+    n_transits_observed: int | None = None
+    n_points_in_transit: int | None = None
+    quality_flags: list[str] = Field(default_factory=list)
+    ambiguity_flags: list[str] = Field(default_factory=list)
+    provenance: dict[str, Any] = Field(default_factory=dict)
+
+
+class ExtractionStatusResponse(BaseModel):
+    status: Literal["ok", "excluded", "failed", "not_run"]
+    exclusion_reason: str | None = None
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class AdapterStatusResponse(BaseModel):
+    status: Literal["ok", "failed", "not_run"]
+    error_code: str | None = None
+    reason: str | None = None
+    diagnostics: dict[str, Any] = Field(default_factory=dict)
+    config_hash: str | None = None
+
+
+class InferenceStatusResponse(BaseModel):
+    status: Literal["ok", "failed", "not_run", "unavailable"]
+    score: float | None = None
+    score_name: str | None = None
+    model_name: str | None = None
+    checkpoint_sha256: str | None = None
+    error_code: str | None = None
+    reason: str | None = None
+    diagnostics: dict[str, Any] = Field(default_factory=dict)
+    experimental: bool = True
+    scientifically_validated: bool = False
+    validation_note: str = (
+        "Experimental raw model output only; not a scientifically validated planet probability "
+        "and not calibrated for ASTROTRANSIT domain decisions."
+    )
+
+
+class CandidateAnalysisResult(BaseModel):
+    candidate_id: str
+    kepid: int
+    discovery: DiscoveryCandidateResponse
+    extraction: ExtractionStatusResponse
+    adapter: AdapterStatusResponse
+    inference: InferenceStatusResponse
+    provenance: dict[str, Any] = Field(default_factory=dict)
+
+
+class AnalysisProvenanceResponse(BaseModel):
+    analysis_id: str
+    created_utc: str
+    input_filename: str
+    input_sha256: str
+    kepid: int
+    preprocessing_config: dict[str, Any] = Field(default_factory=dict)
+    search_config: dict[str, Any] = Field(default_factory=dict)
+    adapter_config_hash: str | None = None
+    checkpoint_sha256: str | None = None
+    source_fits_sha256s: list[str] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
+
+
+class AnalysisResultResponse(BaseModel):
+    analysis_id: str
+    status: Literal["completed", "failed"]
+    scientific_validation_status: Literal["not_scientifically_validated"] = (
+        "not_scientifically_validated"
+    )
+    message: str
+    provenance: AnalysisProvenanceResponse
+    discovery_status: Literal["ok", "no_candidates", "failed"]
+    discovery_warning_count: int = 0
+    discovery_warnings: list[str] = Field(default_factory=list)
+    candidate_count: int = 0
+    candidates: list[CandidateAnalysisResult] = Field(default_factory=list)
+    errors: list[dict[str, Any]] = Field(default_factory=list)

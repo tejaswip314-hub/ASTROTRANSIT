@@ -1,0 +1,282 @@
+# PROPOSED / NOT ACTIVE — AstroNet view-adapter configuration (Phase 8/8.1 spec only)
+# Do NOT treat this file as an implemented runtime config.
+# No adapter code is implemented in this phase.
+# Original AstroNet constants are traced to:
+#   repo: https://github.com/google-research/exoplanet-ml
+#   commit: 134f3875e1b2b3df6165bdaaac24f9e7cea344a4
+#   files:
+#     - exoplanet-ml/astronet/data/preprocess.py
+#     - exoplanet-ml/light_curve/binning.py
+#     - exoplanet-ml/light_curve/util.py
+#     - exoplanet-ml/astronet/data/generate_input_records.py (Phase 8.1 unit/field verification)
+
+schema_version: "astronet_view_adapter.v1-proposed"
+status: "proposed_not_implemented"
+spec_document: "docs/decisions/ASTRONET_VIEW_ADAPTER_SPEC_V1.md"
+phase_8_1_decision_lock_date: "2026-12-09"
+
+source_reference:
+  repository: "https://github.com/google-research/exoplanet-ml"
+  immutable_revision:
+    type: "git_commit_sha"
+    value: "134f3875e1b2b3df6165bdaaac24f9e7cea344a4"
+    commit_date_utc: "2022-05-10T19:16:14Z"
+    commit_url: "https://github.com/google-research/exoplanet-ml/commit/134f3875e1b2b3df6165bdaaac24f9e7cea344a4"
+  inspected_files:
+    - "exoplanet-ml/astronet/data/preprocess.py"
+    - "exoplanet-ml/light_curve/binning.py"
+    - "exoplanet-ml/light_curve/util.py"
+    - "exoplanet-ml/astronet/data/generate_input_records.py"
+  inspected_file_urls_pinned_to_commit:
+    - "https://raw.githubusercontent.com/google-research/exoplanet-ml/134f3875e1b2b3df6165bdaaac24f9e7cea344a4/exoplanet-ml/astronet/data/preprocess.py"
+    - "https://raw.githubusercontent.com/google-research/exoplanet-ml/134f3875e1b2b3df6165bdaaac24f9e7cea344a4/exoplanet-ml/light_curve/binning.py"
+    - "https://raw.githubusercontent.com/google-research/exoplanet-ml/134f3875e1b2b3df6165bdaaac24f9e7cea344a4/exoplanet-ml/light_curve/util.py"
+    - "https://raw.githubusercontent.com/google-research/exoplanet-ml/134f3875e1b2b3df6165bdaaac24f9e7cea344a4/exoplanet-ml/astronet/data/generate_input_records.py"
+
+# ---------------------------------------------------------------------------
+# ORIGINAL ASTRONET CONSTANTS (must match reference implementation)
+# ---------------------------------------------------------------------------
+original_astronet:
+  tce_field_semantics:
+    # Verified from generate_input_records.py at pinned commit (Phase 8.1).
+    tce_period:
+      units: "days"
+      description: "Orbital period of the detected event, in days."
+    tce_time0bk:
+      units: "BKJD"
+      description: "Time corresponding to the center of the first detected transit in Barycentric Julian Day (BJD) minus a constant offset of 2,454,833.0 days."
+    tce_duration:
+      input_units: "hours"
+      converted_to: "days"
+      conversion_code: "tce_table[\"tce_duration\"] /= 24  # Convert hours to days."
+      description: "Duration of the detected transit, in hours (CSV input); converted to days before view generation."
+
+  phase_fold:
+    function: "light_curve.util.phase_fold_time"
+    formula: "result = mod(time + (period/2 - t0), period) - period/2"
+    output_range: "[-period/2, period/2)"
+    center_value: 0.0
+    center_maps_from: "t0"
+    sort_after_fold:
+      enabled: true
+      method_original: "np.argsort ascending (default, not guaranteed stable)"
+      adapter_requirement: "stable ascending sort (deterministic implementation choice)"
+
+  binning:
+    function: "light_curve.binning.bin_and_aggregate"
+    requires_sorted_x_ascending: true
+    num_bins_min: 2
+    default_aggregation: "median"
+    aggregation_axis: 0
+    interval_semantics:
+      left_inclusive: true
+      right_exclusive: true
+      formula: "bin_i = [x_min + i*bin_spacing, x_min + i*bin_spacing + bin_width)"
+    bin_spacing_formula: "(x_max - x_min - bin_width) / (num_bins - 1)"
+    sliding_bins: true
+    overlapping_bins_allowed: true
+    empty_bin_default_before_fallback: 0.0
+    empty_bin_count: 0
+
+  view_generation:
+    function: "astronet.data.preprocess.generate_view"
+    empty_bin_fallback:
+      enabled: true
+      value_source: "median_of_full_input_values_array"  # np.median(values)
+      condition: "bin_count == 0"
+    normalization:
+      enabled: true
+      steps:
+        - "view = view - median(view, axis=0)"
+        - "view = view / abs(min(view, axis=0))"
+      center: "median"
+      scale: "abs(min(centered_view))"
+
+  global_view:
+    function: "astronet.data.preprocess.global_view"
+    num_bins: 2001
+    bin_width_factor: 0.0004997501249375312  # 1/2001
+    bin_width_formula: "period * bin_width_factor"
+    t_min_formula: "-period / 2"
+    t_max_formula: "period / 2"
+    period_units: "days"
+
+  local_view:
+    function: "astronet.data.preprocess.local_view"
+    num_bins: 201
+    bin_width_factor: 0.16
+    num_durations: 4
+    bin_width_formula: "duration * bin_width_factor"  # 0.16 * duration
+    t_min_formula: "max(-period / 2, -duration * num_durations)"
+    t_max_formula: "min(period / 2, duration * num_durations)"
+    duration_units: "days"
+
+# ---------------------------------------------------------------------------
+# ASTROTRANSIT ADAPTER CONTROLS (proposed; not original AstroNet)
+# ---------------------------------------------------------------------------
+adapter:
+  input_contract:
+    allowed_inputs:
+      - "PreprocessingResult.combined_time_bkjd"
+      - "PreprocessingResult.combined_flux"
+      - "PreprocessingResult.combined_flux_err_optional_audit_only"
+      - "PreprocessingResult.combined_segment_id"
+      - "PreprocessingResult.combined_quarter"
+      - "PreprocessingResult.combined_quality"
+      - "PreprocessingResult.combined_cadenceno"
+      - "BLSCandidate.period_days"
+      - "BLSCandidate.epoch_bkjd"
+      - "BLSCandidate.duration_hours"
+      - "candidate_id"
+      - "kepid"
+      - "source_fits_sha256_or_sha256s"
+      - "preprocessing_config_hash"
+      - "bls_config_hash"
+      - "candidate_signature"
+    forbidden_inputs:
+      - "koi_period"
+      - "koi_time0bk"
+      - "koi_duration"
+      - "koi_disposition"
+      - "koi_pdisposition"
+      - "av_training_set_labels"
+      - "d011_match_outcome"
+      - "d011_alias_metadata"
+      - "d014_eligibility_metadata"
+      - "catalogue_ephemerides"
+      - "cnn_predictions_for_bls_guidance"
+    enforce_no_koi_feature_inputs: true
+    enforce_bls_only_ephemerides: true
+
+  parameter_mapping:
+    period_days:
+      source: "BLSCandidate.period_days"
+      required: true
+      units: "days"
+      verified_against_original: "tce_period is days (generate_input_records.py)"
+    epoch_bkjd:
+      source: "BLSCandidate.epoch_bkjd"
+      required: true
+      units: "BKJD days"
+      time_reference: "BKJD = BJD - 2454833.0; must match combined_time_bkjd axis"
+      verified_against_original: "tce_time0bk is BKJD (BJD minus 2454833.0 days)"
+    duration_days:
+      source: "BLSCandidate.duration_hours / 24.0"
+      required: true
+      units: "days"
+      conversion_explicit: true
+      verified_against_original: "tce_duration is hours in input CSV; generate_input_records.py divides by 24 before view generation"
+      equivalence_note: "Unit/field mapping verified; BLS-estimated ephemeris accuracy is not equivalent to catalogue TCE accuracy."
+
+  flux_input_field:
+    # Verified Phase 8.1 from actual ASTROTRANSIT code.
+    field_name: "combined_flux"
+    time_field_name: "combined_time_bkjd"
+    source_model: "astrotransit.preprocessing.models.PreprocessingResult"
+    used_by:
+      - "src/astrotransit/search/bls.py"
+      - "src/astrotransit/dataset/extraction.py"
+    semantics: "Detrended normalized flux: segment-wise median_divide_minus_one then segment-wise rolling-median detrend; valid observations only; sorted ascending by time; no interpolation."
+    units: "dimensionless relative flux deviation"
+    length_matching: "combined_time_bkjd, combined_flux, combined_flux_err, combined_segment_id, combined_quality, combined_quarter, combined_cadenceno are built from same valid mask and same sort order."
+    provenance_retained:
+      - "combined_segment_id"
+      - "combined_quarter"
+      - "combined_quality"
+      - "combined_cadenceno"
+      - "per-cadence/full PreprocessingResult arrays and segment metadata"
+    domain_shift_warning: "Not equivalent to original AstroNet spline-flattened flux (flux/spline). Adapter must not change ASTROTRANSIT preprocessing."
+
+  sorting:
+    fold_then_sort: true
+    sort_key: "folded_time_ascending"
+    stable_sort: true
+    decision_status: "resolved_deterministic_choice"
+    note: "Deterministic ASTROTRANSIT choice; original np.argsort default is not guaranteed stable. Preserve observation identity/provenance mapping where supported."
+
+  numeric_validation:
+    fail_closed: true
+    require_finite_period: true
+    require_positive_period: true
+    require_finite_epoch: true
+    require_finite_duration: true
+    require_positive_duration: true
+    require_duration_less_than_period: true
+    require_min_finite_observations: true
+    min_finite_observations: null  # UNVALIDATED - record-only until separately approved
+    mathematical_minimum_observations: 2  # from bin_and_aggregate precondition
+    reject_nonfinite_input_time_or_flux: true
+    reject_nonfinite_output: true
+    reject_zero_or_nonfinite_normalization_denominator: true
+    denominator_failure_status: "resolved_hard_failure"
+    reject_shape_mismatch: true
+    reject_dtype_mismatch: true
+    expected_dtypes:
+      global_view: "float32"
+      local_view: "float32"
+    expected_shapes:
+      global_view: [2001, 1]
+      local_view: [201, 1]
+
+  coverage_controls:
+    # Original AstroNet has no explicit empty-bin threshold; it uses median(values) fallback.
+    # These are ASTROTRANSIT safety controls and remain UNVALIDATED.
+    record_coverage_stats: true
+    min_global_nonempty_bin_fraction: null   # UNVALIDATED
+    min_local_nonempty_bin_fraction: null    # UNVALIDATED
+    max_global_empty_bin_fraction: null      # UNVALIDATED
+    max_local_empty_bin_fraction: null       # UNVALIDATED
+    min_local_transit_bin_coverage: null     # UNVALIDATED
+    on_threshold_not_approved: "record_only_do_not_apply_arbitrary_numeric_cutoffs"
+    hard_failures_regardless_of_thresholds:
+      - "mathematical_precondition_failure"
+      - "non_finite_input_or_output"
+      - "zero_or_nonfinite_normalization_denominator"
+      - "shape_or_dtype_mismatch"
+      - "identity_or_checksum_mismatch"
+
+  provenance:
+    required_fields:
+      - "adapter_spec_version"
+      - "config_hash"
+      - "source_reference_commit_sha"
+      - "candidate_id"
+      - "kepid"
+      - "source_fits_sha256s"
+      - "preprocessing_config_hash"
+      - "bls_config_hash"
+      - "period_days"
+      - "epoch_bkjd"
+      - "duration_hours"
+      - "duration_days"
+      - "n_input_observations"
+      - "n_finite_observations_used"
+      - "sort_policy"
+      - "global_bin_counts_summary"
+      - "local_bin_counts_summary"
+      - "global_empty_bin_fraction"
+      - "local_empty_bin_fraction"
+      - "global_view_median_before_center"
+      - "global_view_min_after_center"
+      - "global_normalization_denominator"
+      - "local_view_median_before_center"
+      - "local_view_min_after_center"
+      - "local_normalization_denominator"
+      - "output_global_sha256"
+      - "output_local_sha256"
+      - "status"
+      - "failure_reason"
+    preserve_failed_candidates: true
+    drop_silently: false
+
+  domain_shift:
+    preprocessing_equivalence: false
+    training_domain_equivalence: false
+    label_equivalence_proven: false
+    bls_ephemeris_equivalence_to_tce_proven: false
+    requires_downstream_evaluation: true
+    notes:
+      - "Original AstroNet used spline flattening (flux/spline); ASTROTRANSIT uses segment-wise median normalization + rolling-median detrend."
+      - "Original views were generated from TCE ephemerides; adapter uses independent BLS ephemerides."
+      - "Original tce_duration was hours converted to days before view generation; ASTROTRANSIT BLS duration_hours must be converted to days explicitly."
+      - "External CNN benchmark metrics are not ASTROTRANSIT performance evidence."
